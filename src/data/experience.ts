@@ -9,7 +9,7 @@ export const EXPERIENCE_DATA: Experience[] = [
     isCurrent: true,
     category: "Platform Leadership",
     description: [
-      "Leading BankKaro and great.cards while the product, platform, and distribution model are still taking shape."
+      "Leading BankKaro and great.cards across recommendations, partner APIs, whitelabel launches, data QA, and new card and loan journeys."
     ]
   },
   {
@@ -19,7 +19,7 @@ export const EXPERIENCE_DATA: Experience[] = [
     location: "Gurgaon",
     category: "Platform Leadership",
     description: [
-      "Led product and analytics while the product moved from static fantasy behavior toward live eSports mechanics."
+      "Led product and analytics while FanClash moved from static fantasy behaviour toward live eSports mechanics."
     ]
   },
   {
@@ -29,7 +29,7 @@ export const EXPERIENCE_DATA: Experience[] = [
     location: "",
     category: "Systems & Scale",
     description: [
-      "Worked across money movement, enterprise SaaS, loyalty, internal tools, and booking funnels where trust depended on the hidden parts holding up."
+      "Built across money movement, enterprise SaaS, loyalty, booking, and internal tools, including KYC flows in 150+ countries and loyalty products at 700M-profile scale."
     ]
   },
   {
@@ -39,7 +39,7 @@ export const EXPERIENCE_DATA: Experience[] = [
     location: "Mumbai",
     category: "Founder / Builder",
     description: [
-      "Built a seed-funded last-minute hotel platform where product, supply, operations, and customer experience were all tangled together."
+      "Co-founded a last-minute hotel platform and grew the supply side to 200+ hotels."
     ]
   }
 ];

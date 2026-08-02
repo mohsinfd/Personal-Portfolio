@@ -24,8 +24,6 @@ import { SelectedWorkSection } from './components/SelectedWorkSection';
 import { HowIWork } from './components/HowIWork';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { EngineeringDemos } from './components/EngineeringDemos';
-import { WritingSection } from './components/WritingSection';
-import { OutsideWork } from './components/OutsideWork';
 import { CS2Collection } from './components/CS2Collection';
 import { Card, SectionHeader } from './components/ui';
 
@@ -68,12 +66,6 @@ const MobileNavLink = ({ href, children, active }: { href: string; children?: Re
 const ResumeSection = () => {
   const [copied, setCopied] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const resumeHighlights = [
-    { label: 'Operating range', value: '0-to-1 fintech platforms, API products, recommendations, KYC, and AI-led prototyping' },
-    { label: 'Recent scope', value: 'BankKaro and great.cards across cards, loans, partner APIs, calculators, and whitelabel launches' },
-    { label: 'Scale handled', value: '150+ country compliance flows and 700M+ profile-scale loyalty products' },
-    { label: 'Leadership mode', value: 'High-ownership product lead who can move from strategy to architecture, UX, launch, and iteration' },
-  ];
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(RESUME_TXT);
@@ -82,17 +74,17 @@ const ResumeSection = () => {
   };
 
   return (
-    <section id="resume" className="py-24 bg-zinc-50 dark:bg-zinc-900 transition-colors">
+    <section id="resume" className="py-16 md:py-24 bg-zinc-50 dark:bg-zinc-900 transition-colors">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionHeader 
             icon={FileText}
             title="Resume" 
-            subtitle="Quick read, PDF, and plain text."
-            eyebrow="08 / Resume"
+            subtitle="PDF and plain text."
+            eyebrow="06 / Resume"
           />
           <div className="flex flex-col gap-3 md:items-end md:mb-10">
-            <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">Updated 2026 · Plain text + PDF</p>
+            <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">Updated 2026 / Plain text + PDF</p>
             <div className="flex gap-3">
               <button
                 onClick={copyToClipboard}
@@ -109,18 +101,6 @@ const ResumeSection = () => {
               </a>
             </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-200 dark:bg-zinc-800 mb-8">
-          {resumeHighlights.map((item) => (
-            <div key={item.label} className="bg-white dark:bg-zinc-950 p-5">
-              <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-zinc-400 dark:text-zinc-500 mb-3">
-                {item.label}
-              </p>
-              <p className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">
-                {item.value}
-              </p>
-            </div>
-          ))}
         </div>
         <Card className="bg-white dark:bg-zinc-950 p-0 border-dashed dark:border-zinc-800 overflow-hidden">
           <button
@@ -159,9 +139,9 @@ const ResumeSection = () => {
 };
 
 const Footer = () => (
-  <footer className="pt-20 pb-28 md:pb-20 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">
+  <footer className="pt-14 pb-28 md:pt-20 md:pb-20 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 transition-colors">
     <div className="max-w-6xl mx-auto px-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-10 md:mb-16">
         <div className="col-span-1 md:col-span-2">
           <h2 className="text-2xl font-bold font-serif mb-4 text-zinc-900 dark:text-zinc-50">{SITE_DATA.name}</h2>
           <p className="text-zinc-500 dark:text-zinc-400 max-w-sm mb-6">
@@ -169,13 +149,13 @@ const Footer = () => (
           </p>
           <div className="flex items-center gap-4">
             <div className="flex gap-4">
-              <a href={`mailto:${SITE_DATA.email}`} className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              <a href={`mailto:${SITE_DATA.email}`} aria-label="Email Mohsin Dingankar" className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                 <Mail className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
               </a>
-              <a href={SITE_DATA.linkedin} target="_blank" rel="noreferrer" className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              <a href={SITE_DATA.linkedin} target="_blank" rel="noreferrer" aria-label="Mohsin Dingankar on LinkedIn" className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                 <Linkedin className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
               </a>
-              <a href={SITE_DATA.github} target="_blank" rel="noreferrer" className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              <a href={SITE_DATA.github} target="_blank" rel="noreferrer" aria-label="Mohsin Dingankar on GitHub" className="p-2 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                 <Github className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
               </a>
             </div>
@@ -189,7 +169,7 @@ const Footer = () => (
             <li><a href="#work" className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">Selected Work</a></li>
             <li><a href="#how-i-work" className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">How I Work</a></li>
             <li><a href="#experience" className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">Experience</a></li>
-            <li><a href="#demos" className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">Demos</a></li>
+            <li><a href="#demos" className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">Projects</a></li>
           </ul>
         </div>
         <div>
@@ -220,7 +200,7 @@ const PortfolioContent = () => {
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0, rootMargin: '-20% 0px -70% 0px' }
     );
 
     document.querySelectorAll('section').forEach((section) => {
@@ -248,21 +228,20 @@ const PortfolioContent = () => {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors">
+      <nav aria-label="Primary navigation" className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors">
         <div
           className="absolute bottom-0 left-0 h-px w-full origin-left bg-indigo-500/70 transition-transform duration-150"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="#top" className="font-serif font-bold text-xl tracking-tight text-zinc-900 dark:text-zinc-50">
+          <a href="#top" className="font-serif font-bold text-xl text-zinc-900 dark:text-zinc-50">
             MD.
           </a>
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8">
             <NavLink href="#work" active={activeSection === 'work'}>Work</NavLink>
             <NavLink href="#how-i-work" active={activeSection === 'how-i-work'}>How I Work</NavLink>
             <NavLink href="#experience" active={activeSection === 'experience'}>Experience</NavLink>
-            <NavLink href="#demos" active={activeSection === 'demos'}>Demos</NavLink>
-            <NavLink href="#notes" active={activeSection === 'notes'}>Notes</NavLink>
+            <NavLink href="#demos" active={activeSection === 'demos'}>Projects</NavLink>
             <NavLink href="#personal" active={activeSection === 'personal'}>Personal</NavLink>
             <NavLink href="#resume" active={activeSection === 'resume'}>Resume</NavLink>
             <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-800"></div>
@@ -274,7 +253,7 @@ const PortfolioContent = () => {
           >
             Contact
           </a>
-          <div className="md:hidden">
+          <div className="lg:hidden">
              <ThemeToggle />
           </div>
         </div>
@@ -286,15 +265,13 @@ const PortfolioContent = () => {
         <HowIWork />
         <ExperienceTimeline />
         <EngineeringDemos />
-        <WritingSection />
-        <OutsideWork />
         <CS2Collection />
         <ResumeSection />
       </main>
 
       <Footer />
 
-      <nav className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 md:hidden" aria-label="Mobile section navigation">
+      <nav className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 lg:hidden" aria-label="Mobile section navigation">
         <div className="bg-zinc-900/90 dark:bg-zinc-100/90 text-white dark:text-zinc-900 px-4 py-2.5 rounded-lg shadow-md backdrop-blur-md text-[10px] font-bold uppercase tracking-widest flex gap-4 border border-white/10 dark:border-black/10">
           <MobileNavLink href="#work" active={activeSection === 'work'}>Work</MobileNavLink>
           <MobileNavLink href="#how-i-work" active={activeSection === 'how-i-work'}>Principles</MobileNavLink>

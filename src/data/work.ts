@@ -6,13 +6,11 @@ export const WORK_DATA: SelectedWork[] = [
     title: "BankKaro / great.cards",
     rootProblem: "Card and loan discovery had too much listing logic and not enough decision logic.",
     built: [
-      "API-first card and loan flows",
-      "great.cards spend-based recommendation engine",
-      "SBI and Axis card API journeys",
-      "loan-side lender onboarding",
-      "AI-assisted whitelabel demos"
+      "great.cards recommendations and category calculators",
+      "card and loan API journeys for lenders and partners",
+      "whitelabel demos, statement parsing, and benefit-data checks"
     ],
-    whyItMattered: "A shared logic layer could power consumer flows, partner demos, whitelabel launches, and future distribution.",
+    whyItMattered: "The same product logic could support consumer decisions, partner demos, and new distribution without a fresh build each time.",
     links: [
       { label: "great.cards", href: "https://great.cards" },
       { label: "BankKaro", href: "https://bankkaro.com" },
@@ -24,34 +22,9 @@ export const WORK_DATA: SelectedWork[] = [
     rootProblem: "Fantasy eSports was behaving too much like cricket fantasy with different names.",
     built: [
       "real-time fantasy format around live gameplay",
-      "tighter KPI and experimentation rhythm",
-      "stronger engagement and retention loops",
-      "B2B computer-vision scoring engine"
+      "product and analytics rhythm around engagement, payers, and retention",
+      "computer-vision scoring where dependable live data was missing"
     ],
-    whyItMattered: "The product moved closer to how eSports actually feels: live, fast, and constantly changing."
-  },
-  {
-    id: "systems-at-scale",
-    title: "Systems at Scale",
-    rootProblem: "At scale, trust depends on invisible work: compliance, fallback paths, internal tools, and support.",
-    built: [
-      "KYC and conversion flows across 150+ countries",
-      "loyalty products operating at 700M+ profile scale",
-      "enterprise SaaS from MVP to real client adoption",
-      "booking and internal tooling across different business environments"
-    ],
-    whyItMattered: "These roles made me less impressed by polished screens and more interested in whether the product holds up."
-  },
-  {
-    id: "founder-builder",
-    title: "Founder / Builder",
-    rootProblem: "In travel, the app was only half the product. Supply, support, and trust carried the rest.",
-    built: [
-      "web, mobile, and integration work",
-      "supply network across 200+ hotels",
-      "customer-facing and post-sales workflows",
-      "commercial problem-solving alongside the CEO"
-    ],
-    whyItMattered: "This is where I learned to stay close to users, revenue, and the operational mess underneath the app."
+    whyItMattered: "The product moved away from a cricket-fantasy copy and closer to how eSports actually feels."
   }
 ];

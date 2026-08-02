@@ -1,15 +1,15 @@
 # Mohsin Dingankar Portfolio
 
-Personal portfolio for Mohsin Dingankar: product leadership, zero-to-one fintech products, consumer fintech, API-first work, recommendation products, and builder-led product execution.
+Personal portfolio for Mohsin Dingankar, a product leader working across consumer fintech, zero-to-one products, APIs, recommendations, and product operations.
 
 This repository is intended to be public-facing. It contains the source for the portfolio site, sanitized resume copy, and lightweight static assets. Raw prompt history, private notes, and unpublished working documents are intentionally excluded.
 
 ## What It Shows
 
-- Selected product case studies and career narrative
-- Operating principles for messy zero-to-one work
-- Engineering and prototype demos worth linking from a GitHub profile
-- A public resume section without unnecessary private contact details
+- Selected work from BankKaro / great.cards and FanClash
+- Career history across fintech, gaming, SaaS, loyalty, and travel
+- Current public projects, including Tactica: Bellavista and A Union Before Midnight
+- A downloadable resume in PDF and plain text
 
 ## Stack
 

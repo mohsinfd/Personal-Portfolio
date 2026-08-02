@@ -1,9 +1,9 @@
 export const SITE_DATA = {
   name: "Mohsin Dingankar",
-  eyebrow: "Product Leader | 0-to-1 Systems | Consumer Fintech",
-  heroHeadline: "I build product systems where the first version is still unclear.",
-  role: "Product lead for 0-to-1 fintech systems: cards, loans, APIs, KYC flows, recommendation engines, and AI-assisted product execution.",
-  philosophy: "I'm useful when the product is still messy: the idea is half-formed, the basics are weak, and the team needs something real to react to. I work across product, logic, APIs, UX, GTM, and operating details because in early-stage systems, pretending these are separate is usually where things break.",
+  eyebrow: "Product Leader | Consumer Fintech | 0-to-1",
+  heroHeadline: "I build products before the path is obvious.",
+  role: "Product leader working across cards, loans, APIs, KYC, and recommendation products.",
+  philosophy: "I'm most useful when the idea is half-formed and the team needs a first version. I stay close to the logic, APIs, UX, and launch because that is where early products break.",
   microLine: "I'm usually more useful in the build than in the theatre around it.",
   location: "India",
   email: "mohsinfd@gmail.com",
@@ -12,41 +12,33 @@ export const SITE_DATA = {
   cv: "/mohsin-dingankar-cv.pdf",
   proofStrip: [
     {
-      title: "Built in regulated systems",
-      detail: "KYC, compliance, and conversion flows across 150+ countries"
+      title: "Built for regulated markets",
+      detail: "KYC and conversion work across 150+ countries"
     },
     {
       title: "Worked at real scale",
-      detail: "Loyalty and profile products operating around 700M+ users"
+      detail: "Loyalty products handling around 700M profiles"
     },
     {
-      title: "Comfortable at zero-to-one",
-      detail: "Turning rough product ideas into first versions teams can actually use"
-    },
-    {
-      title: "Current focus",
-      detail: "Cards, loans, recommendation logic, lender APIs, and great.cards"
+      title: "Built as a founder",
+      detail: "Product, supply, and operations across 200+ hotels"
     }
   ],
   howIWork: {
-    headline: "Operating Principles",
-    subheading: "The few habits I keep coming back to when there is no neat brief yet.",
+    headline: "How I Work",
+    subheading: "A few habits I keep when the brief is not clean.",
     principles: [
       {
         title: "Mechanism before interface",
-        description: "I don't trust a polished screen too early. Most screen problems are flow, incentive, data, or ownership problems in disguise."
+        description: "I don't trust a polished screen too early. Most screen problems start in the flow, data, incentives, or ownership."
       },
       {
-        title: "Ownership without performance",
-        description: "I don't wait for the org chart to become clean. If something needs framing, debugging, or holding together for a while, I step in."
-      },
-      {
-        title: "Respect the plumbing",
-        description: "Docs, data structures, edge cases, partner constraints, and fallback logic may stay invisible, but users eventually feel every weak part."
+        title: "Stay close to the build",
+        description: "I don't wait for a clean handoff. I frame, prototype, debug, and stay involved until the next move is clear."
       },
       {
         title: "Evidence, then taste",
-        description: "Data matters, but product judgment also needs taste: what to simplify, where to be opinionated, and what not to build."
+        description: "Data matters. So does knowing what to simplify, where to be opinionated, and what not to build."
       }
     ],
     closingLine: ""

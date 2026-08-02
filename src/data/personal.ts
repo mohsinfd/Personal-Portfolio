@@ -1,8 +1,8 @@
 import { CSSkin } from '../types';
 
 export const PERSONAL_DATA = {
-  bio: "Partner to Ragini, dad to Mizu, and living in a slightly chaotic home with one dog and three cats. Outside work I still care about games, stories, design, and the odd emotional charge that well-made things can carry.",
-  csSkinsDescription: "A small collector's shelf from a game I've loved for years - part aesthetics, part memory, part ritual."
+  bio: "Partner to Ragini, dad to Mizu, and sharing a slightly chaotic home with one dog and three cats. I spend the rest of my attention on games, history, stories, and design.",
+  csSkinsDescription: "I also keep a small CS2 collection built over years of playing."
 };
 
 export const CS_SKINS_DATA: CSSkin[] = [

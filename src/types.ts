@@ -41,11 +41,12 @@ export interface GitHubProject {
   title: string;
   subtitle: string;
   description: string;
-  tech: string[];
   artifactType?: string;
   output?: string;
   repoUrl: string;
   cta: string;
+  imageUrl: string;
+  imageAlt: string;
 }
 
 export interface PersonalLink {

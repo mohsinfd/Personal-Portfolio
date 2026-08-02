@@ -9,14 +9,14 @@ export const Badge = ({ children, className = "" }: { children?: React.ReactNode
 
 export const SectionHeader = ({ title, subtitle, icon: Icon, eyebrow }: { title: string; subtitle?: string; icon?: any; eyebrow?: string }) => (
   <motion.div
-    className="mb-10 max-w-3xl"
+    className="mb-8 md:mb-10 max-w-3xl"
     initial={{ opacity: 0, y: 14 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: '-80px' }}
     transition={{ duration: 0.45, ease: 'easeOut' }}
   >
     {eyebrow && (
-      <div className="mb-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">
+      <div className="mb-5 md:mb-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">
         <span>{eyebrow}</span>
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
       </div>
