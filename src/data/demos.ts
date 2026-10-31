@@ -13,15 +13,13 @@ export const DEMOS_DATA: GitHubProject[] = [
     imageAlt: "great.cards Beat My Card product showing a searchable credit-card catalogue"
   },
   {
-    title: "CS2 Tactics: Banana Execute",
-    subtitle: "Scenario-first tactical prototype",
+    title: "Gauntlet: Breachline",
+    subtitle: "Turn-based tactical game prototype",
     artifactType: "Game prototype",
-    output: "Public repository",
-    description: "A turn-based 3v3 Banana execute with utility, contact decisions, trades, plant timing, and deterministic replay.",
-    repoUrl: "https://github.com/mohsinfd/cstactics2",
-    cta: "View repository",
-    imageUrl: "/assets/cstactics2-banana-execute.png",
-    imageAlt: "CS2 Tactics Banana Execute prototype showing a planned 3v3 attack on B site"
+    output: "Private build",
+    description: "An original bomb-site mission built around concealed movement, synchronized entries, held angles, trades, and a timed disarm.",
+    imageUrl: "/assets/gauntlet-breachline.png",
+    imageAlt: "Gauntlet Breachline tactical game showing three operators staged around an industrial bomb site"
   },
   {
     title: "A Union Before Midnight",

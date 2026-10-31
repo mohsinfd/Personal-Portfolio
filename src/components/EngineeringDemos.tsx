@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, Github, Terminal } from 'lucide-react';
+import { ExternalLink, Github, Lock, Terminal } from 'lucide-react';
 import { DEMOS_DATA } from '../data/demos';
 import { SITE_DATA } from '../data/site';
 
@@ -22,12 +22,12 @@ export const EngineeringDemos = () => {
             </div>
             <div className="flex items-center gap-3">
               <Terminal className="w-5 h-5 text-zinc-400" />
-              <h2 className="text-4xl md:text-5xl font-bold font-serif">Recent public work</h2>
+              <h2 className="text-4xl md:text-5xl font-bold font-serif">Recent builds</h2>
             </div>
           </div>
           <div className="lg:pt-12">
             <p className="text-zinc-400 text-base md:text-lg leading-relaxed mb-5">
-              A live product and two side projects.
+              A live product and two personal builds.
             </p>
             <a
               href={SITE_DATA.github}
@@ -35,7 +35,7 @@ export const EngineeringDemos = () => {
               rel="noreferrer"
               className="inline-flex items-center gap-3 border border-white/15 bg-white/5 hover:bg-white/10 hover:border-white/30 text-white px-5 py-3 rounded-lg font-bold transition-colors text-sm"
             >
-              <Github className="w-4 h-4" /> See all repositories
+              <Github className="w-4 h-4" /> See public repositories
             </a>
           </div>
         </motion.div>
@@ -71,15 +71,21 @@ export const EngineeringDemos = () => {
                 <p className="text-sm text-zinc-400 leading-relaxed mb-7">{project.description}</p>
 
                 <div className="mt-auto border-t border-white/10 pt-4">
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${project.cta}: ${project.title}`}
-                    className="group/link inline-flex items-center gap-2 text-sm font-bold text-zinc-200 transition-colors hover:text-white"
-                  >
-                    {project.cta} <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
-                  </a>
+                  {project.repoUrl && project.cta ? (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${project.cta}: ${project.title}`}
+                      className="group/link inline-flex items-center gap-2 text-sm font-bold text-zinc-200 transition-colors hover:text-white"
+                    >
+                      {project.cta} <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-sm font-bold text-zinc-500">
+                      <Lock className="h-4 w-4" aria-hidden="true" /> Private repository
+                    </span>
+                  )}
                 </div>
               </div>
             </article>

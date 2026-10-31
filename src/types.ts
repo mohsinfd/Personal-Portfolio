@@ -43,8 +43,8 @@ export interface GitHubProject {
   description: string;
   artifactType?: string;
   output?: string;
-  repoUrl: string;
-  cta: string;
+  repoUrl?: string;
+  cta?: string;
   imageUrl: string;
   imageAlt: string;
 }
