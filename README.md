@@ -1,41 +1,26 @@
-# Mohsin Dingankar Portfolio
+# Tiny App Starter
 
-Personal portfolio for Mohsin Dingankar, a product leader working across consumer fintech, zero-to-one products, APIs, recommendations, and product operations.
+Tiny App Starter turns a plain app idea into a first working tiny web app path, one paste at a time.
 
-This repository is intended to be public-facing. It contains the source for the portfolio site, sanitized resume copy, and lightweight static assets. Raw prompt history, private notes, and unpublished working documents are intentionally excluded.
+The app is intentionally static: no account system, no backend, no API key, and no deployment setup.
 
-## What It Shows
+## Run
 
-- Selected work from BankKaro / great.cards and FanClash
-- Career history across fintech, gaming, SaaS, loyalty, and travel
-- Current public projects, including Tactica: Bellavista and A Union Before Midnight
-- A downloadable resume in PDF and plain text
+Open `index.html` in a browser.
 
-## Stack
+## What v1 includes
 
-- React
-- TypeScript
-- Vite
-- Framer Motion
-- Lenis
-- Lucide React
-- Tailwind CSS
-
-## Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-## Build
-
-```bash
-npm run build
-```
-
-## Public-Readiness Notes
-
-- Do not commit raw prompt exports, private drafts, or generated scratch files.
-- Keep credentials and service tokens out of the repo; use environment variables for any future dynamic integrations.
-- Review resume/contact content before publishing new PDFs.
+- Starter examples for first-time users
+- Setup readiness step
+- App template chooser
+- Tiny v1 scope guardrails
+- Local coach engine that infers the app shape, detects scope traps, and suggests what to keep or skip
+- Tool chooser for Lovable, Codex, Claude Code, generic builders, or unknown
+- Confidence meter
+- Plain-English preview
+- Paste Now output
+- Coach Notes explaining why the paste is structured the way it is
+- Stuck rescue mode
+- Prompt Doctor for diagnosing confusing AI-tool responses and errors
+- Advanced prompts hidden until the first version works
+- Local diagnostic feedback capture

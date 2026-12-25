@@ -1,65 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tiny App Starter</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <svg aria-hidden="true" class="sprite">
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+        <path d="M19 12H5m0 0 6 6m-6-6 6-6"></path>
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14m0 0-6-6m6 6-6 6"></path>
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m20 6-11 11-5-5"></path>
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 0 1-15.6 6.1L3 16m0 0v5h5"></path>
+        <path d="M3 12A9 9 0 0 1 18.6 5.9L21 8m0 0V3h-5"></path>
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+        <path d="M12 9v4"></path>
+        <path d="M12 17h.01"></path>
+      </symbol>
+      <symbol id="icon-wand" viewBox="0 0 24 24">
+        <path d="M15 4V2m0 20v-2M4 15H2m20 0h-2M6.3 6.3 5 5m14 14-1.3-1.3M17.7 6.3 19 5M5 19l1.3-1.3"></path>
+        <path d="m14 10-9 9-2-2 9-9 2 2Z"></path>
+      </symbol>
+      <symbol id="icon-tool" viewBox="0 0 24 24">
+        <path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 0 0 5.3-5.3l-2.8 2.8-3-3 2.8-2.8Z"></path>
+      </symbol>
+      <symbol id="icon-message" viewBox="0 0 24 24">
+        <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"></path>
+      </symbol>
+    </svg>
 
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mohsin Dingankar | Product Leader for 0-to-1 Fintech Systems</title>
-    <meta name="description" content="Mohsin Dingankar is a product leader working across 0-to-1 fintech systems, credit-card and loan journeys, APIs, KYC flows, recommendation products, and AI-assisted prototyping." />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="Mohsin Dingankar" />
-    <meta name="keywords" content="Mohsin Dingankar, product lead, product leader, fintech product leader, 0-to-1 product, API product, consumer fintech, credit cards, loans, BankKaro, great.cards" />
-    <link rel="canonical" href="https://mohsinfd.com/" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Mohsin Dingankar | Product Leader for 0-to-1 Fintech Systems" />
-    <meta property="og:description" content="Product leader building 0-to-1 fintech systems across cards, loans, APIs, KYC, recommendations, and AI-assisted product execution." />
-    <meta property="og:url" content="https://mohsinfd.com/" />
-    <meta property="og:image" content="https://mohsinfd.com/assets/hero-systems-map.svg" />
-    <meta property="og:site_name" content="Mohsin Dingankar Portfolio" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mohsin Dingankar | Product Leader for 0-to-1 Fintech Systems" />
-    <meta name="twitter:description" content="0-to-1 product leader for fintech platforms, credit-card and loan journeys, API systems, KYC flows, and AI-assisted prototyping." />
-    <meta name="twitter:image" content="https://mohsinfd.com/assets/hero-systems-map.svg" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "name": "Mohsin Dingankar Portfolio",
-        "url": "https://mohsinfd.com/",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Mohsin Dingankar",
-          "alternateName": "Mohsin Fazal Dingankar",
-          "jobTitle": "Product Leader for 0-to-1 Fintech Systems",
-          "email": "mailto:mohsinfd@gmail.com",
-          "sameAs": [
-            "https://www.linkedin.com/in/mohsindingankar",
-            "https://github.com/mohsinfd"
-          ],
-          "knowsAbout": [
-            "Product leadership",
-            "Fintech",
-            "Consumer fintech",
-            "Credit card recommendation systems",
-            "Loan journeys",
-            "API products",
-            "KYC and compliance UX",
-            "0-to-1 product development",
-            "AI-assisted prototyping"
-          ],
-          "worksFor": {
-            "@type": "Organization",
-            "name": "CashKaro / BankKaro"
-          }
-        }
-      }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-</head>
-<body class="bg-zinc-50 text-zinc-900 selection:bg-indigo-100 selection:text-indigo-900">
-    <div id="root"></div>
-<script type="module" src="/src/index.tsx"></script>
-</body>
+    <main class="app-shell">
+      <aside class="side-rail" aria-label="Progress">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon"><use href="#icon-wand"></use></svg>
+          </span>
+          <div>
+            <h1>Tiny App Starter</h1>
+            <p>One paste at a time</p>
+          </div>
+        </div>
+
+        <ol class="step-list" id="stepList">
+          <li class="is-active">Start</li>
+          <li>Template</li>
+          <li>Tiny v1</li>
+          <li>Tool</li>
+          <li>Preview</li>
+        </ol>
+
+        <div class="side-note" id="sideNote">
+          <strong>Current path</strong>
+          <span>Pick a starting point to shape the first build.</span>
+        </div>
+      </aside>
+
+      <section class="workspace" aria-live="polite">
+        <form id="wizard" class="wizard">
+          <section class="step-panel is-active" data-step="0" aria-labelledby="step0Title">
+            <p class="eyebrow">Start</p>
+            <h2 id="step0Title">What do you want to make?</h2>
+            <p class="lede">Describe your idea, or start with one of these small first builds.</p>
+
+            <div class="field-block">
+              <span class="label-text">Where are you starting from?</span>
+              <div class="choice-grid compact" data-choice-group="startingPoint">
+                <button type="button" class="choice-card is-selected" data-value="idea_only">I only have an idea</button>
+                <button type="button" class="choice-card" data-value="rough_spec">I have a rough app description</button>
+                <button type="button" class="choice-card" data-value="has_examples">I have screenshots or examples</button>
+                <button type="button" class="choice-card" data-value="has_code">I already have some code</button>
+                <button type="button" class="choice-card" data-value="stuck_after_trying">I tried an AI tool and got stuck</button>
+              </div>
+            </div>
+
+            <label class="field-block" for="idea">
+              <span class="label-text">App idea</span>
+              <textarea id="idea" name="idea" rows="5" placeholder="Example: A simple booking page for a yoga teacher"></textarea>
+            </label>
+
+            <div class="coach-panel" id="liveCoachPanel"></div>
+
+            <div class="field-block">
+              <span class="label-text">Starter examples</span>
+              <div class="example-grid" id="exampleGrid"></div>
+            </div>
+          </section>
+
+          <section class="step-panel" data-step="1" aria-labelledby="step1Title">
+            <p class="eyebrow">Template</p>
+            <h2 id="step1Title">Which type feels closest?</h2>
+            <p class="lede">Choosing a familiar shape keeps the first build small and easier to finish.</p>
+
+            <div class="coach-panel" id="templateCoachPanel"></div>
+            <div class="template-grid" id="templateGrid"></div>
+          </section>
+
+          <section class="step-panel" data-step="2" aria-labelledby="step2Title">
+            <p class="eyebrow">Tiny v1</p>
+            <h2 id="step2Title">Shape the smallest useful version</h2>
+            <p class="lede">The first version gets one user to one useful action.</p>
+
+            <div class="two-column">
+              <label class="field-block" for="audience">
+                <span class="label-text">Who is this for?</span>
+                <input id="audience" name="audience" type="text" placeholder="Example: parents tracking baby expenses">
+              </label>
+
+              <label class="field-block" for="problem">
+                <span class="label-text">What should it help them do?</span>
+                <input id="problem" name="problem" type="text" placeholder="Example: record expenses and see monthly totals">
+              </label>
+            </div>
+
+            <div class="field-block">
+              <span class="label-text">The 3 things it must do</span>
+              <div class="feature-list">
+                <input class="feature-input" type="text" placeholder="Must do #1">
+                <input class="feature-input" type="text" placeholder="Must do #2">
+                <input class="feature-input" type="text" placeholder="Must do #3">
+              </div>
+            </div>
+
+            <label class="field-block" for="excludedForV1">
+              <span class="label-text">What should it not do yet?</span>
+              <textarea id="excludedForV1" name="excludedForV1" rows="4" placeholder="Example: login, payments, admin dashboard, real database"></textarea>
+            </label>
+
+            <div class="two-column">
+              <label class="field-block" for="stylePreference">
+                <span class="label-text">Style preference</span>
+                <input id="stylePreference" name="stylePreference" type="text" placeholder="Example: calm, modern, mobile-friendly">
+              </label>
+
+              <label class="field-block" for="references">
+                <span class="label-text">Examples or screenshots, optional</span>
+                <input id="references" name="references" type="text" placeholder="Paste links or describe the reference">
+              </label>
+            </div>
+
+            <div class="coach-panel" id="scopeCoachPanel"></div>
+          </section>
+
+          <section class="step-panel" data-step="3" aria-labelledby="step3Title">
+            <p class="eyebrow">Tool path</p>
+            <h2 id="step3Title">Which AI tool are you using?</h2>
+            <p class="lede">If you are unsure, the app will recommend a beginner-friendly path.</p>
+
+            <div class="tool-grid" data-choice-group="toolChoice">
+              <button type="button" class="tool-card" data-value="lovable">
+                <span class="tool-icon"><svg class="icon"><use href="#icon-wand"></use></svg></span>
+                <strong>Lovable</strong>
+                <span>Easiest visual path for a simple app.</span>
+              </button>
+              <button type="button" class="tool-card" data-value="codex">
+                <span class="tool-icon"><svg class="icon"><use href="#icon-tool"></use></svg></span>
+                <strong>Codex</strong>
+                <span>Best when you want a runnable code project.</span>
+              </button>
+              <button type="button" class="tool-card" data-value="claude">
+                <span class="tool-icon"><svg class="icon"><use href="#icon-message"></use></svg></span>
+                <strong>Claude Code</strong>
+                <span>Best when an agent can inspect a project folder first.</span>
+              </button>
+              <button type="button" class="tool-card" data-value="generic">
+                <span class="tool-icon"><svg class="icon"><use href="#icon-copy"></use></svg></span>
+                <strong>Generic AI builder</strong>
+                <span>Use with ChatGPT or another browser-based builder.</span>
+              </button>
+              <button type="button" class="tool-card is-selected" data-value="unknown">
+                <span class="tool-icon"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+                <strong>I do not know</strong>
+                <span>Recommend a path for me.</span>
+              </button>
+            </div>
+
+            <div class="field-block">
+              <span class="label-text">Technical comfort</span>
+              <div class="segmented" data-choice-group="comfortLevel">
+                <button type="button" class="is-selected" data-value="beginner">Beginner</button>
+                <button type="button" data-value="somewhat_comfortable">Somewhat comfortable</button>
+                <button type="button" data-value="technical">Technical</button>
+              </div>
+            </div>
+
+            <div class="recommendation" id="toolRecommendation"></div>
+            <div class="coach-panel" id="toolCoachPanel"></div>
+          </section>
+
+          <section class="step-panel" data-step="4" aria-labelledby="step4Title">
+            <p class="eyebrow">Preview</p>
+            <h2 id="step4Title">Here is the tiny app we will ask for</h2>
+            <p class="lede">Review the first build before generating your paste steps.</p>
+
+            <div class="confidence-wrap" id="confidenceWrap"></div>
+            <div class="coach-panel" id="previewCoachPanel"></div>
+            <div class="preview-box" id="previewBox"></div>
+          </section>
+
+          <div class="wizard-actions">
+            <button type="button" class="secondary-button" id="prevButton">
+              <svg class="icon"><use href="#icon-arrow-left"></use></svg>
+              Back
+            </button>
+            <button type="button" class="secondary-button" id="resetButton">
+              <svg class="icon"><use href="#icon-refresh"></use></svg>
+              Reset
+            </button>
+            <button type="button" class="primary-button" id="nextButton">
+              Next
+              <svg class="icon"><use href="#icon-arrow-right"></use></svg>
+            </button>
+            <button type="button" class="primary-button hidden" id="generateButton">
+              Build paste steps
+              <svg class="icon"><use href="#icon-check"></use></svg>
+            </button>
+          </div>
+        </form>
+
+        <section class="output-view hidden" id="outputView">
+          <div class="output-header">
+            <div>
+              <p class="eyebrow">Your first build</p>
+              <h2 id="outputTitle">Tiny v1 app</h2>
+            </div>
+            <button type="button" class="secondary-button" id="editAnswersButton">
+              <svg class="icon"><use href="#icon-arrow-left"></use></svg>
+              Adjust answers
+            </button>
+          </div>
+
+          <nav class="tabs" aria-label="Generated sections">
+            <button type="button" class="is-active" data-tab="paste">Paste Now</button>
+            <button type="button" data-tab="coach">Coach Notes</button>
+            <button type="button" data-tab="stuck">Stuck?</button>
+            <button type="button" data-tab="advanced">Advanced</button>
+            <button type="button" data-tab="feedback">Feedback</button>
+          </nav>
+
+          <section class="tab-panel is-active" data-tab-panel="paste">
+            <div class="summary-band" id="summaryBand"></div>
+
+            <div class="paste-section">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Paste this first</p>
+                  <h3 id="selectedToolLabel">Recommended first paste</h3>
+                </div>
+                <button type="button" class="copy-button" data-copy-target="firstPromptText">
+                  <svg class="icon"><use href="#icon-copy"></use></svg>
+                  Copy
+                </button>
+              </div>
+              <pre><code id="firstPromptText"></code></pre>
+            </div>
+
+            <div class="mini-grid">
+              <div class="info-panel">
+                <h3>What you should see</h3>
+                <ul id="nextStepGuide"></ul>
+              </div>
+              <div class="info-panel">
+                <h3>Your first version is done when</h3>
+                <ul id="definitionOfDone"></ul>
+              </div>
+              <div class="info-panel">
+                <h3>What to click/check manually</h3>
+                <ul id="qaChecklist"></ul>
+              </div>
+            </div>
+
+            <div class="info-panel full">
+              <h3>Common rescue pastes</h3>
+              <div class="quick-rescue-grid" id="quickRescueGrid"></div>
+            </div>
+
+            <details class="prompt-detail">
+              <summary>Paste this first if the tool rushes into building</summary>
+              <div class="section-heading slim">
+                <span>Approval-first paste</span>
+                <button type="button" class="copy-button" data-copy-target="doNotBuildYetText">
+                  <svg class="icon"><use href="#icon-copy"></use></svg>
+                  Copy
+                </button>
+              </div>
+              <pre><code id="doNotBuildYetText"></code></pre>
+            </details>
+          </section>
+
+          <section class="tab-panel" data-tab-panel="coach">
+            <div class="coach-output-grid">
+              <div class="info-panel full">
+                <h3>Why this first paste is shaped this way</h3>
+                <ul id="coachStrategyList"></ul>
+              </div>
+              <div class="info-panel full">
+                <h3>Likely AI tool traps</h3>
+                <div id="riskMapList"></div>
+              </div>
+              <div class="info-panel full">
+                <h3>What the user should learn from this run</h3>
+                <ul id="learningList"></ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-tab-panel="stuck">
+            <p class="lede">Pick what happened. Each option gives you one thing to paste.</p>
+            <div class="prompt-doctor">
+              <div>
+                <p class="eyebrow">Prompt Doctor</p>
+                <h3>Paste what the AI tool said</h3>
+                <p>The app will diagnose the failure and give you one next paste.</p>
+              </div>
+              <label for="doctorInput">
+                <span class="label-text">Message, error, draft prompt, or confusing answer</span>
+                <textarea id="doctorInput" rows="5" placeholder="Example: It is asking me which database to use, or it says module not found."></textarea>
+              </label>
+              <button type="button" class="primary-button" id="doctorButton">
+                Diagnose next paste
+                <svg class="icon"><use href="#icon-check"></use></svg>
+              </button>
+              <div class="doctor-result hidden" id="doctorResult"></div>
+            </div>
+            <div class="rescue-grid" id="rescueGrid"></div>
+          </section>
+
+          <section class="tab-panel" data-tab-panel="advanced">
+            <div class="info-panel full">
+              <h3>Advanced prompts</h3>
+              <p>Use these only after the first version works.</p>
+              <div id="advancedPrompts"></div>
+            </div>
+            <div class="info-panel full">
+              <h3>All tool formats</h3>
+              <div id="toolPromptList"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" data-tab-panel="feedback">
+            <div class="feedback-panel">
+              <h3>How did the first build go?</h3>
+              <div class="feedback-grid">
+                <label>
+                  Tool used
+                  <select id="feedbackTool">
+                    <option value="">Choose one</option>
+                    <option>Lovable</option>
+                    <option>Codex</option>
+                    <option>Claude Code</option>
+                    <option>Generic AI builder</option>
+                  </select>
+                </label>
+                <label>
+                  Working output?
+                  <select id="feedbackWorked">
+                    <option value="">Choose one</option>
+                    <option>Yes</option>
+                    <option>Almost</option>
+                    <option>No</option>
+                  </select>
+                </label>
+                <label>
+                  Did you know what to paste next?
+                  <select id="feedbackNext">
+                    <option value="">Choose one</option>
+                    <option>Yes</option>
+                    <option>Sometimes</option>
+                    <option>No</option>
+                  </select>
+                </label>
+                <label>
+                  Output complexity
+                  <select id="feedbackComplexity">
+                    <option value="">Choose one</option>
+                    <option>Too simple</option>
+                    <option>About right</option>
+                    <option>Too complex</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-block" for="feedbackStuck">
+                <span class="label-text">Where did you get stuck?</span>
+                <textarea id="feedbackStuck" rows="4" placeholder="Example: The tool asked me about database setup and I did not know what to answer."></textarea>
+              </label>
+              <label class="checkbox-row">
+                <input id="feedbackReuse" type="checkbox">
+                <span>I would use this again for another idea.</span>
+              </label>
+              <button type="button" class="primary-button" id="saveFeedbackButton">
+                Save feedback
+                <svg class="icon"><use href="#icon-check"></use></svg>
+              </button>
+              <p class="save-status" id="feedbackStatus" role="status"></p>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
 </html>
