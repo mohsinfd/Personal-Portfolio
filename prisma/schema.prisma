@@ -1,0 +1,657 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  ADMIN
+}
+
+enum TrustTier {
+  T0_UNVERIFIED
+  T1_BASIC
+  T2_UPI_DECLARED
+  T3_TRUSTED_SELLER
+  T4_HIGH_VALUE_SELLER
+}
+
+enum ListingStatus {
+  ACTIVE
+  RESERVED
+  FROZEN
+  CANCELLED
+  SOLD
+  STALE
+}
+
+enum ListingOfferStatus {
+  OPEN
+  AWAITING_BUYER
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+  MANUAL_REVIEW
+  CLOSED_LISTING_RESERVED
+  CONVERTED
+}
+
+enum OfferActorRole {
+  BUYER
+  SELLER
+  ADMIN
+  SYSTEM
+}
+
+enum ListingOwnershipVerificationStatus {
+  VERIFIED
+  STALE
+  ASSET_NOT_FOUND
+  ASSET_MISMATCH
+  NOT_TRADABLE
+  INVENTORY_PRIVATE
+  PROVIDER_ERROR
+}
+
+enum ListingOwnershipVerificationTrigger {
+  LISTING_CREATED
+  SELLER_REFRESH
+  ADMIN_REFRESH
+  OFFER_ACCEPT
+  DEAL_OPEN
+  PAYMENT_REVEAL
+  TRADE_HANDOFF
+  BUYER_RECEIPT
+  STALE_SWEEP
+}
+
+enum DealStatus {
+  CREATED
+  TERMS_CONFIRMED
+  RISK_ACCEPTED
+  PAYMENT_PROOF_UPLOADED
+  PAYMENT_PROOF_REJECTED
+  SELLER_CONFIRMED_PAYMENT
+  TRADE_SENT
+  RECEIVED_TRADE_PROTECTED
+  FINALIZED
+  DISPUTED
+  CANCELLED
+}
+
+enum Verdict {
+  GOOD_DEAL
+  FAIR_DEAL
+  NEGOTIATE
+  HIGH_RISK
+  HARD_AVOID
+}
+
+enum Confidence {
+  HIGH
+  MEDIUM
+  LOW
+  UNKNOWN
+}
+
+enum LiquidityGrade {
+  A
+  B
+  C
+  D
+  SPECIALIST
+}
+
+enum PriceMarketKind {
+  STEAM_MARKET
+  GLOBAL_CASH
+  INDIA_CASH
+  COMMUNITY_INDEX
+  MANUAL
+}
+
+enum PriceSyncRunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+  SKIPPED
+}
+
+enum PriceCoverageRequestStatus {
+  PENDING
+  COVERED
+  FAILED
+  EXPIRED
+}
+
+enum PaymentIdentityStatus {
+  NOT_DECLARED
+  UPI_DECLARED
+  BUYER_CONFIRMED_MATCH
+  PARTNER_VERIFIED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+}
+
+enum EvidenceType {
+  PAYMENT_PROOF
+  TRADE_PROOF
+  DISPUTE_EVIDENCE
+}
+
+enum PaymentProofReviewStatus {
+  PENDING_SELLER
+  SELLER_CONFIRMED
+  SELLER_REJECTED
+  ADMIN_REVIEW
+}
+
+enum ConsultationStatus {
+  REQUESTED
+  SCREENING
+  SCHEDULED
+  REPRESENTATIVE_REVIEW
+  ACCEPTED
+  DECLINED
+  CLOSED
+}
+
+enum RepresentativeTradeSessionStatus {
+  DRAFT
+  PARTIES_INVITED
+  TERMS_LOCKED
+  READY_TO_EXECUTE
+  COMPLETED
+  CANCELLED
+}
+
+enum OperationalAlertSeverity {
+  INFO
+  ACTION
+  RISK
+}
+
+enum OperationalAlertAudience {
+  ADMIN
+  BUYER
+  SELLER
+  REPRESENTATIVE
+}
+
+enum OperationalAlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum AlertDeliveryChannel {
+  IN_APP
+  EMAIL
+  WHATSAPP
+  TELEGRAM
+}
+
+enum AlertDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model User {
+  id                  String               @id @default(uuid())
+  displayName         String
+  role                UserRole             @default(BUYER)
+  steamId64           String               @unique
+  steamProfileUrl     String
+  avatarUrl           String?
+  createdAt           DateTime             @default(now())
+  sellerProfile       SellerProfile?
+  buyerDeals          Deal[]               @relation("BuyerDeals")
+  auditLogs           AuditLog[]
+  operationalAlerts   OperationalAlert[]
+  paymentProofReviews PaymentProofReview[]
+  listingShortlist     ListingShortlist[]
+  listingOffers        ListingOffer[]      @relation("BuyerListingOffers")
+  listingOfferEvents   ListingOfferEvent[] @relation("ListingOfferEventActor")
+}
+
+model SellerProfile {
+  id                           String                         @id @default(uuid())
+  userId                       String                         @unique
+  user                         User                           @relation(fields: [userId], references: [id])
+  trustTier                    TrustTier                      @default(T0_UNVERIFIED)
+  trustScore                   Int                            @default(0)
+  finalizedDeals               Int                            @default(0)
+  disputeCount                 Int                            @default(0)
+  rollbackReports              Int                            @default(0)
+  phoneEncrypted               String?
+  upiEncrypted                 String?
+  upiMasked                    String?
+  upiStatus                    PaymentIdentityStatus          @default(NOT_DECLARED)
+  adminReviewed                Boolean                        @default(false)
+  isBanned                     Boolean                        @default(false)
+  transactionLimitTierOverride String?
+  manualMaxSingleDirectP2PInr  Int?
+  manualMaxActiveExposureInr   Int?
+  transactionLimitNote         String?
+  transactionLimitReviewedAt   DateTime?
+  badgesJson                   Json                           @default("[]")
+  listings                     Listing[]
+  sellerDeals                  Deal[]                         @relation("SellerDeals")
+  consultationRequests         HighValueConsultationRequest[]
+  representativeTradeSessions  RepresentativeTradeSession[]
+  trustScoreSnapshots          TrustScoreSnapshot[]
+  listingOffers                ListingOffer[]
+  createdAt                    DateTime                       @default(now())
+  updatedAt                    DateTime                       @updatedAt
+}
+
+model TrustScoreSnapshot {
+  id               String        @id @default(uuid())
+  sellerId         String
+  seller           SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  score            Int
+  modelVersion     String
+  trigger          String
+  reasonsJson      Json
+  inputsJson       Json
+  inputFingerprint String
+  createdAt        DateTime      @default(now())
+
+  @@unique([sellerId, inputFingerprint])
+  @@index([sellerId, createdAt])
+  @@index([createdAt])
+}
+
+model Listing {
+  id                                 String                             @id @default(uuid())
+  sellerId                           String
+  seller                             SellerProfile                      @relation(fields: [sellerId], references: [id])
+  assetId                            String
+  assetClassId                       String?
+  assetInstanceId                    String?
+  marketHashName                     String
+  wear                               String
+  floatValue                         Float?
+  pattern                            String?
+  stickersJson                       Json                               @default("[]")
+  inspectLink                        String
+  imageUrl                           String?
+  category                           String
+  askingPriceInr                     Int
+  fairLowInr                         Int
+  fairHighInr                        Int
+  steamReferenceInr                  Int
+  globalCashLowInr                   Int
+  globalCashHighInr                  Int
+  liquidityGrade                     LiquidityGrade
+  confidence                         Confidence
+  priceObservedAt                    DateTime?
+  priceSourceCount                   Int                                @default(0)
+  priceObservationCount              Int                                @default(0)
+  pricingRationaleJson               Json                               @default("[]")
+  tradable                           Boolean?
+  marketable                         Boolean?
+  status                             ListingStatus                      @default(ACTIVE)
+  ownershipVerifiedAt                DateTime
+  ownershipVerificationStatus        ListingOwnershipVerificationStatus @default(VERIFIED)
+  ownershipVerificationFailureReason String?
+  ownershipVerificationSource        String?                            @default("steam-public")
+  reservedByDealId                    String?                            @unique
+  reservationExpiresAt               DateTime?
+  createdAt                          DateTime                           @default(now())
+  updatedAt                          DateTime                           @updatedAt
+  deals                              Deal[]
+  consultationRequests               HighValueConsultationRequest[]
+  representativeTradeSessions        RepresentativeTradeSession[]
+  ownershipVerifications             ListingOwnershipVerification[]
+  shortlistedBy                      ListingShortlist[]
+  offers                             ListingOffer[]
+
+  @@unique([sellerId, assetId])
+  @@index([status, reservationExpiresAt])
+}
+
+model ListingOffer {
+  id               String                 @id @default(uuid())
+  listingId        String
+  listing          Listing                @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId          String
+  buyer            User                   @relation("BuyerListingOffers", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId         String
+  seller           SellerProfile          @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  status           ListingOfferStatus      @default(OPEN)
+  currentAmountInr Int
+  expiresAt        DateTime
+  dealId           String?                @unique
+  deal             Deal?                  @relation(fields: [dealId], references: [id])
+  acceptedAt       DateTime?
+  events           ListingOfferEvent[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  @@index([buyerId, createdAt])
+  @@index([sellerId, status, createdAt])
+  @@index([status, expiresAt])
+}
+
+model ListingOfferEvent {
+  id          String             @id @default(uuid())
+  offerId     String
+  offer       ListingOffer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  actorUserId String?
+  actor       User?              @relation("ListingOfferEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorRole   OfferActorRole
+  type        String
+  fromStatus  ListingOfferStatus?
+  toStatus    ListingOfferStatus
+  amountInr   Int?
+  note        String?
+  createdAt   DateTime           @default(now())
+
+  @@index([offerId, createdAt])
+}
+
+model ListingShortlist {
+  id                                  String                             @id @default(uuid())
+  userId                              String
+  user                                User                               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId                           String
+  listing                             Listing                            @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  askingPriceInrSnapshot              Int
+  listingStatusSnapshot               ListingStatus
+  ownershipVerificationStatusSnapshot ListingOwnershipVerificationStatus
+  ownershipVerifiedAtSnapshot         DateTime
+  lastAlertFingerprint                String?
+  createdAt                           DateTime                           @default(now())
+  updatedAt                           DateTime                           @updatedAt
+
+  @@unique([userId, listingId])
+  @@index([listingId])
+  @@index([userId, createdAt])
+}
+
+model ListingOwnershipVerification {
+  id              String                              @id @default(uuid())
+  listingId       String
+  listing         Listing                             @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  trigger         ListingOwnershipVerificationTrigger
+  status          ListingOwnershipVerificationStatus
+  source          String
+  expectedAssetId String
+  observedAssetId String?
+  failureReason   String?
+  actorSteamId64  String?
+  checkedAt       DateTime                            @default(now())
+
+  @@index([listingId, checkedAt])
+  @@index([status, checkedAt])
+}
+
+model Deal {
+  id                       String               @id @default(uuid())
+  publicCode               String               @unique
+  listingId                String
+  listing                  Listing              @relation(fields: [listingId], references: [id])
+  buyerId                  String
+  buyer                    User                 @relation("BuyerDeals", fields: [buyerId], references: [id])
+  sellerId                 String
+  seller                   SellerProfile        @relation("SellerDeals", fields: [sellerId], references: [id])
+  agreedPriceInr           Int
+  expectedAssetId          String
+  status                   DealStatus           @default(CREATED)
+  safetyScore              Int
+  verdict                  Verdict
+  riskAcceptedAt           DateTime?
+  termsConfirmedAt         DateTime?
+  paymentProofUploadedAt   DateTime?
+  sellerConfirmedPaymentAt DateTime?
+  tradeSentAt              DateTime?
+  tradeAcceptedAt          DateTime?
+  finalizationAvailableAt  DateTime?
+  finalizedAt              DateTime?
+  disputedAt               DateTime?
+  reservationExpiresAt     DateTime?
+  reservationReleasedAt    DateTime?
+  cancelledAt              DateTime?
+  cancelledByUserId        String?
+  cancellationReason       String?
+  tradeOfferUrl            String?
+  tradeOfferId             String?
+  tradeSubmittedAssetId    String?
+  receivedAssetId          String?
+  rollbackReportedAt       DateTime?
+  rollbackReportedByUserId String?
+  rollbackReason           String?
+  partnerEscrowOrderId     String?
+  events                   DealEvent[]
+  evidence                 Evidence[]
+  dispute                  Dispute?
+  paymentProofReviews      PaymentProofReview[]
+  sourceOffer              ListingOffer?
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+
+  @@index([status, reservationExpiresAt])
+}
+
+model DealEvent {
+  id           String      @id @default(uuid())
+  dealId       String
+  deal         Deal        @relation(fields: [dealId], references: [id])
+  type         String
+  fromStatus   DealStatus?
+  toStatus     DealStatus
+  note         String
+  metadataJson Json?
+  createdAt    DateTime    @default(now())
+}
+
+model Evidence {
+  id                  String               @id @default(uuid())
+  dealId              String
+  deal                Deal                 @relation(fields: [dealId], references: [id])
+  type                EvidenceType
+  label               String
+  storageKey          String?
+  metadataJson        Json?
+  createdAt           DateTime             @default(now())
+  paymentProofReviews PaymentProofReview[]
+}
+
+model PaymentProofReview {
+  id             String                   @id @default(uuid())
+  dealId         String
+  deal           Deal                     @relation(fields: [dealId], references: [id])
+  evidenceId     String?
+  evidence       Evidence?                @relation(fields: [evidenceId], references: [id])
+  status         PaymentProofReviewStatus @default(PENDING_SELLER)
+  submittedAt    DateTime                 @default(now())
+  reviewedAt     DateTime?
+  reviewerUserId String?
+  reviewer       User?                    @relation(fields: [reviewerUserId], references: [id])
+  reviewNote     String?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([status, submittedAt])
+  @@index([dealId, status])
+}
+
+model Dispute {
+  id         String        @id @default(uuid())
+  dealId     String        @unique
+  deal       Deal          @relation(fields: [dealId], references: [id])
+  category   String
+  status     DisputeStatus @default(OPEN)
+  summary    String
+  createdAt  DateTime      @default(now())
+  resolvedAt DateTime?
+}
+
+model PriceObservation {
+  id             String          @id @default(uuid())
+  marketHashName String
+  priceInr       Int
+  source         String
+  market         PriceMarketKind @default(MANUAL)
+  reliability    Int             @default(50)
+  liquidityGrade LiquidityGrade  @default(D)
+  confidence     Confidence
+  observedAt     DateTime        @default(now())
+  metadataJson   Json?
+
+  @@index([marketHashName, observedAt])
+  @@index([source, observedAt])
+}
+
+model PriceCoverageRequest {
+  id                       String                     @id @default(uuid())
+  marketHashName           String
+  normalizedMarketHashName String                     @unique
+  status                   PriceCoverageRequestStatus @default(PENDING)
+  requestCount             Int                        @default(1)
+  firstRequestedAt         DateTime                   @default(now())
+  lastRequestedAt          DateTime                   @default(now())
+  lastSyncAttemptAt        DateTime?
+  lastObservedAt           DateTime?
+  lastError                String?
+  expiresAt                DateTime
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+
+  @@index([status, lastRequestedAt])
+  @@index([expiresAt])
+}
+
+model PriceSyncRun {
+  id                       String             @id @default(uuid())
+  status                   PriceSyncRunStatus @default(RUNNING)
+  startedAt                DateTime
+  completedAt              DateTime?
+  trackedItemCount         Int                @default(0)
+  providerCount            Int                @default(0)
+  successfulProviderCount  Int                @default(0)
+  fetchedObservationCount  Int                @default(0)
+  insertedObservationCount Int                @default(0)
+  refreshedListingCount    Int                @default(0)
+  skippedDuplicateCount    Int                @default(0)
+  deletedExpiredCount      Int                @default(0)
+  providerResultsJson      Json               @default("[]")
+  warningsJson             Json               @default("[]")
+  errorMessage             String?
+  createdAt                DateTime           @default(now())
+
+  @@index([startedAt])
+  @@index([status, startedAt])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  actor       User?    @relation(fields: [actorUserId], references: [id])
+  action      String
+  entityType  String
+  entityId    String
+  beforeJson  Json?
+  afterJson   Json?
+  reason      String?
+  createdAt   DateTime @default(now())
+}
+
+model OperationalAlert {
+  id             String                   @id @default(uuid())
+  audience       OperationalAlertAudience
+  userId         String?
+  user           User?                    @relation(fields: [userId], references: [id])
+  entityType     String
+  entityId       String
+  title          String
+  body           String
+  severity       OperationalAlertSeverity
+  status         OperationalAlertStatus   @default(OPEN)
+  actionHref     String?
+  createdAt      DateTime                 @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  deliveries     AlertDelivery[]
+
+  @@index([audience, status, createdAt])
+  @@index([entityType, entityId])
+}
+
+model AlertDelivery {
+  id            String               @id @default(uuid())
+  alertId       String
+  alert         OperationalAlert     @relation(fields: [alertId], references: [id])
+  channel       AlertDeliveryChannel
+  destination   String
+  status        AlertDeliveryStatus  @default(PENDING)
+  attemptCount  Int                  @default(0)
+  lastError     String?
+  nextAttemptAt DateTime?
+  sentAt        DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([alertId, status])
+  @@index([status, nextAttemptAt])
+}
+
+model HighValueConsultationRequest {
+  id                          String                      @id @default(uuid())
+  listingId                   String?
+  listing                     Listing?                    @relation(fields: [listingId], references: [id])
+  sellerId                    String?
+  seller                      SellerProfile?              @relation(fields: [sellerId], references: [id])
+  requesterRole               String
+  requesterName               String
+  contact                     String
+  steamProfileUrl             String?
+  itemName                    String
+  estimatedValueInr           Int
+  serviceType                 String                      @default("REPRESENTATIVE_ASSISTED_ESCROW_CONSULTATION")
+  status                      ConsultationStatus          @default(REQUESTED)
+  notes                       String?
+  adminNote                   String?
+  representativeName          String?
+  serviceFeeInr               Int?
+  representativeChecklistJson Json                        @default("[]")
+  reviewedAt                  DateTime?
+  createdAt                   DateTime                    @default(now())
+  updatedAt                   DateTime                    @updatedAt
+  representativeTradeSession  RepresentativeTradeSession?
+}
+
+model RepresentativeTradeSession {
+  id                    String                           @id @default(uuid())
+  consultationRequestId String                           @unique
+  consultationRequest   HighValueConsultationRequest     @relation(fields: [consultationRequestId], references: [id])
+  listingId             String?
+  listing               Listing?                         @relation(fields: [listingId], references: [id])
+  sellerId              String?
+  seller                SellerProfile?                   @relation(fields: [sellerId], references: [id])
+  itemName              String
+  estimatedValueInr     Int
+  representativeName    String
+  serviceFeeInr         Int?
+  status                RepresentativeTradeSessionStatus @default(DRAFT)
+  completedStepsJson    Json                             @default("[]")
+  paymentRoute          String?
+  releasePlan           String?
+  adminNote             String?
+  openedAt              DateTime                         @default(now())
+  completedAt           DateTime?
+  createdAt             DateTime                         @default(now())
+  updatedAt             DateTime                         @updatedAt
+}

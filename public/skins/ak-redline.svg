@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" role="img" aria-label="AK-47 Redline stylized skin">
+  <rect width="520" height="260" rx="18" fill="#090d0b"/>
+  <path d="M56 150h208l18-28h66l28 28h88v26h-96l-28-28h-42l-17 28H56z" fill="#202923"/>
+  <path d="M86 136h178l14-18h74l25 24h86" fill="none" stroke="#d83a35" stroke-width="10" stroke-linecap="round"/>
+  <path d="M152 176l-18 54h50l38-54z" fill="#171d19"/>
+  <path d="M308 176l36 44h44l-46-44z" fill="#171d19"/>
+  <path d="M411 132l24-48h42l-32 48z" fill="#202923"/>
+  <circle cx="106" cy="164" r="10" fill="#d83a35"/>
+  <path d="M48 104h186" stroke="#3ee6a4" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M332 206h124" stroke="#51d8e8" stroke-opacity=".35" stroke-width="2"/>
+  <text x="34" y="42" fill="#ecfdf5" font-family="Arial, sans-serif" font-size="22" font-weight="700">AK-47 | REDLINE</text>
+  <text x="34" y="68" fill="#96a79d" font-family="Arial, sans-serif" font-size="13">FIELD-TESTED / INDIA CASH CHECK</text>
+</svg>

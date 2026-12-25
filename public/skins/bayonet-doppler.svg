@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" role="img" aria-label="Bayonet Doppler stylized skin">
+  <rect width="520" height="260" rx="18" fill="#090d0b"/>
+  <path d="M62 150c116-62 230-82 376-70-76 38-188 82-330 104z" fill="#1f2924"/>
+  <path d="M104 158c84-42 184-64 288-66-58 22-144 54-260 76z" fill="#e36ca2"/>
+  <path d="M152 170c72-30 128-46 202-56-48 24-102 48-180 66z" fill="#8ff0ca" opacity=".75"/>
+  <path d="M54 164h92v30H54z" fill="#151a16"/>
+  <path d="M38 150h28v58H38z" fill="#202923"/>
+  <path d="M406 78h64" stroke="#51d8e8" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M54 220h152" stroke="#f4b04f" stroke-opacity=".35" stroke-width="2"/>
+  <text x="34" y="42" fill="#ecfdf5" font-family="Arial, sans-serif" font-size="22" font-weight="700">BAYONET | DOPPLER</text>
+  <text x="34" y="68" fill="#96a79d" font-family="Arial, sans-serif" font-size="13">PHASE 2 / SPECIALIST REVIEW</text>
+</svg>

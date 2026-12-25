@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" role="img" aria-label="AWP Asiimov stylized skin">
+  <rect width="520" height="260" rx="18" fill="#0b0d0b"/>
+  <path d="M48 126h286l22-22h88v24h-72l-20 20H48z" fill="#f1eee5"/>
+  <path d="M120 148h148l-28 42h-72z" fill="#202923"/>
+  <path d="M276 147l58 62h50l-68-62z" fill="#202923"/>
+  <path d="M384 104h72l24-28h20v22h-30l-19 22h-67z" fill="#e8692c"/>
+  <path d="M70 126h210" stroke="#e8692c" stroke-width="12" stroke-linecap="round"/>
+  <path d="M286 126h62" stroke="#151a16" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="338" cy="126" r="16" fill="#151a16"/>
+  <path d="M38 92h118" stroke="#3ee6a4" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M338 216h138" stroke="#f4b04f" stroke-opacity=".4" stroke-width="2"/>
+  <text x="34" y="42" fill="#ecfdf5" font-family="Arial, sans-serif" font-size="22" font-weight="700">AWP | ASIIMOV</text>
+  <text x="34" y="68" fill="#96a79d" font-family="Arial, sans-serif" font-size="13">BATTLE-SCARRED / NEGOTIATE CHECK</text>
+</svg>
