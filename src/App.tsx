@@ -92,6 +92,7 @@ const NavLink = ({ href, children, active }: { href: string; children?: React.Re
     href={href} 
     className={`text-sm font-medium transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 ${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 dark:text-zinc-400'}`}
   >
+    {children}
   </a>
 );
 
@@ -146,7 +147,7 @@ const Footer = () => (
         <div className="col-span-1 md:col-span-2">
           <h2 className="text-2xl font-bold font-serif mb-4 text-zinc-900 dark:text-zinc-50">{SITE_DATA.name}</h2>
           <p className="text-zinc-500 dark:text-zinc-400 max-w-sm mb-6">
-            Building consumer fintech products with an evidence-first approach. Let's build something valuable together.
+            Building platforms, decision systems, and the kinds of products that are usually messier underneath than they look from the outside.
           </p>
           <div className="flex items-center gap-4">
             <div className="flex gap-4">
@@ -222,7 +223,6 @@ const PortfolioContent = () => {
             <NavLink href="#how-i-work" active={activeSection === 'how-i-work'}>How I Work</NavLink>
             <NavLink href="#experience" active={activeSection === 'experience'}>Experience</NavLink>
             <NavLink href="#demos" active={activeSection === 'demos'}>Demos</NavLink>
-            <NavLink href="#notes" active={activeSection === 'notes'}>Notes</NavLink>
             <NavLink href="#personal" active={activeSection === 'personal'}>Personal</NavLink>
             <NavLink href="#resume" active={activeSection === 'resume'}>Resume</NavLink>
             <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-800"></div>
@@ -240,13 +240,12 @@ const PortfolioContent = () => {
         </div>
       </nav>
 
-      <main>
+      <main className="pb-20 md:pb-0">
         <Hero />
         <SelectedWorkSection />
         <HowIWork />
         <ExperienceTimeline />
         <EngineeringDemos />
-        <WritingSection />
         <OutsideWork />
         <CS2Collection />
         <ResumeSection />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Layers, Zap, Code2, LineChart, ArrowUpDown } from 'lucide-react';
+import { Target, Layers, Zap, Code2, LineChart, ArrowUpDown, Radio } from 'lucide-react';
 import { SITE_DATA } from '../data/site';
 import { SectionHeader } from './ui';
 
@@ -10,6 +10,7 @@ const getPrincipleIcon = (index: number) => {
     case 2: return Code2;
     case 3: return LineChart;
     case 4: return ArrowUpDown;
+    case 5: return Radio;
     default: return Target;
   }
 };

@@ -247,7 +247,7 @@ export const INVENTORY_DATA: Skin[] = [
     float: "",
     category: "Medals & Coins",
     caption: "Extraordinary Collectible",
-    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXQ9QVcJY8gulReQ0DFSua4xJ2DAg54Kh1I-72gJw101vH3ZzxQ5d24gI_Fw_alZ-yGz2hS68N1j-qS9IqhjAGx_0FvYm6iJdDHdQ48aA3T-Fm5kO_n0cO9u5_AnXU36yJ3s3jcmxO00wYMMLL_gQ2LhQ"
+    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLylMey_B9Y-s2lXbcqcKCPMW_EzOBzs-NuXSW3lAcupiSL09ypeyqQa1MhDpQnFrhN4Ee-w4K0Mexh_Q"
   },
   {
     name: "5 Year Veteran Coin",
@@ -255,7 +255,7 @@ export const INVENTORY_DATA: Skin[] = [
     float: "",
     category: "Medals & Coins",
     caption: "Extraordinary Collectible",
-    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXQ9QVcJY8gulReQ0DFSua4xJ2DAg54Kh1I-7-hJw101vH3ZzxQ5d24gI_Fw_alZ-yGz2hS68N1j-qS9IqhjAGx_0FvYm6iJdDHdQ48aA3T-Fm5kO_n0cO9u5_AnXU36yJ3s3jcmxO00wYMMLL_gQ2LhQ"
+    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLylMey_B9Y-s2lXbcqcKCSMGjHm-B3qexmQC_3mgo14CaLl83yOC3YqJKjS4d1E-cM4Ue-lo_h"
   },
   {
     name: "Global Offensive Badge",
@@ -263,6 +263,6 @@ export const INVENTORY_DATA: Skin[] = [
     float: "",
     category: "Medals & Coins",
     caption: "Extraordinary Collectible",
-    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXQ9QVcJY8gulReQ0DFSua4xJ2DAg54Kh1I-7-hJw101vH3ZzxQ5d24gI_Fw_alZ-yGz2hS68N1j-qS9IqhjAGx_0FvYm6iJdDHdQ48aA3T-Fm5kO_n0cO9u5_AnXU36yJ3s3jcmxO00wYMMLL_gQ2LhQ"
+    imageUrl: "https://community.cloudflare.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLylMey_B9Y-s2lXbcqcKCXM2rFwPBzq-VmXyW3lAcupiSL09yp5"
   }
 ];
