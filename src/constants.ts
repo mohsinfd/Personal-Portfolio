@@ -15,8 +15,8 @@ CashKaro / BankKaro - Associate Director of Product (Product Lead, BankKaro)
 June 2024 - Present | India
 - Took BankKaro and great.cards from 0-to-1 within ~1 year, owning product strategy, platform design, UX direction, launch readiness, and ongoing iteration.
 - Architected an API-first platform across credit cards, personal loans, recommendation engines, and calculator infrastructure, building for both consumer journeys and future reuse.
-- Onboarded 19 lenders to the loans platform, including 5 API-based integrations, creating a useful blend of direct connectivity and broader partner coverage.
-- Built complex credit card API journeys with SBI and Axis, capabilities still uncommon outside the largest Indian aggregators.
+- Onboarded 20+ lenders to the loans platform, with more than 5 loan-lender API integrations.
+- Built two credit-card API journeys with SBI and Axis. Banking partnerships were already in place across the credit-card offering.
 - Launched great.cards, a rupee-accurate, spend-based recommendation engine with category-specific calculators designed to reduce cognitive load and make financial choices easier for users.
 - Built AI-led whitelabel frontends to speed up partner demos and live launches with minimal engineering dependency; shipped live work for Tide and supported active partner conversations across publishers, platforms, and creators.
 - Helped shift the broader product org toward AI-assisted prototyping and MVP building, using LLMs and tools like Cursor to compress iteration cycles and improve demo readiness.

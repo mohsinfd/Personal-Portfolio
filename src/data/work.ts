@@ -25,11 +25,12 @@ export const WORK_DATA: WorkCase[] = [
     headline: "Helping people choose a card, not just find one.",
     summary:
       "Led a cards-and-loans platform from its first version through recommendation logic, lender integrations, and partner launches.",
-    proof: "19 lenders onboarded, including 5 API integrations.",
+    proof:
+      "Credit cards: 2 API integrations. Loans: 20+ lenders onboarded, with more than 5 API integrations.",
     context:
       "A card catalogue tells you what exists. It does not necessarily help you choose. Reward rates, spending categories, fees, and caps all change the answer. At the same time, BankKaro needed to support lenders and distribution partners, not just one consumer-facing website.",
     scope:
-      "I led product strategy, platform design, UX direction, lender onboarding, and launch readiness. I also used AI-assisted prototyping to make partner demos concrete before committing to full build cycles.",
+      "I led product strategy, platform design, UX direction, loan-lender onboarding, and launch readiness. I also used AI-assisted prototyping to make partner demos concrete before committing to full build cycles.",
     decisions: [
       {
         title: "Start with the maths.",
@@ -41,14 +42,14 @@ export const WORK_DATA: WorkCase[] = [
       },
       {
         title: "Treat integrations as part of the experience.",
-        body: "SBI and Axis card journeys, lender onboarding, and loan API integrations were product work, not a handoff after the screens were finished. What a lender could support affected what we could promise a user.",
+        body: "Bank partnerships were already in place across the credit-card offering. The two credit-card API journeys covered SBI and Axis. Loan-lender onboarding and API integrations were a separate part of the platform. In both cases, partner constraints affected what we could promise the user.",
       },
     ],
     outcomes: [
       {
-        value: "19 lenders",
+        value: "20+ lenders",
         label: "Onboarded to the loan platform",
-        detail: "Including five API-based integrations.",
+        detail: "More than 5 loan-lender API integrations.",
       },
       {
         value: "great.cards",
@@ -56,9 +57,10 @@ export const WORK_DATA: WorkCase[] = [
         detail: "Spend-based recommendations and category calculators.",
       },
       {
-        value: "SBI + Axis",
-        label: "Card API journeys",
-        detail: "Alongside partner demos and whitelabel frontends.",
+        value: "2 card APIs",
+        label: "SBI and Axis credit-card journeys",
+        detail:
+          "Bank partnerships were already in place across the credit-card offering.",
       },
     ],
     conclusion:

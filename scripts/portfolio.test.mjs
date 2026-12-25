@@ -157,6 +157,36 @@ test("The social image is a real PNG with the declared dimensions", async () => 
   assert.equal(buffer.readUInt32BE(20), 630);
 });
 
+test("Card API counts and loan-lender counts remain separate", async () => {
+  const home = text(pages.get("/").find((node) => node.tagName === "main"));
+  const work = text(
+    pages.get("/work/bankkaro").find((node) => node.tagName === "main"),
+  );
+  const resume = await readFile("src/constants.ts", "utf8");
+  assert.ok(
+    home.includes(
+      "Credit cards: 2 API integrations. Loans: 20+ lenders onboarded, with more than 5 API integrations.",
+    ),
+  );
+  assert.ok(work.includes("More than 5 loan-lender API integrations."));
+  assert.ok(
+    work.includes(
+      "Bank partnerships were already in place across the credit-card offering.",
+    ),
+  );
+  assert.ok(
+    resume.includes(
+      "Onboarded 20+ lenders to the loans platform, with more than 5 loan-lender API integrations.",
+    ),
+  );
+  assert.ok(
+    resume.includes("Built two credit-card API journeys with SBI and Axis."),
+  );
+  assert.ok(
+    ![home, work, resume].some((value) => value.includes("19 lenders")),
+  );
+});
+
 test("The not-found page has rendered content and is excluded from indexing", async () => {
   const elements = nodes(parse(await readFile("dist/404.html", "utf8")));
   assert.equal(
