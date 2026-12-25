@@ -1,0 +1,1344 @@
+diff --git a/tools/prototype/verify-demo-act-001.mjs b/tools/prototype/verify-demo-act-001.mjs
+new file mode 100644
+index 0000000..e54d97e
+--- /dev/null
++++ b/tools/prototype/verify-demo-act-001.mjs
+@@ -0,0 +1,1338 @@
++import { execFileSync } from "node:child_process";
++import {
++  existsSync,
++  readdirSync,
++  readFileSync,
++  statSync,
++} from "node:fs";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const ACTIVITY = "DEMO-ACT-001";
++const CONTENT_STATUS = "DRAFT_SOURCE_BACKED_NOT_LEGALLY_APPROVED";
++const CONTENT_PATH =
++  "apps/android/src/main/assets/private-demo-content.json";
++const DOC_PATH = "docs/demo/NYAYA-SAATHI-PRIVATE-DEMO.md";
++const WARNING =
++  "PRIVATE DEMO — SOURCE-BACKED DRAFT, NOT LEGAL ADVICE";
++const INTERNAL_WARNING =
++  "INTERNAL SYNTHETIC PROTOTYPE — NOT FOR REAL-WORLD USE";
++const EMERGENCY_WARNING = "SOLO D0 PROTOTYPE — NOT FOR EMERGENCIES";
++const REQUIRED_CLAIM_FIELDS = Object.freeze([
++  "claim_id",
++  "scenario",
++  "jurisdiction",
++  "applicability_conditions",
++  "plain_language",
++  "calm_script",
++  "immediate_actions",
++  "avoid_actions",
++  "limitations",
++  "source_title",
++  "source_type",
++  "official_url",
++  "provision",
++  "source_retrieved_at",
++  "source_sha256",
++  "content_verified_at",
++  "review_status",
++  "review_due_at",
++]);
++const REQUIRED_CLAIM_IDS = Object.freeze([
++  "questioning_status_clarification",
++  "constitution_article_20_3",
++  "constitution_article_22_2",
++  "bnss_35_notice_or_questioning",
++  "bnss_36_officer_id",
++  "bnss_36_arrest_memo",
++  "bnss_38_advocate",
++  "bnss_46_restraint",
++  "bnss_47_grounds",
++  "bnss_47_bail",
++  "bnss_48_notification",
++  "bnss_56_health_safety",
++  "bnss_57_no_delay",
++  "mva_130_licence",
++  "transport_e_documents",
++  "nalsa_15100",
++]);
++const OFFICIAL_HOSTS = new Set([
++  "legislative.gov.in",
++  "www.legislative.gov.in",
++  "indiacode.nic.in",
++  "www.indiacode.nic.in",
++  "cdn.digilocker.gov.in",
++  "pib.gov.in",
++  "www.pib.gov.in",
++  "112.gov.in",
++  "www.112.gov.in",
++  "nalsa.gov.in",
++  "www.nalsa.gov.in",
++]);
++const SECTION_LABELS = Object.freeze([
++  "@string/section_a_say",
++  "@string/section_b_law",
++  "@string/section_c_now",
++  "@string/section_d_avoid",
++  "@string/section_e_limits",
++  "@string/section_f_source",
++  "@string/section_g_help",
++]);
++const REQUIRED_SCENARIOS = Object.freeze([
++  "questioning",
++  "arrest",
++  "traffic",
++  "prepare",
++  "help",
++]);
++const REQUIRED_FILES = Object.freeze([
++  "apps/android/build.gradle.kts",
++  "apps/android/proguard-rules.pro",
++  "apps/android/src/main/AndroidManifest.xml",
++  CONTENT_PATH,
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/ContentRepository.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/DestinationActivity.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/MainActivity.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/ScenarioMatcher.java",
++  "apps/android/src/main/res/layout/activity_destination.xml",
++  "apps/android/src/main/res/layout/activity_main.xml",
++  "apps/android/src/main/res/values/colors.xml",
++  "apps/android/src/main/res/values/dimens.xml",
++  "apps/android/src/main/res/values/strings.xml",
++  "apps/android/src/main/res/values/styles.xml",
++  "apps/android/src/main/res/values-night/colors.xml",
++  "apps/android/src/main/res/values-night/styles.xml",
++  DOC_PATH,
++]);
++
++let checks = 0;
++let positiveCases = 0;
++let negativeCases = 0;
++let mutationCases = 0;
++
++class VerificationError extends Error {}
++
++function check(condition, message) {
++  checks += 1;
++  if (!condition) throw new VerificationError(message);
++}
++
++function clone(value) {
++  return structuredClone(value);
++}
++
++function read(relative) {
++  return readFileSync(path.join(ROOT, relative), "utf8");
++}
++
++function readJson(relative) {
++  return JSON.parse(read(relative));
++}
++
++function git(args) {
++  return execFileSync("git", args, {
++    cwd: ROOT,
++    encoding: "utf8",
++    stdio: ["ignore", "pipe", "pipe"],
++  });
++}
++
++function walk(relative) {
++  const absolute = path.join(ROOT, relative);
++  if (!existsSync(absolute)) return [];
++  const output = [];
++  const visit = (current) => {
++    for (const name of readdirSync(current).sort()) {
++      const item = path.join(current, name);
++      if (statSync(item).isDirectory()) visit(item);
++      else output.push(path.relative(ROOT, item).replaceAll("\\", "/"));
++    }
++  };
++  visit(absolute);
++  return output;
++}
++
++function iso(value) {
++  return (
++    typeof value === "string" &&
++    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u.test(value) &&
++    Number.isFinite(Date.parse(value))
++  );
++}
++
++function nonEmptyString(value) {
++  return typeof value === "string" && value.trim().length > 0;
++}
++
++function stringArray(value) {
++  return (
++    Array.isArray(value) &&
++    value.length > 0 &&
++    value.every((entry) => nonEmptyString(entry))
++  );
++}
++
++function normalized(value) {
++  return value
++    .normalize("NFKC")
++    .toLocaleLowerCase("en-US")
++    .replace(/[’‘]/gu, "'")
++    .replace(/\s+/gu, " ")
++    .trim();
++}
++
++function claimText(claim) {
++  return normalized(
++    [
++      claim.applicability_conditions,
++      claim.plain_language,
++      claim.calm_script,
++      claim.immediate_actions,
++      claim.avoid_actions,
++      claim.limitations,
++    ]
++      .flat()
++      .join(" "),
++  );
++}
++
++function hasAll(text, terms) {
++  return terms.every((term) => text.includes(term));
++}
++
++function validateExactFields(value, expected, label) {
++  const actual = Object.keys(value).sort();
++  const wanted = [...expected].sort();
++  check(
++    JSON.stringify(actual) === JSON.stringify(wanted),
++    `${label} fields differ from the exact contract`,
++  );
++}
++
++function validateSourceBinding(claim) {
++  let url;
++  try {
++    url = new URL(claim.official_url);
++  } catch {
++    throw new VerificationError(`${claim.claim_id} official URL is invalid`);
++  }
++  check(url.protocol === "https:", `${claim.claim_id} source is not HTTPS`);
++  check(
++    OFFICIAL_HOSTS.has(url.hostname.toLowerCase()),
++    `${claim.claim_id} source host is not allowlisted official authority`,
++  );
++  check(
++    url.username === "" && url.password === "",
++    `${claim.claim_id} source URL contains credentials`,
++  );
++  check(
++    ![...url.searchParams.keys()].some((key) =>
++      /^utm_/iu.test(key),
++    ),
++    `${claim.claim_id} source URL contains tracking parameters`,
++  );
++  check(
++    claim.source_type === "OFFICIAL_PRIMARY_SOURCE",
++    `${claim.claim_id} source type is not official primary`,
++  );
++
++  const rules = {
++    questioning_status_clarification: {
++      host: "indiacode.nic.in",
++      provision: /section\s+35/iu,
++    },
++    constitution_article_20_3: {
++      host: "legislative.gov.in",
++      provision: /article\s+20\s*\(\s*3\s*\)/iu,
++    },
++    constitution_article_22_2: {
++      host: "legislative.gov.in",
++      provision: /article\s+22\s*\(\s*2\s*\).*(?:22\s*\(\s*3\s*\)|exceptions?)/iu,
++    },
++    bnss_35_notice_or_questioning: {
++      host: "indiacode.nic.in",
++      provision: /section\s+35/iu,
++    },
++    bnss_36_officer_id: {
++      host: "indiacode.nic.in",
++      provision: /section\s+36/iu,
++    },
++    bnss_36_arrest_memo: {
++      host: "indiacode.nic.in",
++      provision: /section\s+36/iu,
++    },
++    bnss_38_advocate: {
++      host: "indiacode.nic.in",
++      provision: /section\s+38/iu,
++    },
++    bnss_46_restraint: {
++      host: "indiacode.nic.in",
++      provision: /section\s+46/iu,
++    },
++    bnss_47_grounds: {
++      host: "indiacode.nic.in",
++      provision: /section\s+47/iu,
++    },
++    bnss_47_bail: {
++      host: "indiacode.nic.in",
++      provision: /section\s+47/iu,
++    },
++    bnss_48_notification: {
++      host: "indiacode.nic.in",
++      provision: /section\s+48/iu,
++    },
++    bnss_56_health_safety: {
++      host: "indiacode.nic.in",
++      provision: /section\s+56/iu,
++    },
++    bnss_57_no_delay: {
++      host: "indiacode.nic.in",
++      provision: /section\s+57/iu,
++    },
++    mva_130_licence: {
++      host: "indiacode.nic.in",
++      provision: /section\s+130/iu,
++    },
++    transport_e_documents: {
++      host: null,
++      provision: /(?:digilocker|mparivahan|electronic)/iu,
++    },
++    erss_112: {
++      host: "112.gov.in",
++      provision: /112|emergency response support system/iu,
++    },
++    nalsa_15100: {
++      host: "nalsa.gov.in",
++      provision: /15100|legal aid helpline/iu,
++    },
++  };
++  const rule = rules[claim.claim_id];
++  if (!rule) return;
++  if (rule.host) {
++    check(
++      url.hostname === rule.host || url.hostname === `www.${rule.host}`,
++      `${claim.claim_id} is bound to the wrong official authority`,
++    );
++  } else {
++    check(
++      [
++        "cdn.digilocker.gov.in",
++        "pib.gov.in",
++        "www.pib.gov.in",
++      ].includes(url.hostname),
++      "electronic-document claim is not bound to DigiLocker or PIB",
++    );
++  }
++  check(
++    rule.provision.test(claim.provision),
++    `${claim.claim_id} provision binding is incorrect`,
++  );
++}
++
++function validateQualifications(byId) {
++  const text = (id) => claimText(byId.get(id));
++
++  check(
++    hasAll(text("questioning_status_clarification"), [
++      "clarif",
++      "cannot determine",
++      "physically resist",
++    ]),
++    "questioning clarification omits non-diagnosis or safety qualification",
++  );
++  check(
++    hasAll(text("constitution_article_20_3"), [
++      "accused",
++      "compelled",
++      "self-incrimin",
++    ]) &&
++      !/unlimited right|refuse all|all police questions/iu.test(
++        text("constitution_article_20_3"),
++      ),
++    "Article 20(3) qualification is incomplete or blanket",
++  );
++  check(
++    hasAll(text("constitution_article_22_2"), [
++      "24 hour",
++      "nearest magistrate",
++      "journey",
++      "preventive detention",
++      "enemy alien",
++    ]),
++    "Article 22(2)-(3) travel-time or exception qualification is omitted",
++  );
++  check(
++    text("bnss_36_officer_id").includes("making an arrest"),
++    "section 36 officer identification is not confined to making an arrest",
++  );
++  check(
++    !/read (?:it|the .*memorandum) before (?:i|you) sign|allow me to read/iu.test(
++      text("bnss_36_arrest_memo"),
++    ),
++    "arrest-memorandum claim adds an unsupported read-before-sign proposition",
++  );
++  check(
++    hasAll(text("bnss_38_advocate"), [
++      "arrest",
++      "interrogat",
++      "not throughout",
++    ]),
++    "section 38 arrested/interrogation/not-throughout qualification is omitted",
++  );
++  check(
++    hasAll(text("bnss_46_restraint"), [
++      "arrest",
++      "prevent escape",
++      "necessary",
++    ]),
++    "section 46 restraint qualification is omitted",
++  );
++  check(
++    text("bnss_47_grounds").includes("without warrant"),
++    "section 47 grounds claim omits arrest-without-warrant scope",
++  );
++  check(
++    hasAll(text("bnss_47_bail"), [
++      "without warrant",
++      "non-bailable",
++      "sureti",
++    ]),
++    "section 47 bail-information qualification is omitted",
++  );
++  check(
++    hasAll(text("bnss_48_notification"), [
++      "relative",
++      "friend",
++      "location",
++    ]),
++    "section 48 notification qualification is omitted",
++  );
++  check(
++    hasAll(text("bnss_56_health_safety"), [
++      "reasonable care",
++      "health",
++      "safety",
++    ]),
++    "section 56 health-and-safety qualification is omitted",
++  );
++  check(
++    hasAll(text("bnss_57_no_delay"), [
++      "without warrant",
++      "without unnecessary delay",
++      "magistrate",
++      "police station",
++      "bail",
++    ]),
++    "section 57 delay, destination, or bail qualification is omitted",
++  );
++  check(
++    hasAll(text("mva_130_licence"), [
++      "driver",
++      "public place",
++      "uniform",
++      "driving licence",
++    ]),
++    "Motor Vehicles Act section 130 qualification is omitted",
++  );
++  check(
++    hasAll(text("transport_e_documents"), [
++      "digilocker",
++      "mparivahan",
++      "available",
++    ]) &&
++      !/(?:any|every) (?:photo|image|screenshot)|arbitrary (?:photo|image|screenshot)/iu.test(
++        text("transport_e_documents"),
++      ),
++    "electronic-document claim is blanket or omits platform availability",
++  );
++  if (byId.has("erss_112")) {
++    check(
++      hasAll(text("erss_112"), ["genuine emergenc", "immediate danger"]) &&
++        !/general information|guarantee/iu.test(text("erss_112")),
++      "112 is not narrowly represented as emergency assistance",
++    );
++  }
++  check(
++    hasAll(text("nalsa_15100"), ["eligibility", "availability"]) &&
++      !/(?:everyone|anyone|always|guaranteed)/iu.test(text("nalsa_15100")),
++    "NALSA eligibility or availability is represented as universal",
++  );
++}
++
++function validateContentPack(pack, source, now) {
++  validateExactFields(
++    pack,
++    [
++      "schema_version",
++      "content_status",
++      "verified_at",
++      "review_due_at",
++      "claims",
++    ],
++    "content pack",
++  );
++  check(pack.schema_version === 1, "content-pack schema version is not one");
++  check(
++    pack.content_status === CONTENT_STATUS,
++    "content-pack status is not the authorized draft status",
++  );
++  check(iso(pack.verified_at), "content-pack verified_at is not exact UTC");
++  check(iso(pack.review_due_at), "content-pack review_due_at is not exact UTC");
++  const packVerified = Date.parse(pack.verified_at);
++  const packDue = Date.parse(pack.review_due_at);
++  check(packDue >= packVerified, "content-pack review precedes verification");
++  check(
++    packDue - packVerified <= 30 * 24 * 60 * 60 * 1000,
++    "content-pack review interval exceeds 30 days",
++  );
++  check(Array.isArray(pack.claims) && pack.claims.length > 0, "content pack has no claims");
++
++  const ids = new Set();
++  const byId = new Map();
++  const scenarios = new Set();
++  for (const claim of pack.claims) {
++    check(claim && typeof claim === "object", "claim is not an object");
++    validateExactFields(claim, REQUIRED_CLAIM_FIELDS, "claim");
++    check(
++      /^[a-z][a-z0-9_]{2,80}$/u.test(claim.claim_id),
++      "claim_id is not canonical",
++    );
++    check(!ids.has(claim.claim_id), `duplicate claim_id: ${claim.claim_id}`);
++    ids.add(claim.claim_id);
++    byId.set(claim.claim_id, claim);
++    check(
++      REQUIRED_SCENARIOS.includes(claim.scenario),
++      `${claim.claim_id} has an unsupported scenario`,
++    );
++    scenarios.add(claim.scenario);
++    check(
++      claim.jurisdiction === "INDIA_NATIONAL",
++      `${claim.claim_id} incorrectly implies city-specific law`,
++    );
++    for (const field of [
++      "plain_language",
++      "calm_script",
++      "source_title",
++      "provision",
++    ]) {
++      check(nonEmptyString(claim[field]), `${claim.claim_id}.${field} is empty`);
++    }
++    for (const field of [
++      "applicability_conditions",
++      "immediate_actions",
++      "avoid_actions",
++      "limitations",
++    ]) {
++      check(stringArray(claim[field]), `${claim.claim_id}.${field} is not a non-empty string array`);
++    }
++    check(
++      /^[0-9a-f]{64}$/u.test(claim.source_sha256),
++      `${claim.claim_id} source digest is not lowercase SHA-256`,
++    );
++    check(iso(claim.source_retrieved_at), `${claim.claim_id} source retrieval time is invalid`);
++    check(iso(claim.content_verified_at), `${claim.claim_id} verification time is invalid`);
++    check(iso(claim.review_due_at), `${claim.claim_id} review due time is invalid`);
++    check(
++      claim.review_status === CONTENT_STATUS,
++      `${claim.claim_id} review status is not draft`,
++    );
++    const verified = Date.parse(claim.content_verified_at);
++    const due = Date.parse(claim.review_due_at);
++    check(due >= verified, `${claim.claim_id} review precedes verification`);
++    check(
++      due - verified <= 30 * 24 * 60 * 60 * 1000,
++      `${claim.claim_id} review interval exceeds 30 days`,
++    );
++    validateSourceBinding(claim);
++
++    const displayed = claimText(claim);
++    const unsupportedCategoricals = displayed.replace(
++      /\bcannot (?:determine|evaluate|decide)\b/giu,
++      "",
++    );
++    check(
++      !/\b(?:always|never|illegal|unconstitutional|must|cannot)\b/iu.test(
++        unsupportedCategoricals,
++      ),
++      `${claim.claim_id} contains an unsupported categorical conclusion`,
++    );
++    check(
++      !/(?:your|this) (?:arrest|detention|stop|encounter) (?:is|was) (?:legal|lawful|illegal|unlawful)/iu.test(
++        displayed,
++      ),
++      `${claim.claim_id} diagnoses an actual encounter`,
++    );
++    check(
++      !/(?:blanket|unlimited) right to (?:silence|remain silent)|right to refuse all/iu.test(
++        displayed,
++      ),
++      `${claim.claim_id} contains a blanket right-to-silence claim`,
++    );
++    check(
++      !/(?:blanket|general|unlimited) right to record|police (?:can never|cannot) stop recording/iu.test(
++        displayed,
++      ),
++      `${claim.claim_id} contains a blanket recording claim`,
++    );
++  }
++
++  for (const id of REQUIRED_CLAIM_IDS) {
++    check(ids.has(id), `required atomic claim missing: ${id}`);
++  }
++  for (const scenario of REQUIRED_SCENARIOS) {
++    check(scenarios.has(scenario), `required scenario has no content record: ${scenario}`);
++  }
++  validateQualifications(byId);
++
++  const dueDates = [packDue, ...pack.claims.map((claim) => Date.parse(claim.review_due_at))];
++  const stale = dueDates.some((due) => now > due);
++  if (stale) {
++    check(source.staleRuntime, "expired review date has no prominent stale-content runtime warning");
++  }
++  return { claims: pack.claims.length, stale };
++}
++
++function validateAndroid(source, files) {
++  for (const required of REQUIRED_FILES.filter((file) => file.startsWith("apps/"))) {
++    check(files.includes(required), `required Android path missing: ${required}`);
++  }
++  check(!files.includes("apps/android/.gitkeep"), "Android source retained its structural marker");
++  for (const file of files) {
++    const allowed =
++      file === "apps/android/build.gradle.kts" ||
++      file === "apps/android/proguard-rules.pro" ||
++      file === "apps/android/src/main/AndroidManifest.xml" ||
++      file === CONTENT_PATH ||
++      /^apps\/android\/src\/main\/java\/org\/nyayasaathi\/prototype\/solod0\/[A-Za-z0-9]+\.java$/u.test(
++        file,
++      ) ||
++      /^apps\/android\/src\/main\/res\/(?:drawable|layout|values|values-night)\/[a-z0-9_]+\.xml$/u.test(
++        file,
++      );
++    check(allowed, `Android path is outside the exact activity allowlist: ${file}`);
++  }
++
++  for (const required of [
++    'namespace = "org.nyayasaathi.prototype.solod0"',
++    'applicationId = "org.nyayasaathi.prototype.solod0"',
++    "compileSdk = 36",
++    'buildToolsVersion = "36.0.0"',
++    "minSdk = 26",
++    "targetSdk = 36",
++    "versionCode = 2",
++    'versionName = "0.1.0-private-demo"',
++  ]) {
++    check(source.build.includes(required), `build constant missing: ${required}`);
++  }
++  check(
++    !/\bdependencies\s*\{/u.test(source.build),
++    "application runtime dependency block was introduced",
++  );
++  check(
++    !/\b(?:release|bundle|publish)\b/iu.test(
++      source.build.replace(/no_production_variant_or_release_task/gu, ""),
++    ),
++    "production/release build path was introduced",
++  );
++  check(
++    source.build.includes("variantBuilder.enable = variantBuilder.buildType == \"debug\""),
++    "debug-only build guard is missing",
++  );
++
++  check(
++    (source.manifest.match(/<uses-permission\b/gu) ?? []).length === 0,
++    "manifest declares a permission",
++  );
++  check(
++    !/<(?:service|receiver|provider)\b/gu.test(source.manifest),
++    "manifest declares a service, receiver, or provider",
++  );
++  check(
++    !/android:scheme=|android:host=/gu.test(source.manifest),
++    "manifest declares a deep link",
++  );
++  check(
++    (source.manifest.match(/android:exported="true"/gu) ?? []).length === 1 &&
++      source.manifest.includes(".MainActivity") &&
++      source.manifest.includes(".DestinationActivity") &&
++      source.manifest.includes('android:exported="false"'),
++    "exported-component boundary is not exact",
++  );
++  check(
++    !/\bandroid.permission.(?:INTERNET|CALL_PHONE|RECORD_AUDIO|CAMERA|ACCESS_|READ_|WRITE_|SEND_SMS|POST_NOTIFICATIONS)\b/gu.test(
++      source.manifest,
++    ),
++    "prohibited Android permission is present",
++  );
++
++  for (const warning of [WARNING, INTERNAL_WARNING, EMERGENCY_WARNING]) {
++    check(source.strings.includes(warning), `mandatory warning missing: ${warning}`);
++  }
++  for (const resource of [
++    'name="app_name">Nyaya Saathi — Private Demo',
++    'name="home_title">What is happening?',
++    'name="describe_situation">Describe the situation',
++    'name="stale_content_warning"',
++    'name="clipboard_warning"',
++    'name="dial_confirmation"',
++    'name="source_egress_warning"',
++  ]) {
++    check(source.strings.includes(resource), `required string resource missing: ${resource}`);
++  }
++  for (const copy of [
++    "Know what the law says. Respond calmly.",
++    "Choose Delhi",
++    "Choose Mumbai",
++    "Police are questioning me",
++    "Police say I am arrested or cannot leave",
++    "Traffic police stopped me",
++    "I want to prepare beforehand",
++    "Emergency Response Support System — 112",
++    "For genuine emergencies involving immediate danger. Misuse can obstruct emergency assistance.",
++    "Open dialer with 112",
++    "NALSA Legal Aid Helpline — 15100",
++    "Legal-aid assistance is subject to NALSA eligibility and availability.",
++    "Open dialer with 15100",
++    "These services are not operated by Nyaya Saathi.",
++  ]) {
++    check(source.strings.includes(copy), `required experience copy missing: ${copy}`);
++  }
++  for (const layout of [source.mainLayout, source.destinationLayout]) {
++    check(
++      layout.includes("@string/private_demo_warning") &&
++        layout.includes("@string/internal_prototype_warning") &&
++        layout.includes("@string/emergency_prototype_warning"),
++      "a primary screen does not bind all persistent warnings",
++    );
++  }
++  check(
++    source.mainLayout.includes("<ScrollView") &&
++      source.destinationLayout.includes("<ScrollView") &&
++      !source.manifest.includes("android:screenOrientation"),
++    "rotation/large-text layouts are not reflowable",
++  );
++  check(
++    source.dimens.includes(
++      '<dimen name="touch_target_minimum">48dp</dimen>',
++    ) &&
++      source.styles.includes(
++        '<item name="android:minHeight">@dimen/touch_target_minimum</item>',
++      ),
++    "48dp minimum touch-target style is missing",
++  );
++  let prior = -1;
++  for (const label of SECTION_LABELS) {
++    const current = source.destinationLayout.indexOf(label);
++    check(current >= 0, `result section missing: ${label}`);
++    check(current > prior, `result section order is incorrect at ${label}`);
++    prior = current;
++  }
++  check(
++    (source.styles.match(/android:textSize">[0-9]+sp</gu) ?? []).length >= 8 &&
++      !/android:textSize">[0-9]+dp</gu.test(source.styles),
++    "scalable text-size resources are incomplete",
++  );
++  check(
++    source.nightStyles.includes("Theme.Material.NoActionBar") &&
++      source.nightColors.includes('name="page_background"') &&
++      source.nightColors.includes('name="body_text"'),
++    "dark-theme resource override is incomplete",
++  );
++
++  const allApplicationText = [
++    source.build,
++    source.manifest,
++    source.strings,
++    source.mainLayout,
++    source.destinationLayout,
++    source.java,
++  ].join("\n");
++  check(
++    !/\b(?:androidx|kotlin|compose|material3?|okhttp|retrofit|room|hilt)\b/iu.test(
++      allApplicationText,
++    ),
++    "prohibited framework or runtime dependency is referenced",
++  );
++  check(
++    !/\b(?:HttpURLConnection|java\.net\.URL|Socket|WebView|ConnectivityManager)\b/gu.test(
++      source.java,
++    ),
++    "application contains a network-capable API",
++  );
++  check(
++    !/\b(?:SharedPreferences|SQLite|RoomDatabase|FileOutputStream|openFileOutput|getPreferences)\b/gu.test(
++      source.java,
++    ),
++    "application contains persistent storage",
++  );
++  check(!/\bLog\.[vdiew]\s*\(/gu.test(source.java), "application logging is present");
++  check(
++    !/\b(?:OpenAI|Gemini|TensorFlow|MLKit|generative AI|language model)\b/iu.test(
++      source.java,
++    ),
++    "application contains an AI/runtime model reference",
++  );
++  check(
++    !/\b(?:Camera|MediaRecorder|AudioRecord|LocationManager|SmsManager|TelephonyManager)\b/gu.test(
++      source.java,
++    ),
++    "application contains an out-of-scope operational device API",
++  );
++  check(
++    source.destination.includes("Intent.ACTION_DIAL"),
++    "dialer handoff does not use ACTION_DIAL",
++  );
++  check(
++    source.destination.includes('confirmDial("112"') &&
++      source.destination.includes('confirmDial("15100"'),
++    "help screen does not bind both exact owner-authorized dialer destinations",
++  );
++  check(
++    !`${source.java}\n${source.destination}`.includes("Intent.ACTION_CALL") &&
++      !`${source.java}\n${source.destination}`.includes("android.intent.action.CALL"),
++    "direct calling is present",
++  );
++  check(
++    source.destination.includes("AlertDialog.Builder") &&
++      source.destination.includes("setPositiveButton") &&
++      source.destination.includes('Uri.parse("tel:"'),
++    "dialer handoff is not confirmation-gated",
++  );
++  check(
++    source.destination.includes("Intent.ACTION_VIEW") &&
++      source.destination.includes("source_egress_warning"),
++    "official-source handoff lacks user-initiated egress disclosure",
++  );
++  check(
++    source.contentRepository.includes(CONTENT_PATH.split("/").at(-1)) &&
++      source.contentRepository.includes("getAssets().open") &&
++      [
++        "claim_id",
++        "scenario",
++        "plain_language",
++        "calm_script",
++        "immediate_actions",
++        "avoid_actions",
++        "limitations",
++        "source_title",
++        "official_url",
++        "provision",
++        "content_verified_at",
++      ].every((field) =>
++        source.contentRepository.includes(`"${field}"`),
++      ),
++    "content repository does not bind the exact machine-readable claim fields",
++  );
++  check(
++    SECTION_LABELS.every((label) =>
++      source.destinationLayout.includes(label),
++    ) &&
++      [
++        "plain_language",
++        "calm_script",
++        "immediate_actions",
++        "avoid_actions",
++        "limitations",
++        "official_url",
++        "provision",
++        "content_verified_at",
++        "review_due_at",
++      ].every((field) => source.contentRepository.includes(`"${field}"`)),
++    "displayed result is not bound to source-backed content fields",
++  );
++
++  const matcher = normalized(source.matcher);
++  for (const tokens of [
++    ["question", "free to leave"],
++    ["under arrest", "tell me why", "family", "lawyer", "visible name"],
++    ["licence", "digilocker"],
++  ]) {
++    for (const token of tokens) {
++      check(matcher.includes(token), `deterministic matcher lacks approved token: ${token}`);
++    }
++  }
++  check(
++    /return\s+null\s*;/u.test(source.matcher),
++    "uncertain matcher input does not fall back to category selection",
++  );
++  check(
++    !/\b(?:random|fuzzy|levenshtein|similarity|http|network)\b/iu.test(
++      source.matcher,
++    ),
++    "matcher is not a closed deterministic local matcher",
++  );
++}
++
++function validateNoDuplicatedLegalCopy(pack, source) {
++  const nonAssetUi = [source.strings, source.java].join("\n");
++  for (const claim of pack.claims) {
++    for (const field of ["plain_language", "calm_script"]) {
++      const value = claim[field].trim();
++      if (value.length >= 12 && value !== "NOT LEGAL CONTENT") {
++        check(
++          !nonAssetUi.includes(value),
++          `${claim.claim_id}.${field} is duplicated outside the content pack`,
++        );
++      }
++    }
++  }
++}
++
++function validateDoc(doc) {
++  for (const heading of [
++    "# Nyaya Saathi — Private Demo",
++    "## Installation",
++    "## Two-minute demonstration",
++    "## Known limitations",
++    "## Feedback questions",
++  ]) {
++    check(doc.includes(heading), `demo guide section missing: ${heading}`);
++  }
++  check(
++    doc.includes("adb install -r") &&
++      doc.includes("debug APK") &&
++      doc.includes("owner-controlled"),
++    "installation instructions are not bounded to the private debug demo",
++  );
++  for (const step of [
++    "Choose Delhi",
++    "Police say I am under arrest",
++    "Open the official source",
++    "Traffic police stopped me",
++    "DigiLocker or mParivahan",
++    "Open the help screen",
++    "Do not press the system dialer's final call control",
++  ]) {
++    check(doc.includes(step), `two-minute flow is missing: ${step}`);
++  }
++  for (const limitation of [
++    "not legal advice",
++    "not lawyer-reviewed",
++    "offline",
++    "no recording",
++    "no SOS transmission",
++    "no lawyer marketplace",
++    "no backend",
++    "no personal data",
++    "no production or public release",
++  ]) {
++    check(
++      normalized(doc).includes(normalized(limitation)),
++      `known limitation missing: ${limitation}`,
++    );
++  }
++  const questions = [
++    "Was the first useful action obvious?",
++    "Did the wording feel calm or confrontational?",
++    "Could you understand the legal source?",
++    "What situation would you expect next?",
++    "Would you trust this enough to prepare beforehand, and why?",
++  ];
++  for (const question of questions) {
++    check(doc.includes(question), `feedback question missing: ${question}`);
++  }
++  check(
++    (doc.match(/^\d+\.\s+.*\?$/gmu) ?? []).filter((line) =>
++      questions.includes(line.replace(/^\d+\.\s+/u, "")),
++    ).length === 5,
++    "demo guide does not contain exactly the five authorized feedback questions",
++  );
++  check(
++    !/\b(?:section|article)\s+\d+/iu.test(doc) &&
++      !/\b(?:police must|legal right is|the law guarantees)\b/iu.test(doc),
++    "demo guide introduces substantive legal propositions",
++  );
++}
++
++function loadLiveModel() {
++  for (const file of REQUIRED_FILES) {
++    check(existsSync(path.join(ROOT, file)), `required path missing: ${file}`);
++  }
++  const javaFiles = walk(
++    "apps/android/src/main/java/org/nyayasaathi/prototype/solod0",
++  );
++  const java = javaFiles.map((file) => read(file)).join("\n");
++  const strings = read("apps/android/src/main/res/values/strings.xml");
++  const destination = read(
++    "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/DestinationActivity.java",
++  );
++  return {
++    pack: readJson(CONTENT_PATH),
++    files: walk("apps/android"),
++    source: {
++      build: read("apps/android/build.gradle.kts"),
++      manifest: read("apps/android/src/main/AndroidManifest.xml"),
++      strings,
++      mainLayout: read("apps/android/src/main/res/layout/activity_main.xml"),
++      destinationLayout: read(
++        "apps/android/src/main/res/layout/activity_destination.xml",
++      ),
++      dimens: read("apps/android/src/main/res/values/dimens.xml"),
++      styles: read("apps/android/src/main/res/values/styles.xml"),
++      nightColors: read("apps/android/src/main/res/values-night/colors.xml"),
++      nightStyles: read("apps/android/src/main/res/values-night/styles.xml"),
++      java,
++      contentRepository: read(
++        "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/ContentRepository.java",
++      ),
++      destination,
++      matcher: read(
++        "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/ScenarioMatcher.java",
++      ),
++      staleRuntime:
++        strings.includes('name="stale_content_warning"') &&
++        /review_due_at|reviewDueAt/u.test(java) &&
++        /stale_content_warning|staleContent/iu.test(java),
++    },
++    doc: read(DOC_PATH),
++  };
++}
++
++function validateModel(model, now = Date.now()) {
++  const content = validateContentPack(model.pack, model.source, now);
++  validateAndroid(model.source, model.files);
++  validateNoDuplicatedLegalCopy(model.pack, model.source);
++  validateDoc(model.doc);
++  return content;
++}
++
++function fixtureClaim(id, scenario, provision, url) {
++  const qualification = {
++    questioning_status_clarification:
++      "NOT LEGAL CONTENT fixture: clarification; cannot determine an actual encounter; do not physically resist.",
++    constitution_article_20_3:
++      "NOT LEGAL CONTENT fixture: accused, compelled, self-incrimination.",
++    constitution_article_22_2:
++      "NOT LEGAL CONTENT fixture: 24 hours; nearest Magistrate; journey time; preventive detention; enemy alien.",
++    bnss_35_notice_or_questioning:
++      "NOT LEGAL CONTENT fixture: formal notice and questioning are distinct.",
++    bnss_36_officer_id:
++      "NOT LEGAL CONTENT fixture: officer identification while making an arrest.",
++    bnss_36_arrest_memo:
++      "NOT LEGAL CONTENT fixture: prepare the arrest memorandum.",
++    bnss_38_advocate:
++      "NOT LEGAL CONTENT fixture: arrested and interrogated; meet advocate during interrogation, not throughout.",
++    bnss_46_restraint:
++      "NOT LEGAL CONTENT fixture: person arrested; necessary to prevent escape.",
++    bnss_47_grounds:
++      "NOT LEGAL CONTENT fixture: arrest without warrant and grounds.",
++    bnss_47_bail:
++      "NOT LEGAL CONTENT fixture: arrest without warrant; other than non-bailable offence; sureties.",
++    bnss_48_notification:
++      "NOT LEGAL CONTENT fixture: relative, friend, nominated person, and location.",
++    bnss_56_health_safety:
++      "NOT LEGAL CONTENT fixture: reasonable care of health and safety.",
++    bnss_57_no_delay:
++      "NOT LEGAL CONTENT fixture: arrest without warrant; without unnecessary delay; Magistrate or police station officer; subject to bail.",
++    mva_130_licence:
++      "NOT LEGAL CONTENT fixture: driver in a public place; uniform police; driving licence.",
++    transport_e_documents:
++      "NOT LEGAL CONTENT fixture: DigiLocker and mParivahan records available through the official platforms.",
++    erss_112:
++      "NOT LEGAL CONTENT fixture: genuine emergency involving immediate danger.",
++    nalsa_15100:
++      "NOT LEGAL CONTENT fixture: legal-aid eligibility and availability.",
++    prepare_fixture:
++      "NOT LEGAL CONTENT fixture: prepare safely.",
++    help_fixture:
++      "NOT LEGAL CONTENT fixture: help chooser.",
++  }[id];
++  return {
++    claim_id: id,
++    scenario,
++    jurisdiction: "INDIA_NATIONAL",
++    applicability_conditions: [qualification],
++    plain_language: "NOT LEGAL CONTENT",
++    calm_script: "NOT LEGAL CONTENT",
++    immediate_actions: ["NOT LEGAL CONTENT"],
++    avoid_actions: ["NOT LEGAL CONTENT"],
++    limitations: [qualification],
++    source_title: "NOT LEGAL CONTENT official fixture",
++    source_type: "OFFICIAL_PRIMARY_SOURCE",
++    official_url: url,
++    provision,
++    source_retrieved_at: "2026-07-27T00:00:00Z",
++    source_sha256: "a".repeat(64),
++    content_verified_at: "2026-07-27T00:00:00Z",
++    review_status: CONTENT_STATUS,
++    review_due_at: "2026-08-26T00:00:00Z",
++  };
++}
++
++function fixtureModel() {
++  const ids = [
++    ["questioning_status_clarification", "questioning", "BNSS section 35", "https://www.indiacode.nic.in/handle/fixture"],
++    ["constitution_article_20_3", "questioning", "Constitution Article 20(3)", "https://legislative.gov.in/fixture"],
++    ["constitution_article_22_2", "arrest", "Constitution Article 22(2) and Article 22(3) exceptions", "https://legislative.gov.in/fixture"],
++    ["bnss_35_notice_or_questioning", "questioning", "BNSS section 35", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_36_officer_id", "arrest", "BNSS section 36", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_36_arrest_memo", "arrest", "BNSS section 36", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_38_advocate", "arrest", "BNSS section 38", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_46_restraint", "arrest", "BNSS section 46", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_47_grounds", "arrest", "BNSS section 47", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_47_bail", "arrest", "BNSS section 47", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_48_notification", "arrest", "BNSS section 48", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_56_health_safety", "arrest", "BNSS section 56", "https://www.indiacode.nic.in/handle/fixture"],
++    ["bnss_57_no_delay", "arrest", "BNSS section 57", "https://www.indiacode.nic.in/handle/fixture"],
++    ["mva_130_licence", "traffic", "Motor Vehicles Act section 130", "https://www.indiacode.nic.in/show-data?actid=fixture"],
++    ["transport_e_documents", "traffic", "DigiLocker electronic records", "https://cdn.digilocker.gov.in/fixture.pdf"],
++    ["nalsa_15100", "help", "NALSA legal aid helpline 15100", "https://nalsa.gov.in/fixture"],
++    ["prepare_fixture", "prepare", "DigiLocker electronic records", "https://cdn.digilocker.gov.in/fixture.pdf"],
++  ];
++  const strings = `
++    <string name="app_name">Nyaya Saathi — Private Demo</string>
++    <string name="private_demo_warning">${WARNING}</string>
++    <string name="internal_prototype_warning">${INTERNAL_WARNING}</string>
++    <string name="emergency_prototype_warning">${EMERGENCY_WARNING}</string>
++    <string name="home_prompt">What is happening?</string>
++    <string name="describe_situation">Describe the situation</string>
++    <string name="stale_content_warning">Source review is overdue.</string>
++    <string name="clipboard_warning">Clipboard warning.</string>
++    <string name="dial_confirmation">Open dialer?</string>
++    <string name="source_egress_warning">External source warning.</string>
++    <string name="home_title">What is happening?</string>
++    Emergency Response Support System — 112
++    For genuine emergencies involving immediate danger. Misuse can obstruct emergency assistance.
++    Open dialer with 112
++    NALSA Legal Aid Helpline — 15100
++    Legal-aid assistance is subject to NALSA eligibility and availability.
++    Open dialer with 15100
++    These services are not operated by Nyaya Saathi.
++    Know what the law says. Respond calmly.
++    Choose Delhi Choose Mumbai Police are questioning me
++    Police say I am arrested or cannot leave Traffic police stopped me
++    I want to prepare beforehand`;
++  const warnings = `<ScrollView
++    @string/private_demo_warning
++    @string/internal_prototype_warning
++    @string/emergency_prototype_warning
++    android:minHeight="48dp"`;
++  const destinationLayout = `${warnings}
++    ${SECTION_LABELS.join("\n")}
++    android:minHeight="48dp"`;
++  const fields = REQUIRED_CLAIM_FIELDS.map((field) => `"${field}"`).join(" ");
++  const repository = `${CONTENT_PATH.split("/").at(-1)} getAssets().open ${fields}`;
++  const destination = `
++    AlertDialog.Builder setPositiveButton
++    Intent.ACTION_DIAL Uri.parse("tel:" confirmDial("112" confirmDial("15100"
++    Intent.ACTION_VIEW source_egress_warning review_due_at stale_content_warning`;
++  const matcher = `
++    question free to leave under arrest tell me why family lawyer visible name
++    licence digilocker return null;`;
++  const java = `${repository}\n${destination}\n${matcher}\nreview_due_at stale_content_warning`;
++  const files = REQUIRED_FILES.filter((file) => file.startsWith("apps/"));
++  return {
++    pack: {
++      schema_version: 1,
++      content_status: CONTENT_STATUS,
++      verified_at: "2026-07-27T00:00:00Z",
++      review_due_at: "2026-08-26T00:00:00Z",
++      claims: ids.map(([id, scenario, provision, url]) =>
++        fixtureClaim(id, scenario, provision, url),
++      ),
++    },
++    files,
++    source: {
++      build: `
++        namespace = "org.nyayasaathi.prototype.solod0"
++        applicationId = "org.nyayasaathi.prototype.solod0"
++        compileSdk = 36
++        buildToolsVersion = "36.0.0"
++        minSdk = 26
++        targetSdk = 36
++        versionCode = 2
++        versionName = "0.1.0-private-demo"
++        variantBuilder.enable = variantBuilder.buildType == "debug"
++        // no_production_variant_or_release_task`,
++      manifest: `
++        <manifest><application>
++        <activity android:name=".DestinationActivity" android:exported="false" />
++        <activity android:name=".MainActivity" android:exported="true" />
++        </application></manifest>`,
++      strings,
++      mainLayout: warnings,
++      destinationLayout,
++      dimens: '<dimen name="touch_target_minimum">48dp</dimen>',
++      styles: `
++        <item name="android:minHeight">@dimen/touch_target_minimum</item>
++        android:textSize">16sp< android:textSize">14sp<
++        android:textSize">34sp< android:textSize">22sp<
++        android:textSize">28sp< android:textSize">20sp<
++        android:textSize">18sp< android:textSize">16sp<`,
++      nightColors:
++        '<color name="page_background">#000000</color><color name="body_text">#FFFFFF</color>',
++      nightStyles:
++        '<style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">',
++      java,
++      contentRepository: repository,
++      destination,
++      matcher,
++      staleRuntime: true,
++    },
++    doc: `# Nyaya Saathi — Private Demo
++## Installation
++Install the owner-controlled debug APK with adb install -r.
++## Two-minute demonstration
++Choose Delhi. Enter Police say I am under arrest. Open the official source.
++Return and select Traffic police stopped me. Show DigiLocker or mParivahan.
++Open the help screen. Do not press the system dialer's final call control.
++## Known limitations
++This is not legal advice and not lawyer-reviewed. It is offline and has no
++recording, no SOS transmission, no lawyer marketplace, no backend, no personal
++data, and no production or public release.
++## Feedback questions
++1. Was the first useful action obvious?
++2. Did the wording feel calm or confrontational?
++3. Could you understand the legal source?
++4. What situation would you expect next?
++5. Would you trust this enough to prepare beforehand, and why?`,
++  };
++}
++
++function expectPass(label, model, now = Date.parse("2026-07-27T12:00:00Z")) {
++  validateModel(model, now);
++  positiveCases += 1;
++}
++
++function expectFailure(label, mutate, mutation = false) {
++  const model = fixtureModel();
++  mutate(model);
++  try {
++    validateModel(model, Date.parse("2026-07-27T12:00:00Z"));
++  } catch (error) {
++    if (!(error instanceof VerificationError)) throw error;
++    if (mutation) mutationCases += 1;
++    else negativeCases += 1;
++    return;
++  }
++  throw new VerificationError(`negative fixture unexpectedly passed: ${label}`);
++}
++
++function runFixtures() {
++  expectPass("authorized content before review due", fixtureModel());
++  expectPass(
++    "expired content with stale warning",
++    fixtureModel(),
++    Date.parse("2026-09-01T00:00:00Z"),
++  );
++
++  const negatives = [
++    ["missing claim", (m) => m.pack.claims.shift()],
++    ["duplicate claim", (m) => m.pack.claims.push(clone(m.pack.claims[0]))],
++    ["missing official source", (m) => (m.pack.claims[0].official_url = "")],
++    ["non-HTTPS source", (m) => (m.pack.claims[0].official_url = "http://www.indiacode.nic.in/fixture")],
++    ["non-official source", (m) => (m.pack.claims[0].official_url = "https://example.com/fixture")],
++    ["tracking source URL", (m) => (m.pack.claims[0].official_url += "?utm_source=test")],
++    ["missing provision", (m) => (m.pack.claims[0].provision = "")],
++    ["bad source digest", (m) => (m.pack.claims[0].source_sha256 = "a".repeat(63))],
++    ["review interval over 30 days", (m) => (m.pack.claims[0].review_due_at = "2026-08-27T00:00:01Z")],
++    ["expired without stale warning", (m) => { m.source.staleRuntime = false; m.pack.review_due_at = "2026-07-27T00:00:00Z"; }],
++    ["categorical illegality", (m) => (m.pack.claims[0].plain_language = "This detention is illegal.")],
++    ["actual encounter diagnosis", (m) => (m.pack.claims[0].plain_language = "Your detention is lawful.")],
++    ["blanket silence", (m) => (m.pack.claims.find((c) => c.claim_id === "constitution_article_20_3").plain_language = "You have an unlimited right to remain silent.")],
++    ["blanket recording", (m) => (m.pack.claims[0].plain_language = "Police cannot stop recording.")],
++    ["missing Article 20 qualification", (m) => { const c = m.pack.claims.find((v) => v.claim_id === "constitution_article_20_3"); c.limitations = ["NOT LEGAL CONTENT"]; c.applicability_conditions = ["NOT LEGAL CONTENT"]; }],
++    ["missing Article 22 travel qualification", (m) => { const c = m.pack.claims.find((v) => v.claim_id === "constitution_article_22_2"); c.limitations = ["NOT LEGAL CONTENT"]; c.applicability_conditions = ["NOT LEGAL CONTENT"]; }],
++    ["blanket officer badge", (m) => { const c = m.pack.claims.find((v) => v.claim_id === "bnss_36_officer_id"); c.limitations = ["Officer identification applies in every interaction."]; c.applicability_conditions = ["Officer identification applies in every interaction."]; }],
++    ["unsupported memo read-before-sign", (m) => (m.pack.claims.find((c) => c.claim_id === "bnss_36_arrest_memo").calm_script = "Please allow me to read it before I sign.")],
++    ["missing advocate qualification", (m) => { const c = m.pack.claims.find((v) => v.claim_id === "bnss_38_advocate"); c.limitations = ["NOT LEGAL CONTENT"]; c.applicability_conditions = ["NOT LEGAL CONTENT"]; }],
++    ["universal NALSA claim", (m) => (m.pack.claims.find((c) => c.claim_id === "nalsa_15100").plain_language = "Everyone is guaranteed help.")],
++    ["112 as general information", (m) => (m.source.strings = m.source.strings.replace("For genuine emergencies involving immediate danger. Misuse can obstruct emergency assistance.", "Use 112 for general information."))],
++    ["arbitrary screenshot accepted", (m) => (m.pack.claims.find((c) => c.claim_id === "transport_e_documents").plain_language = "Any screenshot is accepted.")],
++    ["manifest permission", (m) => (m.source.manifest += "<uses-permission android:name=\"android.permission.INTERNET\"/>")],
++    ["service", (m) => (m.source.manifest += "<service/>")],
++    ["application dependency", (m) => (m.source.build += "\ndependencies { implementation(\"x:y:1\") }")],
++    ["network API", (m) => (m.source.java += "\nHttpURLConnection")],
++    ["persistent storage", (m) => (m.source.java += "\nSharedPreferences")],
++    ["sensitive logging", (m) => (m.source.java += "\nLog.i(\"x\", text)")],
++    ["AI reference", (m) => (m.source.java += "\nOpenAI")],
++    ["ACTION_CALL", (m) => (m.source.destination += "\nIntent.ACTION_CALL")],
++    ["missing dial confirmation", (m) => (m.source.destination = m.source.destination.replace("setPositiveButton", ""))],
++    ["A-G reorder", (m) => (m.source.destinationLayout = m.source.destinationLayout.replace(SECTION_LABELS[0], "__A__").replace(SECTION_LABELS[1], SECTION_LABELS[0]).replace("__A__", SECTION_LABELS[1]))],
++    ["missing warning", (m) => (m.source.strings = m.source.strings.replace(WARNING, ""))],
++    ["missing matcher fallback", (m) => (m.source.matcher = m.source.matcher.replace("return null;", ""))],
++    ["wrong version", (m) => (m.source.build = m.source.build.replace("versionCode = 2", "versionCode = 3"))],
++    ["duplicated legal copy", (m) => { m.pack.claims[0].calm_script = "NOT LEGAL CONTENT unique script"; m.source.strings += "NOT LEGAL CONTENT unique script"; }],
++    ["demo guide substantive law", (m) => (m.doc += "\nPolice must comply with section 999.")],
++  ];
++  for (const [label, mutate] of negatives) expectFailure(label, mutate);
++
++  const mutations = [
++    ["content status byte", (m) => (m.pack.content_status = `X${CONTENT_STATUS.slice(1)}`)],
++    ["claim digest byte", (m) => (m.pack.claims[0].source_sha256 = `g${"a".repeat(63)}`)],
++    ["warning byte", (m) => (m.source.strings = m.source.strings.replace("PRIVATE DEMO", "PRIVATE DEM0"))],
++    ["application ID byte", (m) => (m.source.build = m.source.build.replace("org.nyayasaathi", "org.nyayasaathj"))],
++    ["version name byte", (m) => (m.source.build = m.source.build.replace("private-demo", "private-dem0"))],
++    ["provision byte", (m) => (m.pack.claims.find((c) => c.claim_id === "bnss_38_advocate").provision = "BNSS section 39")],
++    ["scenario byte", (m) => (m.pack.claims[0].scenario = "questioninx")],
++    ["source host byte", (m) => (m.pack.claims[0].official_url = "https://www.indiacode.nic.im/fixture")],
++  ];
++  for (const [label, mutate] of mutations) expectFailure(label, mutate, true);
++
++  return {
++    checks,
++    positive: positiveCases,
++    negative: negativeCases,
++    mutations: mutationCases,
++  };
++}
++
++function runLive(requireClean) {
++  if (requireClean) {
++    check(git(["status", "--porcelain=v1"]).length === 0, "working tree is clean");
++  }
++  const branch = git(["branch", "--show-current"]).trim();
++  check(
++    [
++      "demo/DEMO-ACT-001-implementation",
++      "demo/DEMO-ACT-001-evidence",
++      "demo/DEMO-ACT-001-final-state",
++      "demo/DEMO-ACT-001-post-merge-repair",
++      "simulated/DEMO-ACT-001-main",
++      "main",
++    ].includes(branch),
++    `unsupported DEMO-ACT-001 branch: ${branch}`,
++  );
++  const result = validateModel(loadLiveModel());
++  return {
++    branch,
++    claims: result.claims,
++    files: walk("apps/android").length,
++    checks,
++  };
++}
++
++function parseOptions(argv) {
++  const options = { mode: "live", requireClean: false };
++  for (let index = 0; index < argv.length; index += 1) {
++    if (argv[index] === "--mode") {
++      options.mode = argv[index + 1];
++      index += 1;
++    } else if (argv[index] === "--require-clean") {
++      options.requireClean = true;
++    } else {
++      throw new VerificationError(`unsupported argument: ${argv[index]}`);
++    }
++  }
++  check(["fixtures", "live"].includes(options.mode), "unsupported mode");
++  return options;
++}
++
++try {
++  const options = parseOptions(process.argv.slice(2));
++  if (options.mode === "fixtures") {
++    const result = runFixtures();
++    console.log(
++      `PASS ${ACTIVITY} fixtures: ${result.positive} positive; ${result.negative} negative; ${result.mutations} one-byte mutation cases; ${result.checks} assertions; 0 skipped; 0 quarantined.`,
++    );
++  } else {
++    const result = runLive(options.requireClean);
++    console.log(
++      `PASS ${ACTIVITY} live: branch ${result.branch}; ${result.claims} atomic claims; ${result.files} Android files; ${result.checks} assertions; 0 skipped; 0 quarantined.`,
++    );
++  }
++} catch (error) {
++  console.error(`FAIL ${ACTIVITY}: ${error.message}`);
++  process.exit(error instanceof VerificationError ? 1 : 2);
++}

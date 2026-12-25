@@ -1,0 +1,13 @@
+<resources>
+    <string name="station_demo_title">मेरे साथ रहें · डेमो</string>
+    <string name="station_demo_eyebrow">थाने की मुलाकात · दो लोगों का प्रदर्शन</string>
+    <string name="station_demo_intro">काल्पनिक जानकारी से थाने की मुलाकात आज़माएँ। आपका चुना मददगार ब्राउज़र में आमंत्रण स्वीकार कर सकता है। चुनी नोट और छोटे आवाज़ क्लिप एन्क्रिप्ट करके डेमो कंप्यूटर पर सहेजें और दूसरे ब्राउज़र में वापस पाएँ।</string>
+    <string name="station_demo_connection">कंप्यूटर पर station-support सेवा और USB डेमो कनेक्शन चाहिए। यह स्थानीय प्रदर्शन है; सार्वजनिक क्लाउड सुरक्षा, आपातकालीन सहायता भेजना या उपलब्ध वकील की सेवा नहीं। स्क्रीन छोड़ने पर खुला पेज मिटेगा; पुष्टि से सहेजी जानकारी रिकवरी कार्ड से पढ़ें।</string>
+    <string name="station_demo_open">जुड़ा हुआ प्रदर्शन खोलें</string>
+    <string name="station_demo_remote_heading">या मुफ़्त अस्थायी लिंक से जुड़ें</string>
+    <string name="station_demo_remote_explanation">लैपटॉप पर मुफ़्त डेमो लॉन्चर चलाएँ और उसका निजी डेमो-शुरू लिंक यहाँ डालें। USB ज़रूरी नहीं है। लैपटॉप चालू और ऑनलाइन रहना चाहिए। कनेक्शन Cloudflare से जाता है; एन्क्रिप्टेड रिकॉर्ड लैपटॉप पर रहते हैं। यह काल्पनिक प्रदर्शन है, अलग क्लाउड बैकअप नहीं।</string>
+    <string name="station_demo_remote_address">लैपटॉप का निजी HTTPS डेमो-शुरू लिंक</string>
+    <string name="station_demo_remote_confirm">इस अस्थायी Cloudflare कनेक्शन में मैं काल्पनिक जानकारी इस्तेमाल करूँगा/करूँगी।</string>
+    <string name="station_demo_remote_open">अस्थायी प्रदर्शन खोलें</string>
+    <string name="station_demo_remote_invalid">काल्पनिक उपयोग की पुष्टि करें और लैपटॉप से मिला सही HTTPS trycloudflare.com डेमो-शुरू लिंक डालें।</string>
+</resources>

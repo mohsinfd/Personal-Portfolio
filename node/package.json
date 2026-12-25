@@ -1,0 +1,20 @@
+{
+  "name": "nyaya-saathi-foundation",
+  "version": "0.0.0-private",
+  "private": true,
+  "description": "Repository-local foundation verification only; no application package.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.4.0+sha512.8P68fjdVKrSFSUqRQkGzOOCzWAuT1UzjHwCTMBWICGMSkDihtK5OQUoO5jrDW/IRl+mQFyxKaCVkULVjYxCWjw==",
+  "engines": {
+    "node": "22.23.2",
+    "pnpm": "11.4.0"
+  },
+  "scripts": {
+    "bootstrap": "node tools/bootstrap/bootstrap.mjs",
+    "verify:fnd002": "node tools/fnd/verify-fnd002.mjs",
+    "verify:requirements": "node tools/qa/verify-requirements.mjs",
+    "verify:compliance": "node tools/compliance/verify-compliance.mjs --mode foundation",
+    "verify:governance": "node tools/adr/verify-adrs.mjs && node tools/adr/verify-pr-governance.mjs --fixture-suite",
+    "verify:release-foundation": "node tools/release/verify-release-manifest.mjs --mode schema && node tools/release/verify-release-manifest.mjs --mode live --current-state-candidate --clock 2026-07-26T00:00:00Z --expect-denied"
+  }
+}

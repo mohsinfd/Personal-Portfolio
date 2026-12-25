@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/incident_pack_screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/incident_pack_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/incident_pack_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/incident_pack_privacy_summary" />
+
+        <TextView
+            android:id="@+id/incident_pack_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_pack_note_context_title" />
+
+        <TextView
+            android:id="@+id/incident_pack_context"
+            style="@style/ContextText" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_timeline_case_summary" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/incident_timeline_case_summary_hint" />
+
+        <Button
+            android:id="@+id/incident_timeline_summary_button"
+            style="@style/PrototypeButton"
+            android:minHeight="56dp"
+            android:text="@string/incident_timeline_preview_summary" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_capture_heading" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/incident_capture_summary" />
+
+        <TextView
+            android:id="@+id/incident_capture_state"
+            style="@style/SourceText"
+            android:accessibilityLiveRegion="assertive"
+            android:text="@string/incident_capture_idle" />
+
+        <TextView
+            android:id="@+id/incident_capture_timer"
+            style="@style/BodyText" />
+
+        <Button
+            android:id="@+id/incident_capture_record_audio_button"
+            style="@style/PrototypeButton"
+            android:minHeight="56dp"
+            android:text="@string/incident_capture_record_audio" />
+
+        <Button
+            android:id="@+id/incident_capture_take_photo_button"
+            style="@style/PrototypeButton"
+            android:minHeight="56dp"
+            android:text="@string/incident_capture_take_photo" />
+
+        <Button
+            android:id="@+id/incident_capture_record_video_button"
+            style="@style/PrototypeButton"
+            android:minHeight="56dp"
+            android:text="@string/visible_video_record" />
+
+        <LinearLayout
+            android:id="@+id/incident_capture_photo_review"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/incident_capture_photo_preview"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/incident_capture_photo_preview_description"
+                android:scaleType="fitCenter" />
+
+            <Button
+                android:id="@+id/incident_capture_use_photo_button"
+                style="@style/PrototypeButton"
+                android:minHeight="56dp"
+                android:text="@string/incident_capture_use_photo" />
+
+            <Button
+                android:id="@+id/incident_capture_retake_photo_button"
+                style="@style/SecondaryButton"
+                android:minHeight="56dp"
+                android:text="@string/incident_capture_retake_photo" />
+
+            <Button
+                android:id="@+id/incident_capture_cancel_photo_button"
+                style="@style/SecondaryButton"
+                android:minHeight="56dp"
+                android:text="@string/incident_capture_cancel_photo" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/incident_media_review_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/source_background"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/incident_media_review_title"
+                style="@style/SectionTitle" />
+
+            <TextView
+                style="@style/CautionText"
+                android:text="@string/incident_media_review_privacy" />
+
+            <TextView
+                android:id="@+id/incident_media_review_state"
+                style="@style/SourceText"
+                android:accessibilityLiveRegion="assertive" />
+
+            <ImageView
+                android:id="@+id/incident_media_review_image"
+                android:layout_width="match_parent"
+                android:layout_height="280dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/incident_media_review_photo_description"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <SurfaceView
+                android:id="@+id/incident_media_review_video"
+                android:layout_width="match_parent"
+                android:layout_height="280dp"
+                android:contentDescription="@string/incident_media_review_video_description"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/incident_media_review_video_play_button"
+                style="@style/PrototypeButton"
+                android:minHeight="56dp"
+                android:text="@string/incident_media_review_play_video"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/incident_media_review_video_stop_button"
+                style="@style/SecondaryButton"
+                android:minHeight="56dp"
+                android:text="@string/incident_media_review_stop_video"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/incident_media_review_close_button"
+                style="@style/PrototypeButton"
+                android:minHeight="56dp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_pack_timeline_title" />
+
+        <TextView
+            android:id="@+id/incident_pack_started_event"
+            style="@style/SourceText" />
+
+        <TextView
+            android:id="@+id/incident_pack_empty"
+            style="@style/BodyText"
+            android:text="@string/incident_pack_empty" />
+
+        <LinearLayout
+            android:id="@+id/incident_pack_timeline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_timeline_add_event_button"
+            style="@style/PrototypeButton"
+            android:minHeight="56dp"
+            android:text="@string/incident_timeline_add_event" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_pack_add_existing_heading" />
+
+        <Button
+            android:id="@+id/incident_pack_add_audio_button"
+            style="@style/PrototypeButton"
+            android:text="@string/incident_pack_add_audio" />
+
+        <Button
+            android:id="@+id/incident_pack_add_document_button"
+            style="@style/PrototypeButton"
+            android:text="@string/incident_pack_add_document" />
+
+        <Button
+            android:id="@+id/incident_pack_export_button"
+            style="@style/SecondaryButton"
+            android:text="@string/incident_pack_export" />
+
+        <Button
+            android:id="@+id/incident_pack_back_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back_to_note" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/incident_capture_stop_audio_button"
+        style="@style/PrototypeButton"
+        android:enabled="false"
+        android:layout_margin="@dimen/screen_padding"
+        android:minHeight="56dp"
+        android:text="@string/incident_capture_stop_and_save"
+        android:visibility="gone" />
+</LinearLayout>

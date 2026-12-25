@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/notebook_screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/notebook_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/private_notebook_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/private_notebook_privacy_summary" />
+
+        <TextView
+            android:id="@+id/notebook_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/notebook_empty"
+            style="@style/BodyText"
+            android:text="@string/private_notebook_empty" />
+
+        <LinearLayout
+            android:id="@+id/notebook_notes_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/delete_everything_button"
+            style="@style/EmergencyButton"
+            android:text="@string/delete_everything" />
+
+        <Button
+            android:id="@+id/notebook_back_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back_to_guide" />
+    </LinearLayout>
+</ScrollView>

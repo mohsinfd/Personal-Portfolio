@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/voice_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/voice_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/voice_query_title" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/voice_query_intro" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/voice_query_privacy" />
+
+        <TextView
+            android:id="@+id/voice_status"
+            style="@style/ScriptText"
+            android:accessibilityLiveRegion="assertive"
+            android:text="@string/voice_query_checking" />
+
+        <Button
+            android:id="@+id/voice_start_button"
+            style="@style/StressActionButton"
+            android:enabled="false"
+            android:text="@string/voice_query_start" />
+
+        <Button
+            android:id="@+id/voice_stop_button"
+            style="@style/StressEmergencyButton"
+            android:text="@string/voice_query_stop"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/voice_transcript_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/voice_query_review_title" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/voice_query_review_explanation" />
+
+            <EditText
+                android:id="@+id/voice_transcript"
+                style="@style/PrivateNoteInput"
+                android:contentDescription="@string/voice_query_transcript_description"
+                android:hint="@string/voice_query_transcript_hint"
+                android:maxLength="500"
+                android:maxLines="5" />
+
+            <Button
+                android:id="@+id/voice_match_button"
+                style="@style/StressActionButton"
+                android:text="@string/voice_query_match" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/voice_suggestion_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/voice_query_suggestion_title" />
+
+            <TextView
+                android:id="@+id/voice_suggestion_empty"
+                style="@style/CautionText"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/quick_finder_no_match"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/voice_suggestion_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/voice_edit_button"
+                style="@style/StressSecondaryButton"
+                android:text="@string/voice_query_edit" />
+
+            <Button
+                android:id="@+id/voice_safe_fallback_button"
+                style="@style/StressSecondaryButton"
+                android:text="@string/voice_query_safe_fallback" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/voice_type_instead_button"
+            style="@style/SecondaryButton"
+            android:text="@string/voice_query_type_instead" />
+
+        <Button
+            android:id="@+id/voice_cancel_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back" />
+    </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/voice_emergency_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/page_background"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <Button
+            android:id="@+id/voice_dial_112_button"
+            style="@style/StressEmergencyButton"
+            android:text="@string/quick_dial_112" />
+
+        <Button
+            android:id="@+id/voice_alert_button"
+            style="@style/StressEmergencyButton"
+            android:text="@string/alert_trusted_contact" />
+    </LinearLayout>
+</LinearLayout>

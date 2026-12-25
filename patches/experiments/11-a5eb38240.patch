@@ -1,0 +1,452 @@
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedNotebookStore.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedNotebookStore.java
+index a110775..5633d15 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedNotebookStore.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedNotebookStore.java
+@@ -167,7 +167,7 @@ final class EncryptedNotebookStore {
+ 
+     private static byte[] encode(List<IncidentNote> notes) throws JSONException {
+         JSONObject root = new JSONObject();
+-        root.put("schema_version", 1);
++        root.put("schema_version", 2);
+         JSONArray values = new JSONArray();
+         for (IncidentNote note : notes) {
+             values.put(note.toJson());
+@@ -179,7 +179,8 @@ final class EncryptedNotebookStore {
+     private static List<IncidentNote> decode(byte[] plaintext) throws JSONException {
+         JSONObject root =
+             new JSONObject(new String(plaintext, StandardCharsets.UTF_8));
+-        if (root.getInt("schema_version") != 1) {
++        int schemaVersion = root.getInt("schema_version");
++        if (schemaVersion != 1 && schemaVersion != 2) {
+             throw new JSONException("unsupported schema");
+         }
+         JSONArray values = root.getJSONArray("notes");
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentCaseSummaryFormatter.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentCaseSummaryFormatter.java
+new file mode 100644
+index 0000000..f605702
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentCaseSummaryFormatter.java
+@@ -0,0 +1,126 @@
++package org.nyayasaathi.prototype.solod0;
++
++import android.content.Context;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Comparator;
++import java.util.List;
++
++/** Deterministic localized text only; it makes no legal, integrity, or authenticity finding. */
++final class IncidentCaseSummaryFormatter {
++    private IncidentCaseSummaryFormatter() {}
++
++    static String format(
++        Context context,
++        IncidentNote note,
++        List<IncidentAttachment> attachments
++    ) {
++        if (context == null || note == null || attachments == null) {
++            throw new IllegalArgumentException("missing case summary input");
++        }
++        StringBuilder output = new StringBuilder();
++        output.append(context.getString(R.string.incident_case_summary_heading)).append("\n\n");
++        output.append(context.getString(
++            R.string.incident_case_summary_context_format,
++            NotebookLabels.city(context, note.city),
++            NotebookLabels.scenario(context, note.scenario),
++            NotebookLabels.time(note.createdAtEpochMs)
++        ));
++        output.append("\n\n");
++        appendTimeline(context, output, note, attachments);
++        appendField(context, output, R.string.note_station_area_label, note.stationArea);
++        appendField(context, output, R.string.note_officer_details_label, note.officerDetails);
++        appendField(context, output, R.string.note_vehicle_details_label, note.vehicleDetails);
++        appendField(context, output, R.string.note_events_label, note.events);
++        appendField(context, output, R.string.note_outcome_label, note.outcome);
++        output.append(context.getString(R.string.incident_case_summary_footer));
++        return output.toString();
++    }
++
++    private static void appendTimeline(
++        Context context,
++        StringBuilder output,
++        IncidentNote note,
++        List<IncidentAttachment> attachments
++    ) {
++        output.append(context.getString(R.string.incident_case_summary_timeline_heading));
++        output.append("\n");
++        List<TimelineItem> items = new ArrayList<>();
++        items.add(TimelineItem.started(note.createdAtEpochMs));
++        for (IncidentTimelineEvent event : note.timelineEvents) {
++            items.add(TimelineItem.userEvent(event));
++        }
++        for (IncidentAttachment attachment : attachments) {
++            if (attachment != null && note.id.equals(attachment.noteId)) {
++                items.add(TimelineItem.attachment(attachment));
++            }
++        }
++        Collections.sort(items, TimelineItem.ORDER);
++        for (TimelineItem item : items) {
++            output.append("• ").append(NotebookLabels.time(item.atEpochMs)).append(" — ");
++            if (item.event != null) {
++                output.append(context.getString(
++                    R.string.incident_case_summary_user_event_format,
++                    item.event.text
++                ));
++            } else if (item.attachment != null) {
++                output.append(context.getString(
++                    R.string.incident_case_summary_attachment_added_format,
++                    item.attachment.displayName,
++                    item.attachment.mimeType,
++                    item.attachment.byteCount
++                ));
++            } else {
++                output.append(context.getString(R.string.incident_case_summary_started_label));
++            }
++            output.append("\n");
++        }
++        output.append("\n");
++    }
++
++    private static void appendField(Context context, StringBuilder output, int label, String value) {
++        output.append(context.getString(label)).append("\n").append(value).append("\n\n");
++    }
++
++    private static final class TimelineItem {
++        static final Comparator<TimelineItem> ORDER = (first, second) -> {
++            int byTime = Long.compare(first.atEpochMs, second.atEpochMs);
++            return byTime != 0 ? byTime : first.stableKey.compareTo(second.stableKey);
++        };
++
++        final long atEpochMs;
++        final String stableKey;
++        final IncidentTimelineEvent event;
++        final IncidentAttachment attachment;
++
++        private TimelineItem(
++            long atEpochMs,
++            String stableKey,
++            IncidentTimelineEvent event,
++            IncidentAttachment attachment
++        ) {
++            this.atEpochMs = atEpochMs;
++            this.stableKey = stableKey;
++            this.event = event;
++            this.attachment = attachment;
++        }
++
++        static TimelineItem started(long atEpochMs) {
++            return new TimelineItem(atEpochMs, "0", null, null);
++        }
++
++        static TimelineItem userEvent(IncidentTimelineEvent event) {
++            return new TimelineItem(event.occurredAtEpochMs, "1" + event.id, event, null);
++        }
++
++        static TimelineItem attachment(IncidentAttachment attachment) {
++            return new TimelineItem(
++                attachment.addedAtEpochMs,
++                "2" + attachment.id,
++                null,
++                attachment
++            );
++        }
++    }
++}
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentNote.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentNote.java
+index 2bb8aad..4af3520 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentNote.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentNote.java
+@@ -1,12 +1,19 @@
+ package org.nyayasaathi.prototype.solod0;
+ 
+ import org.json.JSONException;
++import org.json.JSONArray;
+ import org.json.JSONObject;
+ 
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
+ import java.util.UUID;
+ 
+ final class IncidentNote {
+     static final int MAX_FIELD_LENGTH = 4000;
++    static final int MAX_TIMELINE_EVENTS = 50;
+ 
+     final String id;
+     final long createdAtEpochMs;
+@@ -18,6 +25,7 @@ final class IncidentNote {
+     final String vehicleDetails;
+     final String events;
+     final String outcome;
++    final List<IncidentTimelineEvent> timelineEvents;
+ 
+     IncidentNote(
+         String id,
+@@ -29,7 +37,8 @@ final class IncidentNote {
+         String officerDetails,
+         String vehicleDetails,
+         String events,
+-        String outcome
++        String outcome,
++        List<IncidentTimelineEvent> timelineEvents
+     ) {
+         this.id = requireUuid(id);
+         this.createdAtEpochMs = requireTimestamp(createdAtEpochMs);
+@@ -44,6 +53,7 @@ final class IncidentNote {
+         this.vehicleDetails = requireField(vehicleDetails);
+         this.events = requireField(events);
+         this.outcome = requireField(outcome);
++        this.timelineEvents = immutableTimelineEvents(timelineEvents);
+     }
+ 
+     static IncidentNote create(
+@@ -66,7 +76,8 @@ final class IncidentNote {
+             officerDetails,
+             vehicleDetails,
+             events,
+-            outcome
++            outcome,
++            Collections.emptyList()
+         );
+     }
+ 
+@@ -80,14 +91,31 @@ final class IncidentNote {
+         return new IncidentNote(
+             id,
+             createdAtEpochMs,
+-            Math.max(System.currentTimeMillis(), createdAtEpochMs),
++            Math.max(System.currentTimeMillis(), updatedAtEpochMs),
++            city,
++            scenario,
++            stationArea,
++            officerDetails,
++            vehicleDetails,
++            events,
++            outcome,
++            timelineEvents
++        );
++    }
++
++    IncidentNote withTimelineEvents(List<IncidentTimelineEvent> timelineEvents) {
++        return new IncidentNote(
++            id,
++            createdAtEpochMs,
++            Math.max(System.currentTimeMillis(), updatedAtEpochMs),
+             city,
+             scenario,
+             stationArea,
+             officerDetails,
+             vehicleDetails,
+             events,
+-            outcome
++            outcome,
++            timelineEvents
+         );
+     }
+ 
+@@ -103,10 +131,20 @@ final class IncidentNote {
+         value.put("vehicle_details", vehicleDetails);
+         value.put("events", events);
+         value.put("outcome", outcome);
++        JSONArray timeline = new JSONArray();
++        for (IncidentTimelineEvent event : timelineEvents) timeline.put(event.toJson());
++        value.put("timeline_events", timeline);
+         return value;
+     }
+ 
+     static IncidentNote fromJson(JSONObject value) throws JSONException {
++        List<IncidentTimelineEvent> timelineEvents = new ArrayList<>();
++        JSONArray timeline = value.optJSONArray("timeline_events");
++        if (timeline != null) {
++            for (int index = 0; index < timeline.length(); index += 1) {
++                timelineEvents.add(IncidentTimelineEvent.fromJson(timeline.getJSONObject(index)));
++            }
++        }
+         return new IncidentNote(
+             value.getString("id"),
+             value.getLong("created_at_epoch_ms"),
+@@ -117,7 +155,8 @@ final class IncidentNote {
+             value.getString("officer_details"),
+             value.getString("vehicle_details"),
+             value.getString("events"),
+-            value.getString("outcome")
++            value.getString("outcome"),
++            timelineEvents
+         );
+     }
+ 
+@@ -146,4 +185,21 @@ final class IncidentNote {
+         }
+         return value;
+     }
++
++    private static List<IncidentTimelineEvent> immutableTimelineEvents(
++        List<IncidentTimelineEvent> source
++    ) {
++        if (source == null || source.size() > MAX_TIMELINE_EVENTS) {
++            throw new IllegalArgumentException("invalid timeline events");
++        }
++        List<IncidentTimelineEvent> copy = new ArrayList<>();
++        Set<String> ids = new HashSet<>();
++        for (IncidentTimelineEvent event : source) {
++            if (event == null || !ids.add(event.id)) {
++                throw new IllegalArgumentException("invalid timeline event");
++            }
++            copy.add(event);
++        }
++        return Collections.unmodifiableList(copy);
++    }
+ }
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
+index b325728..cad5cdb 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
+@@ -61,7 +61,11 @@ final class IncidentPackExporter {
+             if (zip == null) throw new ExportException();
+             zip.setLevel(Deflater.BEST_SPEED);
+             putText(zip, "README.txt", context.getString(R.string.incident_pack_readme));
+-            putText(zip, "incident-note.txt", noteText(context, note));
++            putText(
++                zip,
++                "incident-note.txt",
++                IncidentCaseSummaryFormatter.format(context, note, attachments)
++            );
+             putText(zip, "manifest.json", manifest(note, attachments).toString(2));
+             int position = 1;
+             for (IncidentAttachment attachment : attachments) {
+@@ -173,33 +177,6 @@ final class IncidentPackExporter {
+         zip.closeEntry();
+     }
+ 
+-    private static String noteText(Context context, IncidentNote note) {
+-        return context.getString(R.string.export_heading) + "\n\n" +
+-            context.getString(
+-                R.string.note_city_format,
+-                NotebookLabels.city(context, note.city)
+-            ) + "\n" +
+-            context.getString(
+-                R.string.note_interaction_format,
+-                NotebookLabels.scenario(context, note.scenario)
+-            ) + "\n" +
+-            context.getString(
+-                R.string.note_time_format,
+-                NotebookLabels.time(note.createdAtEpochMs)
+-            ) + "\n\n" +
+-            context.getString(R.string.note_station_area_label) + "\n" +
+-            note.stationArea + "\n\n" +
+-            context.getString(R.string.note_officer_details_label) + "\n" +
+-            note.officerDetails + "\n\n" +
+-            context.getString(R.string.note_vehicle_details_label) + "\n" +
+-            note.vehicleDetails + "\n\n" +
+-            context.getString(R.string.note_events_label) + "\n" +
+-            note.events + "\n\n" +
+-            context.getString(R.string.note_outcome_label) + "\n" +
+-            note.outcome + "\n\n" +
+-            context.getString(R.string.export_footer);
+-    }
+-
+     private static void clearDestination(Context context, Uri destination) {
+         try (OutputStream output = context.getContentResolver().openOutputStream(
+             destination,
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEvent.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEvent.java
+new file mode 100644
+index 0000000..7245c21
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEvent.java
+@@ -0,0 +1,93 @@
++package org.nyayasaathi.prototype.solod0;
++
++import org.json.JSONException;
++import org.json.JSONObject;
++
++import java.util.UUID;
++
++final class IncidentTimelineEvent {
++    static final int MAX_TEXT_LENGTH = 1000;
++
++    final String id;
++    final long occurredAtEpochMs;
++    final long createdAtEpochMs;
++    final long updatedAtEpochMs;
++    final String text;
++
++    IncidentTimelineEvent(
++        String id,
++        long occurredAtEpochMs,
++        long createdAtEpochMs,
++        long updatedAtEpochMs,
++        String text
++    ) {
++        this.id = requireUuid(id);
++        this.occurredAtEpochMs = requireTimestamp(occurredAtEpochMs);
++        this.createdAtEpochMs = requireTimestamp(createdAtEpochMs);
++        this.updatedAtEpochMs = requireTimestamp(updatedAtEpochMs);
++        if (updatedAtEpochMs < createdAtEpochMs) {
++            throw new IllegalArgumentException("updated time precedes created time");
++        }
++        this.text = requireText(text);
++    }
++
++    static IncidentTimelineEvent create(long occurredAtEpochMs, String text) {
++        long now = System.currentTimeMillis();
++        return new IncidentTimelineEvent(
++            UUID.randomUUID().toString(),
++            occurredAtEpochMs,
++            now,
++            now,
++            text
++        );
++    }
++
++    IncidentTimelineEvent edited(long occurredAtEpochMs, String text) {
++        return new IncidentTimelineEvent(
++            id,
++            occurredAtEpochMs,
++            createdAtEpochMs,
++            Math.max(System.currentTimeMillis(), updatedAtEpochMs),
++            text
++        );
++    }
++
++    JSONObject toJson() throws JSONException {
++        JSONObject value = new JSONObject();
++        value.put("id", id);
++        value.put("occurred_at_epoch_ms", occurredAtEpochMs);
++        value.put("created_at_epoch_ms", createdAtEpochMs);
++        value.put("updated_at_epoch_ms", updatedAtEpochMs);
++        value.put("text", text);
++        return value;
++    }
++
++    static IncidentTimelineEvent fromJson(JSONObject value) throws JSONException {
++        return new IncidentTimelineEvent(
++            value.getString("id"),
++            value.getLong("occurred_at_epoch_ms"),
++            value.getLong("created_at_epoch_ms"),
++            value.getLong("updated_at_epoch_ms"),
++            value.getString("text")
++        );
++    }
++
++    private static String requireUuid(String value) {
++        if (value == null || !UUID.fromString(value).toString().equals(value)) {
++            throw new IllegalArgumentException("invalid timeline event id");
++        }
++        return value;
++    }
++
++    private static long requireTimestamp(long value) {
++        if (value <= 0L) throw new IllegalArgumentException("invalid timeline time");
++        return value;
++    }
++
++    private static String requireText(String value) {
++        if (value == null || value.isEmpty() || value.length() > MAX_TEXT_LENGTH) {
++            throw new IllegalArgumentException("invalid timeline text");
++        }
++        return value;
++    }
++}

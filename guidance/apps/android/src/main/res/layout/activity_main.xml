@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/main_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/content_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/PrivateDemoWarningText"
+            android:text="@string/private_demo_warning" />
+
+        <TextView
+            android:id="@+id/prototype_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/entry_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/HeroTitle"
+                android:text="@string/onboarding_title" />
+
+            <TextView
+                style="@style/HeroTagline"
+                android:text="@string/onboarding_tagline" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/onboarding_explanation" />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/choose_entry_path" />
+
+            <Button
+                android:id="@+id/help_now_button"
+                style="@style/EmergencyButton"
+                android:text="@string/help_me_now" />
+
+            <Button
+                android:id="@+id/resume_live_encounter_button"
+                style="@style/PrototypeButton"
+                android:text="@string/resume_live_encounter"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/prepare_before_button"
+                style="@style/PrototypeButton"
+                android:text="@string/prepare_beforehand" />
+
+            <Button
+                android:id="@+id/open_notebook_button"
+                style="@style/SecondaryButton"
+                android:text="@string/open_private_notebook" />
+
+            <Button
+                android:id="@+id/manage_contacts_button"
+                style="@style/SecondaryButton"
+                android:text="@string/manage_trusted_contacts" />
+
+            <Button
+                android:id="@+id/open_audio_lab_button"
+                style="@style/SecondaryButton"
+                android:text="@string/open_audio_lab" />
+
+            <Button
+                android:id="@+id/open_legal_aid_button"
+                style="@style/SecondaryButton"
+                android:text="@string/open_legal_aid" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/quick_help_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/ContextText"
+                android:text="@string/quick_help_progress" />
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:text="@string/quick_help_title" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/quick_help_explanation" />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:accessibilityHeading="true"
+                android:text="@string/quick_finder_title" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/quick_finder_intro" />
+
+            <EditText
+                android:id="@+id/quick_finder_input"
+                style="@style/CoverageSearchInput"
+                android:contentDescription="@string/quick_finder_type_label"
+                android:hint="@string/quick_finder_type_hint"
+                android:importantForAutofill="no"
+                android:imeOptions="actionSearch" />
+
+            <Button
+                android:id="@+id/quick_finder_find_button"
+                style="@style/StressActionButton"
+                android:text="@string/quick_finder_find" />
+
+            <Button
+                android:id="@+id/quick_finder_voice_button"
+                style="@style/StressSecondaryButton"
+                android:text="@string/quick_finder_speak"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/quick_finder_status"
+                style="@style/CautionText"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/quick_finder_results"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/quick_finder_unknown"
+                style="@style/StressSecondaryButton"
+                android:text="@string/quick_finder_general_help" />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:accessibilityHeading="true"
+                android:text="@string/quick_finder_browse_title" />
+
+            <LinearLayout
+                android:id="@+id/rapid_group_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/ContextText"
+                    android:text="@string/rapid_root_progress" />
+
+                <Button
+                    android:id="@+id/rapid_stopped_group"
+                    style="@style/StressActionButton"
+                    android:text="@string/rapid_group_stopped" />
+
+                <Button
+                    android:id="@+id/rapid_search_station_group"
+                    style="@style/StressActionButton"
+                    android:text="@string/rapid_group_search_station" />
+
+                <Button
+                    android:id="@+id/rapid_report_crowd_group"
+                    style="@style/StressActionButton"
+                    android:text="@string/rapid_group_report_crowd" />
+
+                <Button
+                    android:id="@+id/rapid_root_unsure"
+                    style="@style/StressSecondaryButton"
+                    android:text="@string/quick_unknown" />
+
+                <Button
+                    android:id="@+id/quick_detailed_guide_button"
+                    style="@style/StressSecondaryButton"
+                    android:text="@string/quick_detailed_guide" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rapid_detail_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/ContextText"
+                    android:text="@string/rapid_detail_progress" />
+
+                <TextView
+                    android:id="@+id/rapid_detail_question"
+                    style="@style/SectionTitle"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/rapid_detail_stopped_title" />
+
+                <Button
+                    android:id="@+id/rapid_detail_unsure"
+                    style="@style/StressSecondaryButton"
+                    android:text="@string/quick_unknown" />
+
+                <LinearLayout
+                    android:id="@+id/rapid_route_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/rapid_back_to_groups"
+                    style="@style/SecondaryButton"
+                    android:text="@string/rapid_back_to_groups" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/start_over_quick_help"
+                style="@style/SecondaryButton"
+                android:text="@string/start_over" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/city_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/ContextText"
+                android:text="@string/progress_city" />
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:text="@string/choose_city" />
+
+            <Button
+                android:id="@+id/choose_delhi"
+                style="@style/PrototypeButton"
+                android:text="@string/city_delhi" />
+
+            <Button
+                android:id="@+id/choose_mumbai"
+                style="@style/PrototypeButton"
+                android:text="@string/city_mumbai" />
+
+            <Button
+                android:id="@+id/start_over_city"
+                style="@style/SecondaryButton"
+                android:text="@string/start_over" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/situation_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/ContextText"
+                android:text="@string/progress_situation" />
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:text="@string/home_title" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/home_explanation" />
+
+            <Button
+                android:id="@+id/questioning_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_questioning" />
+
+            <Button
+                android:id="@+id/arrest_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_arrest" />
+
+            <Button
+                android:id="@+id/traffic_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_traffic" />
+
+            <Button
+                android:id="@+id/fir_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_fir" />
+
+            <Button
+                android:id="@+id/station_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_station" />
+
+            <Button
+                android:id="@+id/search_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_search" />
+
+            <Button
+                android:id="@+id/protest_option"
+                style="@style/PrototypeButton"
+                android:text="@string/option_protest" />
+
+            <Button
+                android:id="@+id/prepare_general_option"
+                style="@style/SecondaryButton"
+                android:text="@string/option_prepare_general" />
+
+            <Button
+                android:id="@+id/explore_more_situations"
+                style="@style/PrototypeButton"
+                android:text="@string/explore_more_situations" />
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/describe_situation_title" />
+
+            <EditText
+                android:id="@+id/situation_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/text_input_background"
+                android:hint="@string/describe_situation_hint"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="4"
+                android:minHeight="@dimen/touch_target_minimum"
+                android:padding="12dp" />
+
+            <Button
+                android:id="@+id/match_description_button"
+                style="@style/PrototypeButton"
+                android:text="@string/match_description" />
+
+            <Button
+                android:id="@+id/voice_query_button"
+                style="@style/StressSecondaryButton"
+                android:text="@string/voice_query_entry"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/unknown_option"
+                style="@style/SecondaryButton"
+                android:text="@string/option_unknown" />
+
+            <Button
+                android:id="@+id/start_over_situation"
+                style="@style/SecondaryButton"
+                android:text="@string/start_over" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/ContextText"
+                android:text="@string/progress_action" />
+
+            <TextView
+                android:id="@+id/action_question"
+                style="@style/ScreenTitle"
+                android:text="@string/action_question_default" />
+
+            <Button
+                android:id="@+id/action_option_one"
+                style="@style/PrototypeButton"
+                android:text="@string/action_not_sure" />
+
+            <Button
+                android:id="@+id/action_option_two"
+                style="@style/PrototypeButton"
+                android:text="@string/action_not_sure" />
+
+            <Button
+                android:id="@+id/action_option_three"
+                style="@style/PrototypeButton"
+                android:text="@string/action_not_sure"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/action_option_four"
+                style="@style/PrototypeButton"
+                android:text="@string/action_not_sure"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/action_option_unsure"
+                style="@style/SecondaryButton"
+                android:text="@string/action_not_sure" />
+
+            <Button
+                android:id="@+id/start_over_action"
+                style="@style/SecondaryButton"
+                android:text="@string/start_over" />
+        </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/main_alert_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/page_background"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/quick_dial_112_button"
+            style="@style/StressEmergencyButton"
+            android:text="@string/quick_dial_112" />
+
+        <Button
+            android:id="@+id/open_trusted_alert_button"
+            style="@style/StressEmergencyButton"
+            android:text="@string/alert_trusted_contact" />
+    </LinearLayout>
+</LinearLayout>

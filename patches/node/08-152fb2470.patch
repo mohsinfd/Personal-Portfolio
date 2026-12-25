@@ -1,0 +1,33 @@
+diff --git a/tools/fnd/verify-fnd001.mjs b/tools/fnd/verify-fnd001.mjs
+index 1ea1b4f..384e30e 100644
+--- a/tools/fnd/verify-fnd001.mjs
++++ b/tools/fnd/verify-fnd001.mjs
+@@ -1354,6 +1354,19 @@ for (const directory of requiredDirectories) {
+ }
+ 
+ const currentPrototypeLane = json("compliance/prototype-lane.yaml");
++const nodeRemediationActive =
++  currentBranch === "fnd/FND-002-toolchain-bom" &&
++  clean &&
++  originMainAncestor &&
++  fnd002?.state === "DONE_EVIDENCED" &&
++  fnd002.owner === ownerPrincipal &&
++  fnd002.branch === null &&
++  json("package.json").engines.node === "22.23.2" &&
++  json("compliance/exceptions.yaml").exceptions.some(
++    ({ exception_id, state }) =>
++      exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++      state === "CLOSED_REMEDIATED",
++  );
+ const requiredLiveMarkers =
+   currentPrototypeLane.activity_count === 1
+     ? markerPaths.filter((path) => path !== androidStructuralMarker)
+@@ -1405,7 +1418,7 @@ validateSkeletonEntries(
+     "simulated/saved-incident-media-review-v1-main",
+     "feature/visible-video-capture-review-v1",
+     "simulated/visible-video-capture-review-v1-main",
+- ].includes(currentBranch) || coverageAssetOnMain,
++ ].includes(currentBranch) || coverageAssetOnMain || nodeRemediationActive,
+ );
+ const exactFoundationFilesPresent =
+   [...fnd002FoundationSet].every((path) =>

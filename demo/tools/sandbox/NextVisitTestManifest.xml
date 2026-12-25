@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nyayasaathi.testing.nextvisit">
+    <application android:label="Synthetic next visit tests" android:theme="@style/AppTheme" android:allowBackup="false">
+        <activity android:name="org.nyayasaathi.prototype.solod0.NextVisitAndroidTest" android:exported="true" />
+        <activity android:name="org.nyayasaathi.prototype.solod0.NextVisitActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

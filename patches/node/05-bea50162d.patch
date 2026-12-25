@@ -1,0 +1,28 @@
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json b/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json
+index 766f5cf..20ba5bc 100644
+--- a/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json
+@@ -15,7 +15,7 @@
+     },
+     {
+       "path": "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
+-      "sha256": "ca53b2f10d4aa058e044f187d35b3a1bc7ad103b03b7474bdce99dc65a00b57c",
++      "sha256": "c15a0881dec6f02cbe5b55270638a80c63e90236f2b6629a1832fd2e835f0215",
+       "bytes": 321
+     },
+     {
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json b/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json
+index f964605..4014fc4 100644
+--- a/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json
+@@ -3,8 +3,8 @@
+   "task_id": "NODE-22.23.2-SECURITY-UPGRADE-001",
+   "result": "PASS",
+   "branch": "fnd/FND-002-toolchain-bom",
+-  "tested_commit": "ed448d9980b9bfdf7c11fc15c0d03016ec63508e",
+-  "positive_assertions": 1408,
++  "tested_commit": "7e960212e06753b028bcbe82077eab214576a4fb",
++  "positive_assertions": 1503,
+   "negative_cases": 105,
+   "mutation_cases": 8,
+   "skipped": 0,

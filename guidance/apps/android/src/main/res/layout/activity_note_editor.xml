@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/note_editor_screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/note_editor_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            android:id="@+id/note_editor_title"
+            style="@style/ScreenTitle"
+            android:text="@string/new_private_note_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/private_note_explicit_save_notice" />
+
+        <TextView
+            android:id="@+id/note_editor_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/note_context_title" />
+
+        <TextView
+            android:id="@+id/note_city"
+            style="@style/ContextText" />
+
+        <TextView
+            android:id="@+id/note_interaction_type"
+            style="@style/ContextText" />
+
+        <TextView
+            android:id="@+id/note_time"
+            style="@style/ContextText" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:labelFor="@id/note_station_area"
+            android:text="@string/note_station_area_label" />
+
+        <EditText
+            android:id="@+id/note_station_area"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/note_station_area_hint" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:labelFor="@id/note_officer_details"
+            android:text="@string/note_officer_details_label" />
+
+        <EditText
+            android:id="@+id/note_officer_details"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/note_officer_details_hint" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:labelFor="@id/note_vehicle_details"
+            android:text="@string/note_vehicle_details_label" />
+
+        <EditText
+            android:id="@+id/note_vehicle_details"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/note_vehicle_details_hint" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:labelFor="@id/note_events"
+            android:text="@string/note_events_label" />
+
+        <EditText
+            android:id="@+id/note_events"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/note_events_hint"
+            android:minHeight="144dp" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:labelFor="@id/note_outcome"
+            android:text="@string/note_outcome_label" />
+
+        <EditText
+            android:id="@+id/note_outcome"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/note_outcome_hint"
+            android:minHeight="96dp" />
+
+        <Button
+            android:id="@+id/save_private_note_button"
+            style="@style/PrototypeButton"
+            android:text="@string/save_private_note" />
+
+        <LinearLayout
+            android:id="@+id/incident_action_hub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/SectionTitle"
+                android:text="@string/incident_action_hub_title" />
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/incident_action_hub_intro" />
+
+            <Button
+                android:id="@+id/open_note_guide_button"
+                style="@style/PrototypeButton"
+                android:text="@string/incident_action_open_guide" />
+
+            <Button
+                android:id="@+id/prepare_note_alert_button"
+                style="@style/PrototypeButton"
+                android:text="@string/incident_action_prepare_alert" />
+
+            <Button
+                android:id="@+id/open_note_legal_aid_button"
+                style="@style/PrototypeButton"
+                android:text="@string/incident_action_find_legal_aid" />
+
+            <Button
+                android:id="@+id/open_incident_pack_button"
+                style="@style/PrototypeButton"
+                android:text="@string/open_incident_pack" />
+
+            <Button
+                android:id="@+id/copy_private_note_button"
+                style="@style/SecondaryButton"
+                android:text="@string/incident_action_copy_summary" />
+
+            <Button
+                android:id="@+id/export_private_note_button"
+                style="@style/SecondaryButton"
+                android:text="@string/incident_action_share_summary" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/delete_private_note_button"
+            style="@style/EmergencyButton"
+            android:text="@string/delete_private_note"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/cancel_private_note_button"
+            style="@style/SecondaryButton"
+            android:text="@string/cancel_private_note" />
+    </LinearLayout>
+</ScrollView>

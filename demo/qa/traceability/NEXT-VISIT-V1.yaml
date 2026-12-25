@@ -1,0 +1,15 @@
+task_id: NEXT-VISIT-V1
+decision: docs/product/NEXT_VISIT_V1.md
+requirements: [FR-AFTER-001, FR-AFTER-002, FR-AFTER-008, PR-002, PR-004, PR-005]
+scope: private_android_collaborator_evaluation
+data: guided_existing_encrypted_timeline_user_note
+permissions_added: []
+dependencies_added: []
+schema_migrations: []
+external_effects_added: []
+retention: unchanged_existing_notebook_and_user_selected_backups
+privacy_inventory_delta: docs/product/NEXT_VISIT_V1.md
+professional_approvals: not_obtained
+production_signing_ceremony: not_performed
+verification: collaborator-demo/evidence/NEXT-VISIT-VERIFICATION.md
+rollback: forward_version_prior_source_preserves_readable_timeline_notes

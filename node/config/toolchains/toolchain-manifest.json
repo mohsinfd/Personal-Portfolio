@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "FND-002",
+  "research_cutoff": "2026-07-26T01:52:23Z",
+  "node_security_remediation_cutoff": "2026-08-10T02:01:57Z",
+  "spec_manifest_sha256": "c9606fb3d0b413d1ff9c256a56725244ba2471ab87e88b05e21d70e3fd466e53",
+  "release_eligible": false,
+  "tools": [
+    {
+      "id": "corepack",
+      "version": "0.35.0",
+      "license": "MIT",
+      "license_uri": "https://raw.githubusercontent.com/nodejs/corepack/v0.35.0/LICENSE.md",
+      "license_sha256": "30a7b8ba5c4483d97d6123f5634da2362d578fb81f42ed6e1dfbb84fb1cd8fe4",
+      "release_uri": "https://github.com/nodejs/corepack/releases/tag/v0.35.0",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://registry.npmjs.org/corepack/-/corepack-0.35.0.tgz",
+          "sha256": "f62535fc7be1f77e4b12cd1e420b8542b8e895cbb14178926963a41a9232a4fe",
+          "sri": "sha512-9BuIGHDFE7Zieor1CeRsvt7X7AJFEuJ6OnbSbsVprq83ChDFoBh1wP98NeUS9FT3ZwlzFllPElXcz/OiDf0YGw=="
+        }
+      ]
+    },
+    {
+      "id": "gradle",
+      "version": "9.5.0",
+      "license": "Apache-2.0",
+      "license_uri": "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/LICENSE",
+      "license_sha256": "cf234c4188d773406f640bf89be680d9288f40ff96901c70d643fcea96ad46df",
+      "release_uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip",
+          "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+          "sri": null
+        },
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/gradle/wrapper/gradle-wrapper.jar",
+          "sha256": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+          "sri": null
+        }
+      ]
+    },
+    {
+      "id": "java-temurin",
+      "version": "21.0.11+10",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "license_uri": "https://raw.githubusercontent.com/openjdk/jdk21u/jdk-21.0.11-ga/LICENSE",
+      "license_sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "release_uri": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.11%2B10",
+      "artifacts": [
+        {
+          "os": "windows",
+          "arch": "x64",
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_windows_hotspot_21.0.11_10.zip",
+          "sha256": "d3625e7cadf23787ea540229544b6e2ab494b3b54da1801879e583e1dfee0a64",
+          "sri": null
+        },
+        {
+          "os": "linux",
+          "arch": "x64",
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_linux_hotspot_21.0.11_10.tar.gz",
+          "sha256": "4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de",
+          "sri": null
+        }
+      ]
+    },
+    {
+      "id": "node",
+      "version": "22.23.2",
+      "license": "MIT",
+      "license_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
+      "license_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+      "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
+      "signed_checksums_uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
+      "signed_checksums_sha256": "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
+      "signer_fingerprint": "CC68F5A3106FF448322E48ED27F5E38D5B0A215F",
+      "release_keyring_uri": "https://raw.githubusercontent.com/nodejs/release-keys/b28073028e6d6855cfb53bf7fa0137599c01f967/gpg-only-active-keys/pubring.kbx",
+      "release_keyring_sha256": "8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8",
+      "exception_id": null,
+      "artifacts": [
+        {
+          "os": "windows",
+          "arch": "x64",
+          "url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip",
+          "sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
+          "sri": null
+        },
+        {
+          "os": "linux",
+          "arch": "x64",
+          "url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz",
+          "sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
+          "sri": null
+        }
+      ]
+    },
+    {
+      "id": "pnpm",
+      "version": "11.4.0",
+      "license": "MIT",
+      "license_uri": "https://raw.githubusercontent.com/pnpm/pnpm/v11.4.0/LICENSE",
+      "license_sha256": "4b8e2a57502758b2d034ece9cabf19dd098c5609003ed8dbdafd085274f25bd9",
+      "release_uri": "https://github.com/pnpm/pnpm/releases/tag/v11.4.0",
+      "artifacts": [
+        {
+          "os": "any",
+          "arch": "any",
+          "url": "https://registry.npmjs.org/pnpm/-/pnpm-11.4.0.tgz",
+          "sha256": "e74106a5a0eb2569f4583504420ead5fc1c263e417a3216cab1cbe0ccdcb4eae",
+          "sri": "sha512-8P68fjdVKrSFSUqRQkGzOOCzWAuT1UzjHwCTMBWICGMSkDihtK5OQUoO5jrDW/IRl+mQFyxKaCVkULVjYxCWjw=="
+        }
+      ]
+    },
+    {
+      "id": "terraform",
+      "version": "1.15.8",
+      "license": "BUSL-1.1",
+      "license_uri": "https://raw.githubusercontent.com/hashicorp/terraform/v1.15.8/LICENSE",
+      "license_sha256": "dc4cb9f6140970b69110d82e8f25545135965ae50f6761ddfd6cd7cf9452bfa9",
+      "release_uri": "https://github.com/hashicorp/terraform/releases/tag/v1.15.8",
+      "signed_checksums_uri": "https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_SHA256SUMS.72D7468F.sig",
+      "signer_fingerprint": "C874011F0AB405110D02105534365D9472D7468F",
+      "artifacts": [
+        {
+          "os": "windows",
+          "arch": "x64",
+          "url": "https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_windows_amd64.zip",
+          "sha256": "2ff41d2129afb1982733c132c61a8d6ef038f879f3aeede7fc28b8b8b24acf02",
+          "sri": null
+        },
+        {
+          "os": "linux",
+          "arch": "x64",
+          "url": "https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_linux_amd64.zip",
+          "sha256": "d25ce7b6902013ad905db3d2eab0be4cd905887fe88b81a6171b8d5503c31f3d",
+          "sri": null
+        }
+      ]
+    }
+  ]
+}

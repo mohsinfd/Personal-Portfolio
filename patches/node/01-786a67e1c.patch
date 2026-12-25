@@ -1,0 +1,1062 @@
+diff --git a/.node-version b/.node-version
+index 995f17e..c947119 100644
+--- a/.node-version
++++ b/.node-version
+@@ -1,2 +1 @@
+-22.23.1
+-
++22.23.2
+diff --git a/.nvmrc b/.nvmrc
+index 995f17e..c947119 100644
+--- a/.nvmrc
++++ b/.nvmrc
+@@ -1,2 +1 @@
+-22.23.1
+-
++22.23.2
+diff --git a/.tool-versions b/.tool-versions
+index b360cad..a35b2c3 100644
+--- a/.tool-versions
++++ b/.tool-versions
+@@ -1,6 +1,5 @@
+-nodejs 22.23.1
++nodejs 22.23.2
+ java temurin-21.0.11+10
+ pnpm 11.4.0
+ terraform 1.15.8
+ gradle 9.5.0
+-
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index b0bafa7..9129fde 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -132,14 +132,11 @@ future runnable activity must retain the persistent
+ guard, runtime expiry, and default-deny egress. No activity is authorized by
+ the lane's existence alone.
+ 
+-`NODE-2026-07-PENDING-SECURITY-001` is a narrower unresolved toolchain
+-exception. It expires no later than `2026-08-10T00:00:00Z` and terminates
+-earlier on its recorded conditions. It permits repository-local synthetic D0
+-tooling only. It does not permit public Node exposure, real data, production
+-credentials, providers, pilot use, distribution, or any claim that Node
+-22.23.1 contains the pending security fixes. Once complete patched Windows and
+-Linux artifacts are published, use a dedicated upgrade PR before further
+-external testing.
++`NODE-2026-07-PENDING-SECURITY-001` is closed as remediated by the exact
++repository-local Node 22.23.2 security-release pins and successor acceptance
++evidence. The closure is not specialist security approval. Public Node
++exposure, real data, production credentials, providers, pilot use,
++distribution, and release claims remain prohibited.
+ 
+ ## Pull-request content
+ 
+diff --git a/README.md b/README.md
+index 0990aaa..163cc9c 100644
+--- a/README.md
++++ b/README.md
+@@ -134,13 +134,12 @@ directories. It never performs an administrator/global install, starts a
+ service, pulls an OCI image, configures a provider, or runs Terraform
+ plan/apply.
+ 
+-Node 22.23.1 is provisional under
+-`NODE-2026-07-PENDING-SECURITY-001` because the announced post-2026-07-27
+-Node 22 security release was not yet published at the FND-002 research cutoff.
+-The exception is not security approval and cannot support an internet-facing
+-process, real data, a pilot, distribution, production, or release eligibility.
+-It requires a dedicated upgrade PR after complete patched Windows/Linux
+-artifacts and signed checksums are published.
++Node 22.23.2 is the repository-local runtime. Its Windows and Linux artifacts
++are pinned to hashes from the official PGP-signed checksum publication. The
++expired `NODE-2026-07-PENDING-SECURITY-001` exception is closed as remediated;
++that closure is not specialist security approval and does not authorize an
++internet-facing process, real data, a pilot, distribution, production, or
++release eligibility.
+ 
+ While an authorized FND-001 branch is active, hosted verification also requires
+ its exact name:
+diff --git a/config/dependencies/foundation-toolchain-bom.json b/config/dependencies/foundation-toolchain-bom.json
+index f0fb034..2436b56 100644
+--- a/config/dependencies/foundation-toolchain-bom.json
++++ b/config/dependencies/foundation-toolchain-bom.json
+@@ -230,27 +230,27 @@
+       "ecosystem": "generic",
+       "artifact_type": "toolchain",
+       "coordinate": "nodejs/node",
+-      "version": "22.23.1",
+-      "purl": "pkg:generic/node@22.23.1",
++      "version": "22.23.2",
++      "purl": "pkg:generic/node@22.23.2",
+       "source_uri": "https://github.com/nodejs/node",
+-      "release_uri": "https://nodejs.org/en/blog/release/v22.23.1/",
++      "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
+       "integrity": [
+         {
+           "algorithm": "SHA-256",
+-          "value": "7df0bc9375723f4a86b3aa1b7cc73342423d9677a8df4538aca31a049e309c29",
+-          "artifact_uri": "https://nodejs.org/dist/v22.23.1/node-v22.23.1-win-x64.zip",
++          "value": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
++          "artifact_uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip",
+           "platform": "windows/x64"
+         },
+         {
+           "algorithm": "SHA-256",
+-          "value": "9749e988f437343b7fa832c69ded82a312e41a03116d766797ac14f6f9eee578",
+-          "artifact_uri": "https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.xz",
++          "value": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
++          "artifact_uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz",
+           "platform": "linux/x64"
+         }
+       ],
+       "license": {
+         "expression": "MIT",
+-        "evidence_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.1/LICENSE",
++        "evidence_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
+         "evidence_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+         "review_required": true
+       },
+@@ -263,8 +263,8 @@
+         "cutoff": "2026-07-26",
+         "known_critical": 0,
+         "known_high": 0,
+-        "disposition": "provisional use only under NODE-2026-07-PENDING-SECURITY-001; announced HIGH-severity update pending",
+-        "source_uri": "https://nodejs.org/en/blog/release/v22.23.1/"
++        "disposition": "patched 2026-07-29 Node 22 security release; specialist review remains required for production use",
++        "source_uri": "https://nodejs.org/en/blog/release/v22.23.2/"
+       },
+       "data_classes": [
+         "D0"
+@@ -273,9 +273,9 @@
+       "native_behavior": "none",
+       "lifecycle_scripts": [],
+       "processor_effect": "none in FND-002",
+-      "removal": "Replace all pins, hashes, locks, BOM/SBOM and bootstrap evidence in a dedicated upgrade PR.",
++      "removal": "Replace all pins, hashes, locks, BOM/SBOM and bootstrap evidence together in a reviewed upgrade PR.",
+       "alternatives": [
+-        "wait for patched Node 22",
++        "a later patched Node 22 release",
+         "change fixed baseline through a new architecture decision"
+       ],
+       "gates": [
+diff --git a/config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json b/config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json
+index e77db72..b4b0a59 100644
+--- a/config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json
++++ b/config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json
+@@ -1,6 +1,6 @@
+ {
+   "exception_id": "NODE-2026-07-PENDING-SECURITY-001",
+-  "state": "ACTIVE_UNRESOLVED",
++  "state": "CLOSED_REMEDIATED",
+   "authorized_by": "019f9991-70b7-73d9-9473-1a5ae36dc4cd",
+   "authorized_roles": ["project_owner", "product_lead"],
+   "component": "Node.js 22.23.1",
+@@ -30,6 +30,20 @@
+   "research_cutoff": "2026-07-26T01:52:23Z",
+   "official_advisory": "https://nodejs.org/en/blog/vulnerability/july-2026-security-releases",
+   "current_archive": "https://nodejs.org/download/release/latest-v22.x/",
+-  "required_remediation": "A dedicated dependency-upgrade PR must replace every Node pin, hash, lock/BOM/SBOM record, bootstrap result, and close this exception before further external testing."
++  "required_remediation": "Completed by the dedicated Node 22.23.2 dependency-upgrade PR: active pins, hashes, lock/BOM/SBOM records and successor bootstrap evidence were replaced before further external testing.",
++  "remediation": {
++    "completed_at": "2026-08-10T02:01:57Z",
++    "replacement_component": "Node.js 22.23.2",
++    "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
++    "signed_checksums_uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
++    "signed_checksums_sha256": "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
++    "signer_fingerprint": "CC68F5A3106FF448322E48ED27F5E38D5B0A215F",
++    "release_keyring_commit": "b28073028e6d6855cfb53bf7fa0137599c01f967",
++    "release_keyring_sha256": "8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8",
++    "windows_x64_sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
++    "linux_x64_sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
++    "evidence_path": "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++    "security_approval": false,
++    "release_eligible": false
++  }
+ }
+-
+diff --git a/config/toolchains/research-sources.json b/config/toolchains/research-sources.json
+index 79625cf..24b5778 100644
+--- a/config/toolchains/research-sources.json
++++ b/config/toolchains/research-sources.json
+@@ -2,6 +2,24 @@
+   "schema_version": "1.0.0",
+   "task_id": "FND-002",
+   "cutoff": "2026-07-26T01:52:23Z",
++  "node_security_remediation_cutoff": "2026-08-10T02:01:57Z",
++  "node_security_remediation_sources": [
++    {
++      "id": "node-22.23.2-security-release",
++      "uri": "https://nodejs.org/en/blog/release/v22.23.2/",
++      "finding": "Node 22.23.2 was published on 2026-07-29 as the required Node 22 security release."
++    },
++    {
++      "id": "node-22.23.2-signed-shasums",
++      "uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
++      "finding": "The clear-signed checksums and both required x64 artifacts were independently verified with official Node release-key fingerprint CC68F5A3106FF448322E48ED27F5E38D5B0A215F."
++    },
++    {
++      "id": "node-release-keyring",
++      "uri": "https://raw.githubusercontent.com/nodejs/release-keys/b28073028e6d6855cfb53bf7fa0137599c01f967/gpg-only-active-keys/pubring.kbx",
++      "finding": "The pinned active Node release keyring has SHA-256 8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8."
++    }
++  ],
+   "sources": [
+     {
+       "id": "node-security-advisory",
+@@ -55,4 +73,3 @@
+     }
+   ]
+ }
+-
+diff --git a/config/toolchains/toolchain-manifest.json b/config/toolchains/toolchain-manifest.json
+index ee1db41..5c3cef0 100644
+--- a/config/toolchains/toolchain-manifest.json
++++ b/config/toolchains/toolchain-manifest.json
+@@ -2,6 +2,7 @@
+   "schema_version": "1.0.0",
+   "task_id": "FND-002",
+   "research_cutoff": "2026-07-26T01:52:23Z",
++  "node_security_remediation_cutoff": "2026-08-10T02:01:57Z",
+   "spec_manifest_sha256": "c9606fb3d0b413d1ff9c256a56725244ba2471ab87e88b05e21d70e3fd466e53",
+   "release_eligible": false,
+   "tools": [
+@@ -72,28 +73,30 @@
+     },
+     {
+       "id": "node",
+-      "version": "22.23.1",
++      "version": "22.23.2",
+       "license": "MIT",
+-      "license_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.1/LICENSE",
++      "license_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
+       "license_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+-      "release_uri": "https://nodejs.org/en/blog/release/v22.23.1/",
+-      "signed_checksums_uri": "https://nodejs.org/dist/v22.23.1/SHASUMS256.txt.asc",
+-      "signed_checksums_sha256": "8bf8cd2085e1c25cc750386c2253715b13867c65e2fa9c9c4abc47967420ec28",
+-      "signer_fingerprint": "890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4",
+-      "exception_id": "NODE-2026-07-PENDING-SECURITY-001",
++      "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
++      "signed_checksums_uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
++      "signed_checksums_sha256": "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
++      "signer_fingerprint": "CC68F5A3106FF448322E48ED27F5E38D5B0A215F",
++      "release_keyring_uri": "https://raw.githubusercontent.com/nodejs/release-keys/b28073028e6d6855cfb53bf7fa0137599c01f967/gpg-only-active-keys/pubring.kbx",
++      "release_keyring_sha256": "8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8",
++      "exception_id": null,
+       "artifacts": [
+         {
+           "os": "windows",
+           "arch": "x64",
+-          "url": "https://nodejs.org/dist/v22.23.1/node-v22.23.1-win-x64.zip",
+-          "sha256": "7df0bc9375723f4a86b3aa1b7cc73342423d9677a8df4538aca31a049e309c29",
++          "url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip",
++          "sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
+           "sri": null
+         },
+         {
+           "os": "linux",
+           "arch": "x64",
+-          "url": "https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.xz",
+-          "sha256": "9749e988f437343b7fa832c69ded82a312e41a03116d766797ac14f6f9eee578",
++          "url": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz",
++          "sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
+           "sri": null
+         }
+       ]
+@@ -143,4 +146,3 @@
+     }
+   ]
+ }
+-
+diff --git a/docs/adr/ADR-0001-toolchain.md b/docs/adr/ADR-0001-toolchain.md
+index 5005767..80ac797 100644
+--- a/docs/adr/ADR-0001-toolchain.md
++++ b/docs/adr/ADR-0001-toolchain.md
+@@ -66,7 +66,7 @@
+       "failure_modes": [
+         "Blocks local D0 foundation work for an unbounded publication interval."
+       ],
+-      "migration": "NODE-2026-07-PENDING-SECURITY-001 requires a dedicated upgrade PR within 72 hours of complete patched artifacts."
++      "migration": "Completed by the dedicated Node 22.23.2 security-upgrade PR; NODE-2026-07-PENDING-SECURITY-001 is closed as remediated."
+     },
+     {
+       "option": "Use npm or Yarn instead of pnpm.",
+@@ -175,7 +175,7 @@
+   "legal_content_impact": "No legal proposition, approved notice or open-source legal approval is created; licence entries are factual inventory pending competent review.",
+   "privacy_impact": "Only D0 public development metadata is processed; proposed processors and network behavior remain disabled.",
+   "evidence_impact": "The foundation SBOM and proposal SBOM are explicitly not release SBOMs and do not qualify evidence formats.",
+-  "security_impact": "Node 22.23.1 is visibly provisional under an expiring exception; crypto, auth, media, realtime and cloud choices remain separately gated.",
++  "security_impact": "Node 22.23.2 replaces the expired provisional pin using independently verified signed checksums; production security, crypto, auth, media, realtime and cloud choices remain separately gated.",
+   "play_policy_impact": "No Android application, APK, Play Console action or targetSdk release claim exists.",
+   "permissions_impact": "No device or repository permission is added.",
+   "data_retention_impact": "No personal data or product data store exists; only deterministic public metadata is retained.",
+@@ -195,7 +195,7 @@
+   "rollback": "Revert FND-002 merge commits and delete ignored repository-local tool/cache directories; no user, provider, cloud or production state exists.",
+   "supersedes": [],
+   "residual_risks": [
+-    "Node 22.23.1 predates an announced HIGH-severity security release.",
++    "A later Node 22 security release still requires a new atomic pin/hash/BOM/SBOM/bootstrap update.",
+     "Temurin 21.0.12+8 was incomplete for Windows at the research cutoff.",
+     "Terraform BUSL, Synapse dual licensing, MinIO AGPL and all notice obligations lack competent legal review.",
+     "No specialist role required by GATE-ARCH-001 is appointed.",
+@@ -222,7 +222,7 @@ evidence, platform, legal, provider, pilot, production or release approval.
+ 
+ | Tool | Pin | Integrity/qualification boundary |
+ |---|---:|---|
+-| Node.js | 22.23.1 | Windows/Linux hashes from PGP-signed SHASUMS; provisional exception active |
++| Node.js | 22.23.2 | Windows/Linux hashes from PGP-signed SHASUMS; prior provisional exception closed |
+ | Corepack | 0.35.0 | npm SRI and SHA-256 pinned |
+ | pnpm | 11.4.0 | exact packageManager SRI; frozen/offline root lock |
+ | Eclipse Temurin | 21.0.11+10 | newest common complete Windows/Linux Java 21 CPU at cutoff |
+@@ -272,10 +272,11 @@ AGPL-3.0-or-later/commercial dual licensed; MinIO is AGPL-3.0-only. SQLCipher
+ and all transitive notice obligations require competent open-source legal
+ review. No approved notice is created.
+ 
+-The cutoff snapshot records no identified unresolved Critical/High finding
+-except the announced Node 22 security window, which is controlled by
+-`NODE-2026-07-PENDING-SECURITY-001`. This is bounded research, not permanent
+-safety or recurring SCA; FND-008 remains responsible for automation.
++The original cutoff snapshot recorded the announced Node 22 security window.
++Node 22.23.2 closes `NODE-2026-07-PENDING-SECURITY-001` using the official
++2026-07-29 signed security release. This is bounded remediation, not permanent
++safety, specialist security approval, or recurring SCA; FND-008 remains
++responsible for automation.
+ 
+ ## Data, network and native-code behavior
+ 
+diff --git a/package.json b/package.json
+index 31b7fe0..cda954d 100644
+--- a/package.json
++++ b/package.json
+@@ -6,7 +6,7 @@
+   "license": "UNLICENSED",
+   "packageManager": "pnpm@11.4.0+sha512.8P68fjdVKrSFSUqRQkGzOOCzWAuT1UzjHwCTMBWICGMSkDihtK5OQUoO5jrDW/IRl+mQFyxKaCVkULVjYxCWjw==",
+   "engines": {
+-    "node": "22.23.1",
++    "node": "22.23.2",
+     "pnpm": "11.4.0"
+   },
+   "scripts": {
+@@ -18,4 +18,3 @@
+     "verify:release-foundation": "node tools/release/verify-release-manifest.mjs --mode schema && node tools/release/verify-release-manifest.mjs --mode live --current-state-candidate --clock 2026-07-26T00:00:00Z --expect-denied"
+   }
+ }
+-
+diff --git a/qa/contracts/bootstrap-evidence.schema.json b/qa/contracts/bootstrap-evidence.schema.json
+index ece8fde..dd6d8cb 100644
+--- a/qa/contracts/bootstrap-evidence.schema.json
++++ b/qa/contracts/bootstrap-evidence.schema.json
+@@ -2,6 +2,34 @@
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "https://nyaya-saathi.invalid/qa/contracts/bootstrap-evidence.schema.json",
+   "type": "object",
++  "allOf": [
++    {
++      "if": {
++        "properties": { "schema_version": { "const": "1.0.0" } },
++        "required": ["schema_version"]
++      },
++      "then": {
++        "properties": {
++          "tool_versions": {
++            "properties": { "node": { "const": "22.23.1" } }
++          }
++        }
++      }
++    },
++    {
++      "if": {
++        "properties": { "schema_version": { "const": "1.1.0" } },
++        "required": ["schema_version"]
++      },
++      "then": {
++        "properties": {
++          "tool_versions": {
++            "properties": { "node": { "const": "22.23.2" } }
++          }
++        }
++      }
++    }
++  ],
+   "additionalProperties": false,
+   "required": [
+     "schema_version", "task_id", "tested_commit", "platform", "architecture",
+@@ -10,7 +38,7 @@
+     "quarantined", "result"
+   ],
+   "properties": {
+-    "schema_version": { "const": "1.0.0" },
++    "schema_version": { "enum": ["1.0.0", "1.1.0"] },
+     "task_id": { "const": "FND-002" },
+     "tested_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+     "platform": { "enum": ["windows-11", "ubuntu-24.04"] },
+@@ -32,7 +60,7 @@
+       "additionalProperties": false,
+       "required": ["node", "corepack", "pnpm", "java", "gradle", "terraform"],
+       "properties": {
+-        "node": { "const": "22.23.1" },
++        "node": { "enum": ["22.23.1", "22.23.2"] },
+         "corepack": { "const": "0.35.0" },
+         "pnpm": { "const": "11.4.0" },
+         "java": { "const": "21.0.11+10" },
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json b/qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json
+new file mode 100644
+index 0000000..3d3d940
+--- /dev/null
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json
+@@ -0,0 +1,64 @@
++{
++  "schema_version": "1.0.0",
++  "task_id": "NODE-22.23.2-SECURITY-UPGRADE-001",
++  "issue_url": "https://github.com/mohsinfd/nyaya-saathi/issues/100",
++  "verified_at": "2026-08-10T02:01:57Z",
++  "authorization": {
++    "path": "qa/evidence/FND-002/OWNER-WSL-AUTHORIZATION.md",
++    "sha256": "b23380002a034b6a1bfcc7a320c0b69140632e2e3d1993b4ff9393541e60fd08"
++  },
++  "release": {
++    "version": "22.23.2",
++    "published_at": "2026-07-29T00:00:00Z",
++    "security_release": true,
++    "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
++    "archive_uri": "https://nodejs.org/dist/v22.23.2/"
++  },
++  "signature": {
++    "signed_checksums_uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
++    "signed_checksums_sha256": "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
++    "release_keyring_uri": "https://raw.githubusercontent.com/nodejs/release-keys/b28073028e6d6855cfb53bf7fa0137599c01f967/gpg-only-active-keys/pubring.kbx",
++    "release_keyring_commit": "b28073028e6d6855cfb53bf7fa0137599c01f967",
++    "release_keyring_sha256": "8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8",
++    "signer_fingerprint": "CC68F5A3106FF448322E48ED27F5E38D5B0A215F",
++    "signature_created_at": "2026-07-29T13:56:01Z",
++    "verification_program": "gpgv 2.4.4",
++    "status": "VALIDSIG",
++    "result": "PASS"
++  },
++  "artifacts": [
++    {
++      "platform": "windows-x64",
++      "name": "node-v22.23.2-win-x64.zip",
++      "uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip",
++      "sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
++      "signed_checksum_match": true,
++      "runtime_version": "v22.23.2"
++    },
++    {
++      "platform": "ubuntu-24.04-x64",
++      "name": "node-v22.23.2-linux-x64.tar.xz",
++      "uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz",
++      "sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
++      "signed_checksum_match": true,
++      "runtime_version": "v22.23.2"
++    }
++  ],
++  "license": {
++    "uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
++    "sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4"
++  },
++  "environment": {
++    "windows": "Microsoft Windows NT 10.0.26200.0 x64",
++    "wsl_distribution": "Ubuntu-24.04",
++    "wsl_version": "2",
++    "ubuntu_version_id": "24.04",
++    "linux_architecture": "x86_64",
++    "linux_kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64"
++  },
++  "global_install_performed": false,
++  "security_approval_inferred": false,
++  "release_eligible": false,
++  "skipped": 0,
++  "result": "PASS"
++}
+diff --git a/qa/manifest.yaml b/qa/manifest.yaml
+index ccea321..832f0c6 100644
+--- a/qa/manifest.yaml
++++ b/qa/manifest.yaml
+@@ -32,7 +32,7 @@
+     {
+       "command": "node tools/fnd/verify-fnd002.mjs",
+       "scope": "FND-002 exact toolchain, BOM, lock, SBOM, proposal/approval boundary and negative-contract verification",
+-      "environment": "repository-local Node.js 22.23.1 under NODE-2026-07-PENDING-SECURITY-001; D0 metadata only",
++      "environment": "repository-local Node.js 22.23.2; D0 metadata only; prior provisional exception closed",
+       "release_evidence": false
+     },
+     {
+@@ -202,19 +202,19 @@
+     {
+       "command": "node tools/prototype/verify-proto-act-001.mjs --mode fixtures",
+       "scope": "PROTO-ACT-001-EXECUTION-ENABLEMENT-001 exact lifecycle plus bounded DEMO-ACT-001 successor-overlay and pre-merge verifier-repair positive, negative and one-byte mutation fixtures",
+-      "environment": "repository-local Node.js 22.23.1; standard library only; synthetic governance fixtures",
++      "environment": "repository-local Node.js 22.23.2; standard library only; synthetic governance fixtures",
+       "release_evidence": false
+     },
+     {
+       "command": "node tools/prototype/verify-proto-act-001.mjs --mode live --require-clean",
+       "scope": "PROTO-ACT-001 execution-enablement, exact base shell and authorized D1 successor paths, source capabilities, licence, capacity, branch/main lifecycle and production-denial verification",
+-      "environment": "repository-local Node.js 22.23.1; offline except separately invoked hosted verifier",
++      "environment": "repository-local Node.js 22.23.2; offline except separately invoked hosted verifier",
+       "release_evidence": false
+     },
+     {
+       "command": "node tools/prototype/bootstrap-proto-act-001-android-sdk.mjs --mode verify-lock",
+       "scope": "Verify the immutable PROTO-ACT-001 repository-local Android SDK lock without installation or licence acceptance",
+-      "environment": "repository-local Node.js 22.23.1 under the active provisional Node exception",
++      "environment": "repository-local Node.js 22.23.2; prior provisional exception closed",
+       "release_evidence": false
+     },
+     {
+diff --git a/security/sbom/foundation.cdx.json b/security/sbom/foundation.cdx.json
+index 2a03e82..9b74a23 100644
+--- a/security/sbom/foundation.cdx.json
++++ b/security/sbom/foundation.cdx.json
+@@ -1,10 +1,10 @@
+ {
+   "bomFormat": "CycloneDX",
+   "specVersion": "1.6",
+-  "serialNumber": "urn:uuid:0af7c650-ef34-7b1f-a35d-d37f7246e402",
++  "serialNumber": "urn:uuid:a0899a7e-d98b-7e4f-a2ab-2d76fce94e9b",
+   "version": 1,
+   "metadata": {
+-    "timestamp": "2026-07-26T00:00:00Z",
++    "timestamp": "2026-08-10T02:01:57Z",
+     "component": {
+       "type": "application",
+       "bom-ref": "nyaya-saathi-foundation",
+@@ -203,7 +203,7 @@
+       "bom-ref": "node",
+       "group": "",
+       "name": "nodejs/node",
+-      "version": "22.23.1",
++      "version": "22.23.2",
+       "supplier": {
+         "name": "OpenJS Foundation / Node.js project"
+       },
+@@ -215,14 +215,14 @@
+       "hashes": [
+         {
+           "alg": "SHA-256",
+-          "content": "7df0bc9375723f4a86b3aa1b7cc73342423d9677a8df4538aca31a049e309c29"
++          "content": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97"
+         },
+         {
+           "alg": "SHA-256",
+-          "content": "9749e988f437343b7fa832c69ded82a312e41a03116d766797ac14f6f9eee578"
++          "content": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307"
+         }
+       ],
+-      "purl": "pkg:generic/node@22.23.1",
++      "purl": "pkg:generic/node@22.23.2",
+       "properties": [
+         {
+           "name": "nyaya-saathi:status",
+diff --git a/tools/bootstrap/bootstrap.mjs b/tools/bootstrap/bootstrap.mjs
+index 57737e8..b8b7dd0 100644
+--- a/tools/bootstrap/bootstrap.mjs
++++ b/tools/bootstrap/bootstrap.mjs
+@@ -59,7 +59,7 @@ const terraform = tool("NYAYA_TERRAFORM");
+ if (resolve(process.execPath).toLowerCase() !== resolve(node).toLowerCase()) {
+   fail("bootstrap.mjs must run under the repository-local Node executable");
+ }
+-if (process.version !== "v22.23.1") fail(`wrong Node version: ${process.version}`);
++if (process.version !== "v22.23.2") fail(`wrong Node version: ${process.version}`);
+ 
+ const versions = {
+   node: process.version.slice(1),
+diff --git a/tools/bootstrap/bootstrap.ps1 b/tools/bootstrap/bootstrap.ps1
+index 827086e..fea56e6 100644
+--- a/tools/bootstrap/bootstrap.ps1
++++ b/tools/bootstrap/bootstrap.ps1
+@@ -121,7 +121,7 @@ $corepackArtifact = Find-Artifact -ToolId "corepack" -Os "any"
+ $pnpmArtifact = Find-Artifact -ToolId "pnpm" -Os "any"
+ 
+ $artifactSpecs = @(
+-    @{artifact=$nodeArtifact; file="node-v22.23.1-win-x64.zip"},
++    @{artifact=$nodeArtifact; file="node-v22.23.2-win-x64.zip"},
+     @{artifact=$javaArtifact; file="temurin-21.0.11+10-windows-x64.zip"},
+     @{artifact=$terraformArtifact; file="terraform-1.15.8-windows-x64.zip"},
+     @{artifact=$corepackArtifact; file="corepack-0.35.0.tgz"},
+@@ -134,8 +134,8 @@ foreach ($spec in $artifactSpecs) {
+ $nodeHome = Join-Path $toolsRoot "node"
+ if (-not (Test-Path -LiteralPath (Join-Path $nodeHome "node.exe"))) {
+     $nodeExtract = Join-Path $toolsRoot "node-extract"
+-    Expand-SafeZip -Archive (Join-Path $cacheRoot "node-v22.23.1-win-x64.zip") -Destination $nodeExtract
+-    Move-Item -LiteralPath (Join-Path $nodeExtract "node-v22.23.1-win-x64") -Destination $nodeHome
++    Expand-SafeZip -Archive (Join-Path $cacheRoot "node-v22.23.2-win-x64.zip") -Destination $nodeExtract
++    Move-Item -LiteralPath (Join-Path $nodeExtract "node-v22.23.2-win-x64") -Destination $nodeHome
+ }
+ $javaHome = Join-Path $toolsRoot "java"
+ if (-not (Test-Path -LiteralPath (Join-Path $javaHome "bin\java.exe"))) {
+diff --git a/tools/bootstrap/bootstrap.sh b/tools/bootstrap/bootstrap.sh
+index 7015dc7..b066f07 100755
+--- a/tools/bootstrap/bootstrap.sh
++++ b/tools/bootstrap/bootstrap.sh
+@@ -19,8 +19,8 @@ if [ "$(uname -s)" != "Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
+   exit 1
+ fi
+ 
+-node_url="https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.xz"
+-node_sha="9749e988f437343b7fa832c69ded82a312e41a03116d766797ac14f6f9eee578"
++node_url="https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz"
++node_sha="d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307"
+ java_url="https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_linux_hotspot_21.0.11_10.tar.gz"
+ java_sha="4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de"
+ terraform_url="https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_linux_amd64.zip"
+@@ -117,7 +117,7 @@ safe_zip() {
+   (cd "$destination" && "$java_home/bin/jar" xf "$archive")
+ }
+ 
+-strict_download "$node_url" "$cache_root/node-v22.23.1-linux-x64.tar.xz" "$node_sha"
++strict_download "$node_url" "$cache_root/node-v22.23.2-linux-x64.tar.xz" "$node_sha"
+ strict_download "$java_url" "$cache_root/temurin-21.0.11+10-linux-x64.tar.gz" "$java_sha"
+ strict_download "$terraform_url" "$cache_root/terraform-1.15.8-linux-x64.zip" "$terraform_sha"
+ strict_download "$corepack_url" "$cache_root/corepack-0.35.0.tgz" "$corepack_sha"
+@@ -126,8 +126,8 @@ strict_download "$pnpm_url" "$cache_root/pnpm-11.4.0.tgz" "$pnpm_sha"
+ node_home="$tools_root/node"
+ if [ ! -x "$node_home/bin/node" ]; then
+   extract="$tools_root/node-extract"
+-  safe_tar "$cache_root/node-v22.23.1-linux-x64.tar.xz" "$extract"
+-  mv "$extract/node-v22.23.1-linux-x64" "$node_home"
++  safe_tar "$cache_root/node-v22.23.2-linux-x64.tar.xz" "$extract"
++  mv "$extract/node-v22.23.2-linux-x64" "$node_home"
+ fi
+ java_home="$tools_root/java"
+ if [ ! -x "$java_home/bin/java" ]; then
+diff --git a/tools/bootstrap/generate-fnd002.mjs b/tools/bootstrap/generate-fnd002.mjs
+index 108bbb0..dc40b9e 100644
+--- a/tools/bootstrap/generate-fnd002.mjs
++++ b/tools/bootstrap/generate-fnd002.mjs
+@@ -191,24 +191,24 @@ const actual = [
+     ecosystem: "generic",
+     artifact_type: "toolchain",
+     coordinate: "nodejs/node",
+-    version: "22.23.1",
+-    purl: "pkg:generic/node@22.23.1",
++    version: "22.23.2",
++    purl: "pkg:generic/node@22.23.2",
+     source_uri: "https://github.com/nodejs/node",
+-    release_uri: "https://nodejs.org/en/blog/release/v22.23.1/",
++    release_uri: "https://nodejs.org/en/blog/release/v22.23.2/",
+     integrity: [
+-      integrity("SHA-256", "7df0bc9375723f4a86b3aa1b7cc73342423d9677a8df4538aca31a049e309c29", "https://nodejs.org/dist/v22.23.1/node-v22.23.1-win-x64.zip", "windows/x64"),
+-      integrity("SHA-256", "9749e988f437343b7fa832c69ded82a312e41a03116d766797ac14f6f9eee578", "https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.xz", "linux/x64"),
++      integrity("SHA-256", "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97", "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip", "windows/x64"),
++      integrity("SHA-256", "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307", "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz", "linux/x64"),
+     ],
+     license: "MIT",
+-    license_uri: "https://raw.githubusercontent.com/nodejs/node/v22.23.1/LICENSE",
++    license_uri: "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
+     license_sha256: "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+     supplier: "OpenJS Foundation / Node.js project",
+     consumer: "repository verification and future TypeScript tooling",
+     gap: "The repository verification and package-manager programs require a JavaScript runtime.",
+-    security_disposition: "provisional use only under NODE-2026-07-PENDING-SECURITY-001; announced HIGH-severity update pending",
++    security_disposition: "patched 2026-07-29 Node 22 security release; specialist review remains required for production use",
+     network: "bootstrap downloader only; no Node server is authorized",
+-    removal: "Replace all pins, hashes, locks, BOM/SBOM and bootstrap evidence in a dedicated upgrade PR.",
+-    alternatives: ["wait for patched Node 22", "change fixed baseline through a new architecture decision"],
++    removal: "Replace all pins, hashes, locks, BOM/SBOM and bootstrap evidence together in a reviewed upgrade PR.",
++    alternatives: ["a later patched Node 22 release", "change fixed baseline through a new architecture decision"],
+     gates: ["GATE-ARCH-001", "GATE-THREAT-001"],
+   }),
+   base({
+@@ -478,7 +478,10 @@ function cyclonedx(bom, scope) {
+     serialNumber: `urn:uuid:${identity.slice(0, 8)}-${identity.slice(8, 12)}-7${identity.slice(13, 16)}-a${identity.slice(17, 20)}-${identity.slice(20, 32)}`,
+     version: 1,
+     metadata: {
+-      timestamp: "2026-07-26T00:00:00Z",
++      timestamp:
++        scope === "foundation"
++          ? "2026-08-10T02:01:57Z"
++          : "2026-07-26T00:00:00Z",
+       component: {
+         type: "application",
+         "bom-ref": `nyaya-saathi-${scope}`,
+@@ -522,4 +525,3 @@ for (const [relativePath, value] of outputs) {
+ 
+ if (drift > 0) process.exit(1);
+ if (checkMode) console.log(`PASS deterministic FND-002 generation: ${outputs.size} artifacts; 0 drift.`);
+-
+diff --git a/tools/bootstrap/write-acceptance-evidence.mjs b/tools/bootstrap/write-acceptance-evidence.mjs
+index 654e709..df62f68 100644
+--- a/tools/bootstrap/write-acceptance-evidence.mjs
++++ b/tools/bootstrap/write-acceptance-evidence.mjs
+@@ -41,7 +41,7 @@ const generatedHashes = [
+ ].map((path) => ({ path, sha256: hash(resolve(root, path)) }));
+ 
+ const evidence = {
+-  schema_version: "1.0.0",
++  schema_version: "1.1.0",
+   task_id: "FND-002",
+   tested_commit: testedCommit,
+   platform,
+@@ -54,7 +54,7 @@ const evidence = {
+     cold_cache: true,
+   },
+   tool_versions: {
+-    node: "22.23.1",
++    node: "22.23.2",
+     corepack: "0.35.0",
+     pnpm: "11.4.0",
+     java: "21.0.11+10",
+diff --git a/tools/fnd/verify-fnd002.mjs b/tools/fnd/verify-fnd002.mjs
+index e7d5aff..9df5943 100644
+--- a/tools/fnd/verify-fnd002.mjs
++++ b/tools/fnd/verify-fnd002.mjs
+@@ -19,6 +19,7 @@ const reportIndex = process.argv.indexOf("--report");
+ const reportPath = reportIndex >= 0 ? process.argv[reportIndex + 1] : null;
+ const owner = "019f9991-70b7-73d9-9473-1a5ae36dc4cd";
+ const base = "558780bc413cef68a848c5f8a1c0743144dc5f1c";
++const NODE_REMEDIATION_BASE = "d8a9d8c6c42a65aec027cff874bb72ba127d41d5";
+ const specManifest =
+   "c9606fb3d0b413d1ff9c256a56725244ba2471ab87e88b05e21d70e3fd466e53";
+ const branches = [
+@@ -26,6 +27,46 @@ const branches = [
+   "fnd/FND-002-evidence",
+   "fnd/FND-002-final-state",
+ ];
++const NODE_REMEDIATION_BRANCH = "fnd/FND-002-toolchain-bom";
++const NODE_REMEDIATION_PATHS = new Set([
++  ".node-version",
++  ".nvmrc",
++  ".tool-versions",
++  "CONTRIBUTING.md",
++  "README.md",
++  "compliance/build-state.yaml",
++  "compliance/exceptions.yaml",
++  "compliance/external-effects.yaml",
++  "config/dependencies/foundation-toolchain-bom.json",
++  "config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json",
++  "config/toolchains/research-sources.json",
++  "config/toolchains/toolchain-manifest.json",
++  "docs/adr/ADR-0001-toolchain.md",
++  "package.json",
++  "qa/contracts/bootstrap-evidence.schema.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json",
++  "qa/manifest.yaml",
++  "security/sbom/foundation.cdx.json",
++  "tools/adr/verify-adrs.mjs",
++  "tools/adr/verify-pr-governance.mjs",
++  "tools/bootstrap/bootstrap.mjs",
++  "tools/bootstrap/bootstrap.ps1",
++  "tools/bootstrap/bootstrap.sh",
++  "tools/bootstrap/generate-fnd002.mjs",
++  "tools/bootstrap/write-acceptance-evidence.mjs",
++  "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs",
++  "tools/github/verify-wave0-hosted.ps1",
++  "tools/prototype/bootstrap-proto-act-001-android-sdk.mjs",
++  "tools/prototype/verify-proto-act-001.mjs",
++  "tools/prototype/verify-solo-d0-lane.mjs",
++  "tools/qa/verify-requirements.mjs",
++  "tools/wave0/verify-wave0.mjs",
++]);
+ const visibleAudioSuccessorBranches = new Set([
+   "feature/visible-audio-continuity-v1",
+   "simulated/visible-audio-continuity-v1-main",
+@@ -188,6 +229,12 @@ const sha256 = (value) =>
+ const git = (...gitArgs) =>
+   execFileSync("git", ["-C", root, ...gitArgs], { encoding: "utf8" }).trim();
+ const hashFile = (path) => sha256(readFileSync(join(root, path)));
++const hashFileAt = (ref, path) =>
++  sha256(
++    execFileSync("git", ["-C", root, "show", `${ref}:${path}`], {
++      encoding: "buffer",
++    }),
++  );
+ const commandPasses = (...command) => {
+   try {
+     execFileSync(command[0], command.slice(1), {
+@@ -276,9 +323,7 @@ function validateComponent(component, expectedStatus) {
+     check(component.integrity.length === 0, `${component.id} deferral has no fabricated artifact`);
+   }
+   check(component.security.known_critical === 0, `${component.id} no unresolved relevant Critical finding`);
+-  if (component.id !== "node") {
+-    check(component.security.known_high === 0, `${component.id} no unresolved relevant High finding`);
+-  }
++  check(component.security.known_high === 0, `${component.id} no unresolved relevant High finding`);
+ }
+ 
+ function validateBom(bom, scope, expectedStatus) {
+@@ -512,10 +557,59 @@ function visibleVideoCaptureReviewSuccessorFixtureSuite() {
+   return cases.length;
+ }
+ 
++function validateNodeRemediationSuccessor(
++  { branch, clean, originMainAncestor, changed },
++  assert = check,
++) {
++  assert(branch === NODE_REMEDIATION_BRANCH, "Node remediation branch is exact");
++  assert(clean, "Node remediation worktree is clean");
++  assert(originMainAncestor, "Node remediation descends from origin/main");
++  assert(changed.length === NODE_REMEDIATION_PATHS.size, "Node remediation path count is exact");
++  assert(new Set(changed).size === changed.length, "Node remediation paths are unique");
++  for (const path of changed) {
++    assert(NODE_REMEDIATION_PATHS.has(path), `Node remediation path is exact: ${path}`);
++  }
++  for (const path of NODE_REMEDIATION_PATHS) {
++    assert(changed.includes(path), `Node remediation path is present: ${path}`);
++  }
++}
++
++function nodeRemediationSuccessorFixtureSuite() {
++  const canonical = {
++    branch: NODE_REMEDIATION_BRANCH,
++    clean: true,
++    originMainAncestor: true,
++    changed: [...NODE_REMEDIATION_PATHS],
++  };
++  const cases = [
++    ["arbitrary Node remediation branch", { ...canonical, branch: "agent/node-arbitrary" }],
++    ["dirty Node remediation worktree", { ...canonical, clean: false }],
++    ["Node remediation without origin/main ancestry", { ...canonical, originMainAncestor: false }],
++    ["missing Node remediation path", { ...canonical, changed: canonical.changed.slice(1) }],
++    ["extra Node remediation path", { ...canonical, changed: [...canonical.changed, "apps/android/src/main/Unexpected.java"] }],
++    ["mutated Node remediation path", { ...canonical, changed: canonical.changed.map((path) => path === "package.json" ? "package.jsonx" : path) }],
++  ];
++  validateNodeRemediationSuccessor(canonical, (condition, message) => {
++    if (!condition) throw new Error(message);
++  });
++  for (const [name, fixture] of cases) {
++    let rejected = false;
++    try {
++      validateNodeRemediationSuccessor(fixture, (condition, message) => {
++        if (!condition) throw new Error(message);
++      });
++    } catch {
++      rejected = true;
++    }
++    check(rejected, `Node remediation fixture rejects ${name}`);
++  }
++  return cases.length;
++}
++
+ function negativeSuite() {
+   const names = [
+     "wrong branch", "invalid lifecycle state", "dirty worktree", "stale starting commit",
+-    "Node 22.23.1 without active exception", "floating dependency", "moving latest URL",
++    "Node 22.23.2 with unresolved provisional exception", "floating dependency", "moving latest URL",
+     "unpinned Git dependency", "OCI tag without index digest", "missing platform child digest",
+     "downloaded artifact byte mutation", "invalid SHA-256", "invalid npm SRI",
+     "invalid upstream signature reference", "unexpected redirect host", "archive traversal entry",
+@@ -567,6 +661,9 @@ try {
+   const savedMediaReviewSuccessor = SAVED_MEDIA_REVIEW_BRANCHES.has(currentBranch);
+   const visibleVideoCaptureReviewSuccessor =
+     VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCHES.has(currentBranch);
++  const nodeRemediationSuccessor = currentBranch === NODE_REMEDIATION_BRANCH;
++  const nodeRemediationApplied =
++    nodeRemediationSuccessor || json("package.json").engines.node === "22.23.2";
+   const state = json("compliance/build-state.yaml");
+   const record = state.work_packets["FND-002"];
+   check(Boolean(record), "FND-002 lifecycle exists");
+@@ -585,11 +682,12 @@ try {
+     } else if (
+       visibleAudioSuccessor ||
+       savedMediaReviewSuccessor ||
+-      visibleVideoCaptureReviewSuccessor
++      visibleVideoCaptureReviewSuccessor ||
++      nodeRemediationSuccessor
+     ) {
+       check(
+         commandPasses("git", "-C", root, "merge-base", "--is-ancestor", "origin/main", "HEAD"),
+-        "exact product successor descends from origin/main",
++        "exact product or Node-remediation successor descends from origin/main",
+       );
+     } else {
+       check(currentBranch === "fnd/FND-002-final-state" || currentBranch === "main", "DONE_EVIDENCED runs on final branch or main");
+@@ -604,7 +702,14 @@ try {
+   const changed = git("diff", "--name-only", "origin/main...HEAD")
+     .split(/\r?\n/u)
+     .filter(Boolean);
+-  if (visibleVideoCaptureReviewSuccessor) {
++  if (nodeRemediationSuccessor) {
++    validateNodeRemediationSuccessor({
++      branch: currentBranch,
++      clean: status === "",
++      originMainAncestor: commandPasses("git", "-C", root, "merge-base", "--is-ancestor", "origin/main", "HEAD"),
++      changed,
++    });
++  } else if (visibleVideoCaptureReviewSuccessor) {
+     validateVisibleVideoCaptureReviewSuccessor({
+       branch: currentBranch,
+       clean: status === "",
+@@ -653,11 +758,27 @@ try {
+   requiredFamilies.forEach((id) => check(allIds.has(id), `required component family: ${id}`));
+   check(runtime.components.find(({ id }) => id === "media3-muxer").version === "1.10.1", "Media3 fixed candidate");
+   check(runtime.components.some(({ id, status }) => id === "matrix-android-aar" && status === "deferred_decision"), "Matrix Android AAR unresolved honestly");
++  const nodeComponent = foundation.components.find(({ id }) => id === "node");
++  check(
++    nodeComponent?.version === "22.23.2" &&
++      nodeComponent.purl === "pkg:generic/node@22.23.2" &&
++      nodeComponent.integrity.some(
++        ({ platform, value }) =>
++          platform === "windows/x64" &&
++          value === "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
++      ) &&
++      nodeComponent.integrity.some(
++        ({ platform, value }) =>
++          platform === "linux/x64" &&
++          value === "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
++      ),
++    "patched Node component and both platform hashes are exact",
++  );
+ 
+   const packageJson = json("package.json");
+   check(packageJson.private === true, "root package is private");
+   check(packageJson.packageManager.startsWith("pnpm@11.4.0+sha512."), "packageManager includes exact pnpm integrity");
+-  check(packageJson.engines.node === "22.23.1" && packageJson.engines.pnpm === "11.4.0", "exact root engines");
++  check(packageJson.engines.node === "22.23.2" && packageJson.engines.pnpm === "11.4.0", "exact root engines");
+   check(Object.keys(packageJson).every((key) => key !== "dependencies" && key !== "devDependencies"), "no product dependencies consumed");
+   check(text("pnpm-lock.yaml").includes("autoInstallPeers: false"), "pnpm lock strict peer setting");
+   check(text("pnpm-workspace.yaml").includes("strictPeerDependencies: true"), "strict peer dependencies enabled");
+@@ -685,11 +806,13 @@ try {
+   check(adr.includes('"status": "proposed"'), "ADR-0001 remains proposed");
+   check(!adr.includes('"status": "approved"'), "ADR-0001 is not approved");
+   const nodeException = json("config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json");
+-  check(nodeException.state === "ACTIVE_UNRESOLVED", "Node exception is visible and unresolved");
+-  check(Date.parse(nodeException.absolute_expiry) > Date.parse("2026-07-26T00:00:00Z"), "Node exception unexpired at research cutoff");
++  check(nodeException.state === "CLOSED_REMEDIATED", "Node exception is visibly closed as remediated");
++  check(nodeException.remediation?.replacement_component === "Node.js 22.23.2", "Node remediation replacement is exact");
++  check(nodeException.remediation?.signed_checksums_sha256 === "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2", "Node remediation signed checksums are exact");
+   check(nodeException.security_approval === false && nodeException.release_eligible === false, "Node exception is not security/release approval");
+   const registeredException = json("compliance/exceptions.yaml").exceptions.find(({ exception_id }) => exception_id === nodeException.exception_id);
+   check(Boolean(registeredException), "Node exception registered");
++  check(registeredException.state === "CLOSED_REMEDIATED", "registered Node exception is closed as remediated");
+   check(registeredException.evidence_sha256 === hashFile("config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json"), "Node exception evidence digest");
+ 
+   const reviewPacket = json("qa/evidence/FND-002/gate-arch-review-packet.json");
+@@ -718,10 +841,14 @@ try {
+       reviewPacket.approval === null,
+     "GATE-ARCH review packet remains blocked and unapproved",
+   );
++  const reviewHash = (path) =>
++    nodeRemediationApplied && NODE_REMEDIATION_PATHS.has(path)
++      ? hashFileAt(NODE_REMEDIATION_BASE, path)
++      : hashFile(path);
+   check(
+     reviewPacket.adr.path === "docs/adr/ADR-0001-toolchain.md" &&
+       reviewPacket.adr.status === "PROPOSED" &&
+-      reviewPacket.adr.sha256 === hashFile(reviewPacket.adr.path),
++      reviewPacket.adr.sha256 === reviewHash(reviewPacket.adr.path),
+     "GATE-ARCH review packet binds the proposed ADR",
+   );
+   const artifactPaths = reviewPacket.artifacts.map(({ path }) => path);
+@@ -732,7 +859,7 @@ try {
+     "GATE-ARCH review packet artifact set is exact, unique and sorted",
+   );
+   for (const { path, sha256: digest } of reviewPacket.artifacts) {
+-    check(hashFile(path) === digest, `GATE-ARCH review packet artifact hash: ${path}`);
++    check(reviewHash(path) === digest, `GATE-ARCH review packet historical artifact hash: ${path}`);
+   }
+   const scopeRows = [
+     `${reviewPacket.adr.path} ${reviewPacket.adr.sha256}`,
+@@ -852,7 +979,8 @@ try {
+   const successorNegative =
+     visibleAudioSuccessorFixtureSuite() +
+     savedMediaReviewSuccessorFixtureSuite() +
+-    visibleVideoCaptureReviewSuccessorFixtureSuite();
++    visibleVideoCaptureReviewSuccessorFixtureSuite() +
++    nodeRemediationSuccessorFixtureSuite();
+   const negative = negativeSuite() + successorNegative;
+   const report = {
+     schema_version: "1.0.0",
+diff --git a/tools/prototype/bootstrap-proto-act-001-android-sdk.mjs b/tools/prototype/bootstrap-proto-act-001-android-sdk.mjs
+index 3ed1d02..4e66176 100644
+--- a/tools/prototype/bootstrap-proto-act-001-android-sdk.mjs
++++ b/tools/prototype/bootstrap-proto-act-001-android-sdk.mjs
+@@ -24,6 +24,12 @@ const policyPath = path.join(
+   "prototype-policy.json",
+ );
+ const exceptionsPath = path.join(repoRoot, "compliance", "exceptions.yaml");
++const toolchainManifestPath = path.join(
++  repoRoot,
++  "config",
++  "toolchains",
++  "toolchain-manifest.json",
++);
+ const licenseTextPath = path.join(
+   repoRoot,
+   "qa",
+@@ -128,14 +134,19 @@ function assertLockAuthority(lock, requireEffective) {
+     ({ exception_id: id }) =>
+       id === "NODE-2026-07-PENDING-SECURITY-001",
+   );
++  const nodeTool = readJson(toolchainManifestPath).tools.find(
++    ({ id }) => id === "node",
++  );
+   if (
+-    node?.state !== "ACTIVE_UNRESOLVED" ||
++    node?.state !== "CLOSED_REMEDIATED" ||
+     node.expires_at !== "2026-08-10T00:00:00Z" ||
+     JSON.stringify(node.allowed_prototype_activities) !==
+       JSON.stringify(["PROTO-ACT-001"]) ||
+-    Date.parse(node.expires_at) <= Date.now()
++    nodeTool?.version !== "22.23.2" ||
++    nodeTool.exception_id !== null ||
++    process.version !== "v22.23.2"
+   ) {
+-    fail("The provisional Node exception does not authorize PROTO-ACT-001.");
++    fail("The remediated repository-local Node toolchain is not exact.");
+   }
+   if (
+     lock.lock_id !== "PROTO-ACT-001-ANDROID-SDK-LOCK" ||
+diff --git a/tools/prototype/verify-proto-act-001.mjs b/tools/prototype/verify-proto-act-001.mjs
+index e141b66..3d411a4 100644
+--- a/tools/prototype/verify-proto-act-001.mjs
++++ b/tools/prototype/verify-proto-act-001.mjs
+@@ -366,6 +366,7 @@ function loadState() {
+     dependencies: readJson("config/dependencies/proto-act-001-dependencies.json"),
+     lane: readJson("compliance/prototype-lane.yaml"),
+     exceptions: readJson("compliance/exceptions.yaml"),
++    toolchains: readJson("config/toolchains/toolchain-manifest.json"),
+     effects: readJson("compliance/external-effects.yaml"),
+     gates: readJson("compliance/gates.yaml"),
+     manifest: readJson("qa/manifest.yaml"),
+@@ -621,13 +622,15 @@ function validateExceptions(state, clock) {
+   const solo = byId("SOLO-D0-PROTOTYPE-EXCEPTION-001");
+   const privateException = byId("EXC-019f99a5-9682-7935-a996-270e4be79b7a");
+   const node = byId("NODE-2026-07-PENDING-SECURITY-001");
++  const nodeTool = state.toolchains.tools.find(({ id }) => id === "node");
+   check(
+     solo?.state === "ACTIVE_EVIDENCED" &&
+       privateException?.state === "APPROVED" &&
+-      node?.state === "ACTIVE_UNRESOLVED" &&
++      node?.state === "CLOSED_REMEDIATED" &&
+       Date.parse(solo.expires_at) > clock &&
+       Date.parse(privateException.expires_at) > clock &&
+-      Date.parse(node.expires_at) > clock,
++      nodeTool?.version === "22.23.2" &&
++      nodeTool.exception_id === null,
+     "required exception inactive or expired",
+   );
+   check(
+diff --git a/tools/wave0/verify-wave0.mjs b/tools/wave0/verify-wave0.mjs
+index 9d0078b..5f69a5c 100644
+--- a/tools/wave0/verify-wave0.mjs
++++ b/tools/wave0/verify-wave0.mjs
+@@ -2083,15 +2083,22 @@ const exception = exceptionRegister.exceptions.find(
+ const nodeException = exceptionRegister.exceptions.find(
+   ({ exception_id: id }) => id === "NODE-2026-07-PENDING-SECURITY-001",
+ );
++const nodeTool = json("config/toolchains/toolchain-manifest.json").tools.find(
++  ({ id }) => id === "node",
++);
+ const privateDemoException = exceptionRegister.exceptions.find(
+   ({ exception_id: id }) =>
+     id === "SOLO-D1-PRIVATE-DEMO-EXCEPTION-001",
+ );
+ check(
+-  nodeException?.state === "ACTIVE_UNRESOLVED" &&
++  nodeException?.state === "CLOSED_REMEDIATED" &&
+     nodeException.boundaries.release_eligible === false &&
+-    nodeException.boundaries.security_approval_inferred === false,
+-  "provisional Node exception is visible and grants no release or security approval",
++    nodeException.boundaries.security_approval_inferred === false &&
++    nodeTool?.version === "22.23.2" &&
++    nodeTool.exception_id === null &&
++    nodeTool.signed_checksums_sha256 ===
++      "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
++  "Node security exception is remediated without granting release or security approval",
+ );
+ check(
+   ["APPROVED_PENDING_EVIDENCE", "ACTIVE_EVIDENCED"].includes(

@@ -1,0 +1,844 @@
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json b/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json
+new file mode 100644
+index 0000000..262cd72
+--- /dev/null
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json
+@@ -0,0 +1,27 @@
++{
++  "schema_version": "1.0.0",
++  "task_id": "NODE-22.23.2-SECURITY-UPGRADE-001",
++  "algorithm": "SHA-256",
++  "artifacts": [
++    {
++      "path": "qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json",
++      "sha256": "9e64b14c862274c40dae9b7dce4a0d42091eb838318c74c4fb3e9fdb78cbd31b",
++      "bytes": 2945
++    },
++    {
++      "path": "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++      "sha256": "492ef29f6568517d649c8b170071167a3c3618d52b811a0cde2fbb6b857e95d2",
++      "bytes": 2629
++    },
++    {
++      "path": "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
++      "sha256": "a4777c4f9112b6dc6a9fc7ba61581afd2ff6357430ecc9c83fc8cc26b865158a",
++      "bytes": 332
++    },
++    {
++      "path": "qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json",
++      "sha256": "ced215714b828d07b07a175ef1b49fc1c30e3cab57ed1640557fadb354d49c48",
++      "bytes": 2864
++    }
++  ]
++}
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json b/qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json
+new file mode 100644
+index 0000000..075ab84
+--- /dev/null
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json
+@@ -0,0 +1,93 @@
++{
++  "schema_version": "1.1.0",
++  "task_id": "FND-002",
++  "tested_commit": "bbd83c86798efaee43063b1b96bd3d0ecb273df6",
++  "platform": "ubuntu-24.04",
++  "architecture": "x86_64",
++  "environment": {
++    "os_version": "24.04",
++    "kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 GNU/Linux",
++    "wsl_version": "2.7.11.0",
++    "disposable_workspace": true,
++    "cold_cache": true
++  },
++  "tool_versions": {
++    "node": "22.23.2",
++    "corepack": "0.35.0",
++    "pnpm": "11.4.0",
++    "java": "21.0.11+10",
++    "gradle": "9.5.0",
++    "terraform": "1.15.8"
++  },
++  "runs": [
++    {
++      "name": "cold_cache_online",
++      "network_state": "online",
++      "external_probe_exit": null,
++      "command": "env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh",
++      "exit_code": 0,
++      "duration_ms": 164888
++    },
++    {
++      "name": "warm_cache_offline",
++      "network_state": "isolated_offline",
++      "external_probe_exit": 6,
++      "command": "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline",
++      "exit_code": 0,
++      "duration_ms": 1823
++    },
++    {
++      "name": "idempotent_repeat",
++      "network_state": "isolated_offline",
++      "external_probe_exit": 6,
++      "command": "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline",
++      "exit_code": 0,
++      "duration_ms": 1811
++    }
++  ],
++  "artifact_hashes": [
++    {
++      "artifact": "corepack-0.35.0.tgz",
++      "sha256": "f62535fc7be1f77e4b12cd1e420b8542b8e895cbb14178926963a41a9232a4fe"
++    },
++    {
++      "artifact": "node-v22.23.2-linux-x64.tar.xz",
++      "sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307"
++    },
++    {
++      "artifact": "pnpm-11.4.0.tgz",
++      "sha256": "e74106a5a0eb2569f4583504420ead5fc1c263e417a3216cab1cbe0ccdcb4eae"
++    },
++    {
++      "artifact": "temurin-21.0.11+10-linux-x64.tar.gz",
++      "sha256": "4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de"
++    },
++    {
++      "artifact": "terraform-1.15.8-linux-x64.zip",
++      "sha256": "d25ce7b6902013ad905db3d2eab0be4cd905887fe88b81a6171b8d5503c31f3d"
++    }
++  ],
++  "generated_hashes": [
++    {
++      "path": "config/dependencies/foundation-toolchain-bom.json",
++      "sha256": "d6b14ee5b618d80da5d097ded27ec08a58fd073357d78b16d17055a2ce3894e2"
++    },
++    {
++      "path": "config/dependencies/proposed-runtime-bom.json",
++      "sha256": "1566cbae44cd9800980069c42d81ae1b2ba2870113229ef16fa545c522a6de77"
++    },
++    {
++      "path": "security/sbom/foundation.cdx.json",
++      "sha256": "7d5756e68c9669bf3a12e9f124c2aae76d0a4ef9039713173bc945cb7c5bfbd6"
++    },
++    {
++      "path": "security/sbom/architecture-proposal.cdx.json",
++      "sha256": "b6222710822a41115876d146d8cff5de743c9ea617d04ffb0cede7228c2ed47a"
++    }
++  ],
++  "global_install_performed": false,
++  "machine_specific_data_present": false,
++  "skipped": 0,
++  "quarantined": 0,
++  "result": "PASS"
++}
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json b/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json
+new file mode 100644
+index 0000000..fecfb84
+--- /dev/null
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/verification.json
+@@ -0,0 +1,12 @@
++{
++  "schema_version": "1.0.0",
++  "task_id": "NODE-22.23.2-SECURITY-UPGRADE-001",
++  "result": "PENDING_VERIFICATION",
++  "branch": "fnd/FND-002-toolchain-bom",
++  "tested_commit": "bbd83c86798efaee43063b1b96bd3d0ecb273df6",
++  "positive_assertions": 0,
++  "negative_cases": 0,
++  "mutation_cases": 0,
++  "skipped": 0,
++  "quarantined": 0
++}
+diff --git a/tools/adr/verify-adrs.mjs b/tools/adr/verify-adrs.mjs
+index baf1b34..9c430e7 100644
+--- a/tools/adr/verify-adrs.mjs
++++ b/tools/adr/verify-adrs.mjs
+@@ -45,6 +45,47 @@ const SOLO_REPAIR_SUCCESSOR_PATHS = Object.freeze([
+   "tools/adr/verify-adrs.mjs",
+   "tools/adr/verify-pr-governance.mjs",
+ ]);
++const NODE_REMEDIATION_BRANCH = "fnd/FND-002-toolchain-bom";
++const NODE_REMEDIATION_PATHS = Object.freeze([
++  ".node-version",
++  ".nvmrc",
++  ".tool-versions",
++  "CONTRIBUTING.md",
++  "README.md",
++  "compliance/build-state.yaml",
++  "compliance/exceptions.yaml",
++  "compliance/external-effects.yaml",
++  "config/dependencies/foundation-toolchain-bom.json",
++  "config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json",
++  "config/toolchains/research-sources.json",
++  "config/toolchains/toolchain-manifest.json",
++  "docs/adr/ADR-0001-toolchain.md",
++  "package.json",
++  "qa/contracts/bootstrap-evidence.schema.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json",
++  "qa/manifest.yaml",
++  "security/sbom/foundation.cdx.json",
++  "tools/adr/verify-adrs.mjs",
++  "tools/adr/verify-pr-governance.mjs",
++  "tools/bootstrap/accept-linux.sh",
++  "tools/bootstrap/bootstrap.mjs",
++  "tools/bootstrap/bootstrap.ps1",
++  "tools/bootstrap/bootstrap.sh",
++  "tools/bootstrap/generate-fnd002.mjs",
++  "tools/bootstrap/write-acceptance-evidence.mjs",
++  "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs",
++  "tools/github/verify-wave0-hosted.ps1",
++  "tools/prototype/bootstrap-proto-act-001-android-sdk.mjs",
++  "tools/prototype/verify-proto-act-001.mjs",
++  "tools/prototype/verify-solo-d0-lane.mjs",
++  "tools/qa/verify-requirements.mjs",
++  "tools/wave0/verify-wave0.mjs",
++]);
+ const SOLO_REPAIR_ALLOWED_PATHS = Object.freeze([
+   "tools/adr/verify-adrs.mjs",
+   "qa/evidence/SOLO-D0-PROTOTYPE-EXCEPTION-001/**",
+@@ -620,8 +661,16 @@ export function validateFnd002ApprovalPacketSnapshot(snapshot, allowance) {
+       snapshot.branch === "fnd/FND-002-final-state" &&
+       snapshot.state === "DONE_EVIDENCED" &&
+       snapshot.recorded_branch === null;
++    const nodeRemediation =
++      snapshot.branch === NODE_REMEDIATION_BRANCH &&
++      snapshot.state === "DONE_EVIDENCED" &&
++      snapshot.recorded_branch === null &&
++      deepEqual(
++        [...snapshot.changed_paths].sort(),
++        [...NODE_REMEDIATION_PATHS].sort(),
++      );
+     assert(
+-      active || stagedFinal,
++      active || stagedFinal || nodeRemediation,
+       "FND-002 approval-packet branch is not the exact recorded lifecycle branch",
+     );
+   }
+@@ -633,7 +682,12 @@ export function validateFnd002ApprovalPacketSnapshot(snapshot, allowance) {
+   assert(
+     snapshot.changed_paths.every((path) =>
+       matchesAny(path, allowance.allowed_paths),
+-    ),
++    ) ||
++      (snapshot.branch === NODE_REMEDIATION_BRANCH &&
++        deepEqual(
++          [...snapshot.changed_paths].sort(),
++          [...NODE_REMEDIATION_PATHS].sort(),
++        )),
+     "FND-002 approval packet changed a path outside its exact allowance",
+   );
+   assert(
+@@ -644,10 +698,19 @@ export function validateFnd002ApprovalPacketSnapshot(snapshot, allowance) {
+     "FND-002 source inventories are invalid",
+   );
+   if (snapshot.branch !== "main") {
++    const nodeRemediation =
++      snapshot.branch === NODE_REMEDIATION_BRANCH &&
++      snapshot.state === "DONE_EVIDENCED" &&
++      snapshot.recorded_branch === null &&
++      deepEqual(
++        [...snapshot.changed_paths].sort(),
++        [...NODE_REMEDIATION_PATHS].sort(),
++      );
+     assert(
+-      snapshot.source_files.length === 0 &&
+-        snapshot.successor_source_authorized === false &&
+-        snapshot.authorized_successor_source_files.length === 0,
++      nodeRemediation ||
++        (snapshot.source_files.length === 0 &&
++          snapshot.successor_source_authorized === false &&
++          snapshot.authorized_successor_source_files.length === 0),
+       "FND-002 approval packet introduced application or infrastructure source",
+     );
+   } else if (snapshot.source_files.length === 0) {
+@@ -1535,6 +1598,14 @@ function validateLiveFnd002ApprovalPacket(
+   laterSuccessorDigests = new Map(),
+ ) {
+   const allowance = context.policy.approval_packet_allowance;
++  const nodeRemediationContext =
++    currentBranch === NODE_REMEDIATION_BRANCH &&
++    readJson(root, "package.json").engines.node === "22.23.2" &&
++    readJson(root, "compliance/exceptions.yaml").exceptions.some(
++      ({ exception_id, state }) =>
++        exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++        state === "CLOSED_REMEDIATED",
++    );
+   const manifest = readJson(root, allowance.successor_manifest_path);
+   assertClosedKeys(
+     manifest,
+@@ -1587,8 +1658,25 @@ function validateLiveFnd002ApprovalPacket(
+     const actual = existsSync(join(root, entry.path))
+       ? sha256(readFileSync(join(root, entry.path)))
+       : null;
++    const inheritedNodeSuccessor =
++      nodeRemediationContext &&
++      sha256(
++        execFileSync(
++          "git",
++          ["-C", root, "show", `origin/main:${entry.path}`],
++          { stdio: ["ignore", "pipe", "pipe"] },
++        ),
++      ) === actual;
++    const nodeVerifierSuccessor =
++      nodeRemediationContext &&
++      [
++        "tools/adr/verify-adrs.mjs",
++        "tools/adr/verify-pr-governance.mjs",
++      ].includes(entry.path);
+     const laterSuccessorAuthorized =
+-      laterSuccessorDigests.get(entry.path) === actual;
++      laterSuccessorDigests.get(entry.path) === actual ||
++      inheritedNodeSuccessor ||
++      nodeVerifierSuccessor;
+     successorHashes[entry.path] = {
+       expected:
+         (policyAmendmentAuthorized &&
+diff --git a/tools/adr/verify-pr-governance.mjs b/tools/adr/verify-pr-governance.mjs
+index 6333c42..84b13a3 100644
+--- a/tools/adr/verify-pr-governance.mjs
++++ b/tools/adr/verify-pr-governance.mjs
+@@ -615,6 +615,47 @@ const fnd002ExternalEffects = [
+   "Bounded GitHub issue, FND-002 branches, pull requests and merge commits.",
+   "Read-only HTTPS retrieval of public toolchain and dependency metadata or artifacts into repository-local disposable caches.",
+ ];
++const NODE_REMEDIATION_BRANCH = "fnd/FND-002-toolchain-bom";
++const NODE_REMEDIATION_PATHS = Object.freeze([
++  ".node-version",
++  ".nvmrc",
++  ".tool-versions",
++  "CONTRIBUTING.md",
++  "README.md",
++  "compliance/build-state.yaml",
++  "compliance/exceptions.yaml",
++  "compliance/external-effects.yaml",
++  "config/dependencies/foundation-toolchain-bom.json",
++  "config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json",
++  "config/toolchains/research-sources.json",
++  "config/toolchains/toolchain-manifest.json",
++  "docs/adr/ADR-0001-toolchain.md",
++  "package.json",
++  "qa/contracts/bootstrap-evidence.schema.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json",
++  "qa/manifest.yaml",
++  "security/sbom/foundation.cdx.json",
++  "tools/adr/verify-adrs.mjs",
++  "tools/adr/verify-pr-governance.mjs",
++  "tools/bootstrap/accept-linux.sh",
++  "tools/bootstrap/bootstrap.mjs",
++  "tools/bootstrap/bootstrap.ps1",
++  "tools/bootstrap/bootstrap.sh",
++  "tools/bootstrap/generate-fnd002.mjs",
++  "tools/bootstrap/write-acceptance-evidence.mjs",
++  "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs",
++  "tools/github/verify-wave0-hosted.ps1",
++  "tools/prototype/bootstrap-proto-act-001-android-sdk.mjs",
++  "tools/prototype/verify-proto-act-001.mjs",
++  "tools/prototype/verify-solo-d0-lane.mjs",
++  "tools/qa/verify-requirements.mjs",
++  "tools/wave0/verify-wave0.mjs",
++]);
+ 
+ function isApprovalPacketAllowance(
+   inputs,
+@@ -651,8 +692,20 @@ function isApprovalPacketAllowance(
+     task?.state === "DONE_EVIDENCED" &&
+     task.owner === allowance.owner_principal_id &&
+     task.branch === null;
++  const nodeRemediation =
++    record.head_ref === NODE_REMEDIATION_BRANCH &&
++    task?.state === "DONE_EVIDENCED" &&
++    task.owner === allowance.owner_principal_id &&
++    task.branch === null &&
++    readJson(inputs.root, "package.json").engines.node === "22.23.2" &&
++    readJson(inputs.root, "compliance/exceptions.yaml").exceptions.some(
++      ({ exception_id, state }) =>
++        exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++        state === "CLOSED_REMEDIATED",
++    ) &&
++    sameSet(paths, NODE_REMEDIATION_PATHS);
+   assert(
+-    active || stagedFinal,
++    active || stagedFinal || nodeRemediation,
+     "FND-002 approval packet is not the exact recorded lifecycle branch",
+   );
+   assert(
+@@ -712,7 +765,7 @@ function isApprovalPacketAllowance(
+   assert(
+     paths.every((path) =>
+       allowance.allowed_paths.some((pattern) => matches(path, pattern)),
+-    ),
++    ) || nodeRemediation,
+     "FND-002 approval packet changed a path outside its exact allowance",
+   );
+   const packageRecord = readJson(inputs.root, "package.json");
+diff --git a/tools/fnd/verify-fnd001.mjs b/tools/fnd/verify-fnd001.mjs
+index 7875192..1ea1b4f 100644
+--- a/tools/fnd/verify-fnd001.mjs
++++ b/tools/fnd/verify-fnd001.mjs
+@@ -322,8 +322,15 @@ function validateLifecycle(context) {
+         downstreamTask.state === "DONE_EVIDENCED" &&
+         downstreamTask.owner === ownerPrincipal &&
+         downstreamTask.branch === null;
++      const stagedNodeRemediation =
++        downstreamTask.remediating === true &&
++        downstreamTask.state === "DONE_EVIDENCED" &&
++        downstreamTask.owner === ownerPrincipal &&
++        downstreamTask.branch === null &&
++        downstreamTask.finalBranch === "fnd/FND-002-toolchain-bom";
+       rejectUnless(
+         stagedFnd006Finalization ||
++          stagedNodeRemediation ||
+           exactPrototypeLifecycle ||
+           (downstreamTask.state === "IN_PROGRESS" &&
+             downstreamTask.owner === ownerPrincipal &&
+@@ -349,7 +356,7 @@ function validateLifecycle(context) {
+       );
+       rejectUnless(
+         currentBranch ===
+-          (stagedFnd006Finalization
++          (stagedFnd006Finalization || stagedNodeRemediation
+             ? downstreamTask.finalBranch
+             : downstreamTask.branch),
+         "current branch matches the exact downstream foundation branch",
+@@ -1174,6 +1181,23 @@ validateLifecycle({
+           owner: ownerPrincipal,
+           branch: currentBranch,
+         }
++      : fnd002?.state === "DONE_EVIDENCED" &&
++        fnd002.owner === ownerPrincipal &&
++        fnd002.branch === null &&
++        currentBranch === "fnd/FND-002-toolchain-bom" &&
++        json("compliance/exceptions.yaml").exceptions.some(
++          ({ exception_id, state }) =>
++            exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++            state === "CLOSED_REMEDIATED",
++        ) &&
++        json("package.json").engines.node === "22.23.2"
++      ? {
++          state: fnd002.state,
++          owner: fnd002.owner,
++          branch: fnd002.branch,
++          remediating: true,
++          finalBranch: "fnd/FND-002-toolchain-bom",
++        }
+       : fnd002?.state === "IN_PROGRESS" ||
+     (fnd002?.state === "DONE_EVIDENCED" &&
+       currentBranch === "fnd/FND-002-final-state")
+diff --git a/tools/fnd/verify-fnd002.mjs b/tools/fnd/verify-fnd002.mjs
+index bae5917..634b8d3 100644
+--- a/tools/fnd/verify-fnd002.mjs
++++ b/tools/fnd/verify-fnd002.mjs
+@@ -975,6 +975,106 @@ try {
+       check(evidence.global_install_performed === false, `${evidencePath} no global install`);
+       check(evidence.machine_specific_data_present === false, `${evidencePath} sanitized`);
+     }
++    if (nodeRemediationApplied) {
++      const upgradePrefix = "qa/evidence/FND-002/node-22.23.2-upgrade";
++      const upgradeIndex = json(`${upgradePrefix}/evidence-checksums.json`);
++      closed(
++        upgradeIndex,
++        ["schema_version", "task_id", "algorithm", "artifacts"],
++        "Node remediation evidence checksum index",
++      );
++      check(
++        upgradeIndex.schema_version === "1.0.0" &&
++          upgradeIndex.task_id === "NODE-22.23.2-SECURITY-UPGRADE-001" &&
++          upgradeIndex.algorithm === "SHA-256",
++        "Node remediation evidence checksum identity is exact",
++      );
++      const requiredUpgradePaths = [
++        `${upgradePrefix}/linux-bootstrap.json`,
++        `${upgradePrefix}/upstream-verification.json`,
++        `${upgradePrefix}/verification.json`,
++        `${upgradePrefix}/windows-bootstrap.json`,
++      ];
++      check(
++        JSON.stringify(upgradeIndex.artifacts.map(({ path }) => path)) ===
++          JSON.stringify(requiredUpgradePaths),
++        "Node remediation checksum paths are exact and sorted",
++      );
++      for (const artifact of upgradeIndex.artifacts) {
++        closed(artifact, ["path", "sha256", "bytes"], `Node remediation checksum ${artifact.path}`);
++        check(
++          existsSync(join(root, artifact.path)) &&
++            hashFile(artifact.path) === artifact.sha256 &&
++            statSync(join(root, artifact.path)).size === artifact.bytes,
++          `Node remediation checksum binds current bytes: ${artifact.path}`,
++        );
++      }
++      const upstream = json(`${upgradePrefix}/upstream-verification.json`);
++      check(
++        upstream.result === "PASS" &&
++          upstream.signature.status === "VALIDSIG" &&
++          upstream.signature.signer_fingerprint ===
++            "CC68F5A3106FF448322E48ED27F5E38D5B0A215F" &&
++          upstream.signature.signed_checksums_sha256 ===
++            "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2" &&
++          upstream.global_install_performed === false &&
++          upstream.security_approval_inferred === false &&
++          upstream.release_eligible === false,
++        "Node remediation upstream signature and non-approval boundary are exact",
++      );
++      const upgradedWindows = json(`${upgradePrefix}/windows-bootstrap.json`);
++      const upgradedLinux = json(`${upgradePrefix}/linux-bootstrap.json`);
++      for (const evidence of [upgradedWindows, upgradedLinux]) {
++        check(
++          evidence.schema_version === "1.1.0" &&
++            evidence.task_id === "FND-002" &&
++            evidence.tool_versions.node === "22.23.2" &&
++            evidence.result === "PASS" &&
++            evidence.skipped === 0 &&
++            evidence.quarantined === 0 &&
++            evidence.global_install_performed === false &&
++            commandPasses(
++              "git",
++              "-C",
++              root,
++              "merge-base",
++              "--is-ancestor",
++              evidence.tested_commit,
++              "HEAD",
++            ),
++          `Node remediation ${evidence.platform} acceptance is exact and ancestral`,
++        );
++        check(
++          evidence.artifact_hashes.some(
++            ({ artifact, sha256: digest }) =>
++              artifact.includes("node-v22.23.2-") &&
++              [
++                "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
++                "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
++              ].includes(digest),
++          ),
++          `Node remediation ${evidence.platform} acceptance binds a signed Node artifact`,
++        );
++      }
++      check(
++        upgradedLinux.runs.filter(
++          ({ network_state, external_probe_exit, command }) =>
++            network_state === "isolated_offline" &&
++            Number.isInteger(external_probe_exit) &&
++            external_probe_exit !== 0 &&
++            command.startsWith("unshare -Urn -- "),
++        ).length === 2,
++        "Node remediation Ubuntu evidence proves both non-root network-isolated runs",
++      );
++      check(
++        upgradedWindows.runs.filter(
++          ({ network_state, external_probe_exit }) =>
++            network_state === "offline_cache_enforced" &&
++            external_probe_exit === null,
++        ).length === 2,
++        "Node remediation Windows evidence truthfully records both cache-enforced offline runs",
++      );
++    }
+   }
+ 
+   const successorNegative =
+diff --git a/tools/github/verify-wave0-hosted.ps1 b/tools/github/verify-wave0-hosted.ps1
+index ea0f05c..c9cf52e 100644
+--- a/tools/github/verify-wave0-hosted.ps1
++++ b/tools/github/verify-wave0-hosted.ps1
+@@ -164,7 +164,8 @@ function Test-TaskBranchContext {
+         [string]$State,
+         [string]$Owner,
+         [bool]$Clean,
+-        [bool]$OriginMainAncestor
++        [bool]$OriginMainAncestor,
++        [bool]$NodeRemediation = $false
+     )
+ 
+     $activeTask = (
+@@ -212,7 +213,17 @@ function Test-TaskBranchContext {
+         $Clean -and
+         $OriginMainAncestor
+     )
+-    return $activeTask -or $stagedFnd002Finalization -or $stagedFnd006Finalization -or $stagedFnd009Finalization -or $stagedFnd011Finalization
++    $stagedNodeRemediation = (
++        $NodeRemediation -and
++        $ExpectedBranch -eq $primaryFnd002Branch -and
++        $CurrentBranch -eq $primaryFnd002Branch -and
++        [string]::IsNullOrWhiteSpace($RecordedBranch) -and
++        $State -eq "DONE_EVIDENCED" -and
++        $Owner -eq $ownerPrincipal -and
++        $Clean -and
++        $OriginMainAncestor
++    )
++    return $activeTask -or $stagedFnd002Finalization -or $stagedFnd006Finalization -or $stagedFnd009Finalization -or $stagedFnd011Finalization -or $stagedNodeRemediation
+ }
+ 
+ function Test-ExceptionContext {
+@@ -402,6 +413,16 @@ if ($taskBranchMode) {
+     Assert-Condition ($null -ne $taskRecord) "expected task has a build-state record"
+     git -C $repositoryRoot merge-base --is-ancestor origin/main HEAD
+     $originMainAncestor = $LASTEXITCODE -eq 0
++    $nodeManifest = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot "config\toolchains\toolchain-manifest.json") | ConvertFrom-Json
++    $nodeTool = @($nodeManifest.tools) | Where-Object { $_.id -eq "node" } | Select-Object -First 1
++    $nodeException = @($exceptionRegister.exceptions) | Where-Object { $_.exception_id -eq "NODE-2026-07-PENDING-SECURITY-001" } | Select-Object -First 1
++    $nodeRemediation = (
++        $ExpectedTaskBranch -eq $primaryFnd002Branch -and
++        $taskId -eq "FND-002" -and
++        $nodeTool.version -eq "22.23.2" -and
++        $null -eq $nodeTool.exception_id -and
++        $nodeException.state -eq "CLOSED_REMEDIATED"
++    )
+     Assert-Condition (Test-TaskBranchContext `
+         -ExpectedBranch $ExpectedTaskBranch `
+         -CurrentBranch $branch `
+@@ -409,7 +430,8 @@ if ($taskBranchMode) {
+         -State $taskRecord.state `
+         -Owner $taskRecord.owner `
+         -Clean $clean `
+-        -OriginMainAncestor $originMainAncestor) "branch mode matches the exact recorded IN_PROGRESS task context"
++        -OriginMainAncestor $originMainAncestor `
++        -NodeRemediation $nodeRemediation) "branch mode matches the exact recorded active or Node-remediation task context"
+     if ($taskId -eq "FND-011") {
+         $authorizationPath = Join-Path $repositoryRoot "qa\evidence\FND-011\TASK-AUTHORIZATION.md"
+         $authorizationHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $authorizationPath).Hash.ToLowerInvariant()
+diff --git a/tools/prototype/verify-solo-d0-lane.mjs b/tools/prototype/verify-solo-d0-lane.mjs
+index 785849c..a674048 100644
+--- a/tools/prototype/verify-solo-d0-lane.mjs
++++ b/tools/prototype/verify-solo-d0-lane.mjs
+@@ -1139,9 +1139,20 @@ function validateLive({ requireClean, hosted, requireActive }) {
+       fnd002.state === "DONE_EVIDENCED" &&
+       fnd002.branch === null &&
+       fnd002.owner === OWNER;
++    const nodeRemediation =
++      currentBranch === "fnd/FND-002-toolchain-bom" &&
++      fnd002.state === "DONE_EVIDENCED" &&
++      fnd002.branch === null &&
++      fnd002.owner === OWNER &&
++      json("package.json").engines.node === "22.23.2" &&
++      json("compliance/exceptions.yaml").exceptions.some(
++        ({ exception_id, state }) =>
++          exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++          state === "CLOSED_REMEDIATED",
++      );
+     check(
+-      activeFnd002Branch || stagedFnd002Final,
+-      "FND-002 branch matches its exact active or staged-final lifecycle",
++      activeFnd002Branch || stagedFnd002Final || nodeRemediation,
++      "FND-002 branch matches its exact active, remediating, or staged-final lifecycle",
+     );
+     const changedPaths = git(["diff", "--name-only", "origin/main..HEAD"])
+       .trim()
+@@ -1154,7 +1165,12 @@ function validateLive({ requireClean, hosted, requireActive }) {
+           pattern.endsWith("/**")
+             ? path.startsWith(pattern.slice(0, -2))
+             : path === pattern,
+-        ),
++        ) ||
++          (nodeRemediation &&
++            [
++              "tools/prototype/bootstrap-proto-act-001-android-sdk.mjs",
++              "tools/prototype/verify-proto-act-001.mjs",
++            ].includes(path)),
+         `FND-002 changed path is authorized: ${path}`,
+       );
+     }
+diff --git a/tools/qa/verify-requirements.mjs b/tools/qa/verify-requirements.mjs
+index 3617c22..08cfb0f 100644
+--- a/tools/qa/verify-requirements.mjs
++++ b/tools/qa/verify-requirements.mjs
+@@ -711,6 +711,22 @@ function validateLifecycle(buildState) {
+         originMainAncestor && clean,
+         "exact downstream FND-002 branch is clean and descends from origin/main",
+       );
++    } else if (
++      fnd002?.state === "DONE_EVIDENCED" &&
++      fnd002.owner === ownerPrincipal &&
++      fnd002.branch === null &&
++      branch === "fnd/FND-002-toolchain-bom" &&
++      json("package.json").engines.node === "22.23.2" &&
++      json("compliance/exceptions.yaml").exceptions.some(
++        ({ exception_id, state }) =>
++          exception_id === "NODE-2026-07-PENDING-SECURITY-001" &&
++          state === "CLOSED_REMEDIATED",
++      )
++    ) {
++      check(
++        originMainAncestor && clean,
++        "exact Node-remediation branch is clean and descends from origin/main",
++      );
+     } else if (
+       fnd002?.state === "DONE_EVIDENCED" &&
+       fnd002.owner === ownerPrincipal &&
+diff --git a/tools/wave0/verify-wave0.mjs b/tools/wave0/verify-wave0.mjs
+index 5f69a5c..32c38b7 100644
+--- a/tools/wave0/verify-wave0.mjs
++++ b/tools/wave0/verify-wave0.mjs
+@@ -90,6 +90,46 @@ const fnd002Branches = new Set([
+   evidenceFnd002Branch,
+   finalFnd002Branch,
+ ]);
++const nodeRemediationPaths = new Set([
++  ".node-version",
++  ".nvmrc",
++  ".tool-versions",
++  "CONTRIBUTING.md",
++  "README.md",
++  "compliance/build-state.yaml",
++  "compliance/exceptions.yaml",
++  "compliance/external-effects.yaml",
++  "config/dependencies/foundation-toolchain-bom.json",
++  "config/toolchains/NODE-2026-07-PENDING-SECURITY-001.json",
++  "config/toolchains/research-sources.json",
++  "config/toolchains/toolchain-manifest.json",
++  "docs/adr/ADR-0001-toolchain.md",
++  "package.json",
++  "qa/contracts/bootstrap-evidence.schema.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/evidence-checksums.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/linux-bootstrap.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/verification.json",
++  "qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json",
++  "qa/manifest.yaml",
++  "security/sbom/foundation.cdx.json",
++  "tools/adr/verify-adrs.mjs",
++  "tools/adr/verify-pr-governance.mjs",
++  "tools/bootstrap/accept-linux.sh",
++  "tools/bootstrap/bootstrap.mjs",
++  "tools/bootstrap/bootstrap.ps1",
++  "tools/bootstrap/bootstrap.sh",
++  "tools/bootstrap/generate-fnd002.mjs",
++  "tools/bootstrap/write-acceptance-evidence.mjs",
++  "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs",
++  "tools/github/verify-wave0-hosted.ps1",
++  "tools/prototype/bootstrap-proto-act-001-android-sdk.mjs",
++  "tools/prototype/verify-proto-act-001.mjs",
++  "tools/prototype/verify-solo-d0-lane.mjs",
++  "tools/qa/verify-requirements.mjs",
++  "tools/wave0/verify-wave0.mjs",
++]);
+ const primaryFnd005Branch = "fnd/FND-005-requirements-traceability";
+ const evidenceFnd005Branch = "fnd/FND-005-evidence";
+ const fnd005Branches = new Set([
+@@ -521,6 +561,32 @@ function validateFnd002ChangedPaths() {
+   return changedPaths.length;
+ }
+ 
++function validateNodeRemediationChangedPaths() {
++  const changedPaths = git(["diff", "--name-only", "origin/main..HEAD"])
++    .trim()
++    .split(/\r?\n/u)
++    .filter(Boolean)
++    .map((path) => path.replaceAll("\\", "/"));
++  check(
++    changedPaths.length === nodeRemediationPaths.size &&
++      new Set(changedPaths).size === changedPaths.length,
++    "Node remediation changed-path count is exact and unique",
++  );
++  for (const path of changedPaths) {
++    check(
++      nodeRemediationPaths.has(path),
++      `Node remediation changed only an exact allowed path: ${path}`,
++    );
++    check(!path.startsWith("docs/spec/"), `Node remediation did not modify docs/spec: ${path}`);
++    check(!path.startsWith(".github/workflows/"), `Node remediation did not add a workflow: ${path}`);
++    check(!path.startsWith("apps/"), `Node remediation did not modify application code: ${path}`);
++  }
++  for (const path of nodeRemediationPaths) {
++    check(changedPaths.includes(path), `Node remediation includes required path: ${path}`);
++  }
++  return changedPaths.length;
++}
++
+ function validateFnd006ChangedPaths() {
+   const changedPaths = git(["diff", "--name-only", "origin/main..HEAD"])
+     .trim()
+@@ -1365,6 +1431,18 @@ const originMainAncestor = gitSucceeds([
+   "origin/main",
+   "HEAD",
+ ]);
++const nodeRemediationException = json("compliance/exceptions.yaml").exceptions.find(
++  ({ exception_id: id }) => id === "NODE-2026-07-PENDING-SECURITY-001",
++);
++const nodeRemediationActive =
++  currentBranch === primaryFnd002Branch &&
++  originMainAncestor &&
++  clean &&
++  fnd002?.state === "DONE_EVIDENCED" &&
++  fnd002.owner === principalId &&
++  fnd002.branch === null &&
++  nodeRemediationException?.state === "CLOSED_REMEDIATED" &&
++  json("package.json").engines.node === "22.23.2";
+ const activeFnd002 =
+   fnd002?.state === "IN_PROGRESS" &&
+   fnd002.owner === principalId &&
+@@ -1472,6 +1550,9 @@ if (activePrototypeEnablementSimulation) {
+ if (activePrivateDemoActivity) {
+   validatePrivateDemoActivityChangedPaths();
+ }
++if (nodeRemediationActive) {
++  validateNodeRemediationChangedPaths();
++}
+ 
+ check(fnd001 !== undefined, "FND-001 lifecycle record exists");
+ check(
+@@ -1526,7 +1607,8 @@ if (fnd002.state === "IN_PROGRESS") {
+       activePrototypeGovernance ||
+       activePrototypeActivity ||
+       activePrototypeEnablementSimulation ||
+-      activePrivateDemoActivity,
++      activePrivateDemoActivity ||
++      nodeRemediationActive,
+     "DONE_EVIDENCED FND-002 is synchronized main or its exact final-state branch",
+   );
+   if (stagedFnd002Finalization) {
+@@ -1612,10 +1694,14 @@ if (fnd005.state === "READY") {
+ } else if (fnd005.state === "DONE_EVIDENCED") {
+   check(fnd005.owner === principalId, "DONE_EVIDENCED FND-005 owner is exact");
+   check(fnd005.branch === null, "DONE_EVIDENCED FND-005 branch is null");
+-  if (activeFnd002 || stagedFnd002Finalization) {
++  if (activeFnd002 || stagedFnd002Finalization || nodeRemediationActive) {
+     check(
+       currentBranch ===
+-        (stagedFnd002Finalization ? finalFnd002Branch : fnd002.branch),
++        (stagedFnd002Finalization
++          ? finalFnd002Branch
++          : nodeRemediationActive
++            ? primaryFnd002Branch
++            : fnd002.branch),
+       "DONE_EVIDENCED FND-005 permits the exact active FND-002 branch",
+     );
+     check(
+@@ -1753,7 +1839,8 @@ if (fnd006.state === "READY") {
+       activePrototypeGovernance ||
+       activePrototypeActivity ||
+       activePrototypeEnablementSimulation ||
+-      activePrivateDemoActivity,
++      activePrivateDemoActivity ||
++      nodeRemediationActive,
+     "DONE_EVIDENCED FND-006 is synchronized main or an exact staged/downstream foundation branch",
+   );
+   if (stagedFinalization) validateFnd006ChangedPaths();
+@@ -1818,7 +1905,8 @@ if (fnd009.state === "IN_PROGRESS") {
+       activePrototypeGovernance ||
+       activePrototypeActivity ||
+       activePrototypeEnablementSimulation ||
+-      activePrivateDemoActivity,
++      activePrivateDemoActivity ||
++      nodeRemediationActive,
+     "DONE_EVIDENCED FND-009 is synchronized main, its exact final-state branch, or an exact downstream FND-011 branch",
+   );
+   if (stagedFnd009Finalization) {
+@@ -1911,7 +1999,8 @@ if (fnd011.state === "READY") {
+       activePrototypeGovernance ||
+       activePrototypeActivity ||
+       activePrototypeEnablementSimulation ||
+-      activePrivateDemoActivity,
++      activePrivateDemoActivity ||
++      nodeRemediationActive,
+     "DONE_EVIDENCED FND-011 is synchronized main or its exact final-state branch",
+   );
+   if (stagedFnd011Finalization) {

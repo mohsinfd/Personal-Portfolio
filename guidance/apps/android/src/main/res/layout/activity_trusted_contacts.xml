@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/trusted_contacts_screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/trusted_contacts_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/trusted_contacts_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/trusted_contacts_privacy_summary" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/trusted_contacts_instructions" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/saved_trusted_contacts" />
+
+        <TextView
+            android:id="@+id/trusted_contacts_empty"
+            style="@style/BodyText"
+            android:text="@string/trusted_contacts_empty" />
+
+        <LinearLayout
+            android:id="@+id/trusted_contacts_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/trusted_contact_editor_title"
+            style="@style/SectionTitle"
+            android:text="@string/add_trusted_contact_title" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/trusted_contact_name_label" />
+
+        <EditText
+            android:id="@+id/trusted_contact_name"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/trusted_contact_name_hint"
+            android:inputType="textCapWords|textNoSuggestions"
+            android:maxLength="80"
+            android:maxLines="1" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/trusted_contact_phone_label" />
+
+        <EditText
+            android:id="@+id/trusted_contact_phone"
+            style="@style/PrivateNoteInput"
+            android:hint="@string/trusted_contact_phone_hint"
+            android:inputType="phone"
+            android:maxLength="32"
+            android:maxLines="1" />
+
+        <Button
+            android:id="@+id/save_trusted_contact_button"
+            style="@style/PrototypeButton"
+            android:text="@string/save_trusted_contact" />
+
+        <Button
+            android:id="@+id/cancel_trusted_contact_edit_button"
+            style="@style/SecondaryButton"
+            android:text="@string/cancel_edit"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/delete_trusted_contact_button"
+            style="@style/SecondaryButton"
+            android:text="@string/delete_trusted_contact"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/delete_all_trusted_contacts_button"
+            style="@style/SecondaryButton"
+            android:text="@string/delete_all_trusted_contacts" />
+
+        <TextView
+            android:id="@+id/trusted_contacts_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/trusted_contacts_back_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back" />
+    </LinearLayout>
+</ScrollView>

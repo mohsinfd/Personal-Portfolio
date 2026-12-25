@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "FND-002",
+  "cutoff": "2026-07-26T01:52:23Z",
+  "node_security_remediation_cutoff": "2026-08-10T02:01:57Z",
+  "node_security_remediation_sources": [
+    {
+      "id": "node-22.23.2-security-release",
+      "uri": "https://nodejs.org/en/blog/release/v22.23.2/",
+      "finding": "Node 22.23.2 was published on 2026-07-29 as the required Node 22 security release."
+    },
+    {
+      "id": "node-22.23.2-signed-shasums",
+      "uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
+      "finding": "The clear-signed checksums and both required x64 artifacts were independently verified with official Node release-key fingerprint CC68F5A3106FF448322E48ED27F5E38D5B0A215F."
+    },
+    {
+      "id": "node-release-keyring",
+      "uri": "https://raw.githubusercontent.com/nodejs/release-keys/b28073028e6d6855cfb53bf7fa0137599c01f967/gpg-only-active-keys/pubring.kbx",
+      "finding": "The pinned active Node release keyring has SHA-256 8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8."
+    }
+  ],
+  "sources": [
+    {
+      "id": "node-security-advisory",
+      "uri": "https://nodejs.org/en/blog/vulnerability/july-2026-security-releases",
+      "finding": "Node announced HIGH-severity fixes for 22.x on or shortly after 2026-07-27; no patched 22.x artifact was published at cutoff."
+    },
+    {
+      "id": "node-22-archive",
+      "uri": "https://nodejs.org/download/release/latest-v22.x/",
+      "finding": "Newest complete Windows x64 and Linux x64 Node 22 publication remained 22.23.1."
+    },
+    {
+      "id": "node-signed-shasums",
+      "uri": "https://nodejs.org/dist/v22.23.1/SHASUMS256.txt.asc",
+      "finding": "PGP clear-signature independently verified with official Node release key fingerprint 890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4."
+    },
+    {
+      "id": "temurin-common-cpu",
+      "uri": "https://github.com/adoptium/temurin21-binaries/releases",
+      "finding": "21.0.12+8 exposed Linux x64 but no Windows x64 JDK at cutoff; 21.0.11+10 was the newest common complete pair."
+    },
+    {
+      "id": "gradle-release",
+      "uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0",
+      "finding": "Gradle 9.5.0 GA distribution and wrapper source were available."
+    },
+    {
+      "id": "terraform-release",
+      "uri": "https://releases.hashicorp.com/terraform/1.15.8/",
+      "finding": "Terraform 1.15.8 Windows/Linux artifacts and signed checksum publication were available."
+    },
+    {
+      "id": "npm-registry",
+      "uri": "https://registry.npmjs.org/",
+      "finding": "Exact registry versions and SRI values were queried read-only; no proposed runtime package was installed."
+    },
+    {
+      "id": "maven-google",
+      "uri": "https://dl.google.com/dl/android/maven2/",
+      "finding": "Exact candidate POM bytes were retrieved read-only and SHA-256 hashed."
+    },
+    {
+      "id": "maven-central",
+      "uri": "https://repo1.maven.org/maven2/",
+      "finding": "Exact candidate POM bytes were retrieved read-only and SHA-256 hashed."
+    },
+    {
+      "id": "docker-registry-v2",
+      "uri": "https://registry-1.docker.io/v2/",
+      "finding": "OCI indexes and exact linux/amd64 child digests were queried without pulling or running images."
+    }
+  ]
+}

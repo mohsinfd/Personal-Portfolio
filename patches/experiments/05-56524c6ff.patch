@@ -1,0 +1,208 @@
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
+index d6cc5e2..89b30f2 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
+@@ -54,6 +54,8 @@ final class EncryptedIncidentAttachmentStore {
+     private static final String REVIEW_PREFIX = "incident-pack-review-";
+     private static final String REVIEW_SUFFIX = ".m4a";
+     private static final String REVIEW_PENDING_SUFFIX = ".m4a.pending";
++    private static final String VIDEO_REVIEW_SUFFIX = ".mp4";
++    private static final String VIDEO_REVIEW_PENDING_SUFFIX = ".mp4.pending";
+     private static final byte[] INDEX_MAGIC =
+         "NSPI1".getBytes(StandardCharsets.US_ASCII);
+     private static final byte[] BLOB_MAGIC =
+@@ -351,6 +353,48 @@ final class EncryptedIncidentAttachmentStore {
+         }
+     }
+ 
++    File decryptVideoForReview(
++        IncidentAttachment requested,
++        String reviewSessionId
++    ) throws StoreException {
++        synchronized (STORE_LOCK) {
++            requireUuid(reviewSessionId);
++            if (
++                requested == null ||
++                !requested.isReviewableVideo() ||
++                !IncidentMediaReviewSession.owns(
++                    reviewSessionId,
++                    requested.noteId,
++                    requested.id
++                )
++            ) {
++                throw new StoreException();
++            }
++            File target = videoReviewFile(reviewSessionId);
++            File pending = videoReviewPendingFile(reviewSessionId);
++            if (target.exists() || pending.exists()) throw new StoreException();
++            try (FileOutputStream output = new FileOutputStream(pending, false)) {
++                writeDecryptedLocked(requested, output);
++                output.flush();
++                output.getFD().sync();
++                if (
++                    pending.length() != requested.byteCount ||
++                    pending.length() <= 0L ||
++                    pending.length() > IncidentAttachment.MAX_BYTES
++                ) {
++                    throw new StoreException();
++                }
++                Os.rename(pending.getAbsolutePath(), target.getAbsolutePath());
++                return target;
++            } catch (Exception exception) {
++                boolean cleanupConfirmed =
++                    deleteConfirmed(pending) && deleteConfirmed(target);
++                if (!cleanupConfirmed) IncidentMediaReviewSession.markCleanupFailed();
++                throw new StoreException();
++            }
++        }
++    }
++
+     byte[] readPhotoForReview(
+         IncidentAttachment requested,
+         String reviewSessionId
+@@ -396,7 +440,7 @@ final class EncryptedIncidentAttachmentStore {
+                         context.getCacheDir().getCanonicalFile()
+                     ) ||
+                     !file.getName().startsWith(REVIEW_PREFIX) ||
+-                    !file.getName().endsWith(REVIEW_SUFFIX)
++                    !isFinalReviewFileName(file.getName())
+                 ) {
+                     throw new StoreException();
+                 }
+@@ -579,7 +623,12 @@ final class EncryptedIncidentAttachmentStore {
+     private void purgeAbandonedReviewPlaintextLocked() throws StoreException {
+         File[] files = context.getCacheDir().listFiles(
+             (parent, name) -> name.startsWith(REVIEW_PREFIX) &&
+-                (name.endsWith(REVIEW_SUFFIX) || name.endsWith(REVIEW_PENDING_SUFFIX))
++                (
++                    name.endsWith(REVIEW_SUFFIX) ||
++                    name.endsWith(REVIEW_PENDING_SUFFIX) ||
++                    name.endsWith(VIDEO_REVIEW_SUFFIX) ||
++                    name.endsWith(VIDEO_REVIEW_PENDING_SUFFIX)
++                )
+         );
+         if (files == null) {
+             IncidentMediaReviewSession.markCleanupFailed();
+@@ -619,11 +668,52 @@ final class EncryptedIncidentAttachmentStore {
+         );
+     }
+ 
++    private File videoReviewFile(String sessionId) throws StoreException {
++        requireUuid(sessionId);
++        return new File(
++            context.getCacheDir(),
++            REVIEW_PREFIX + sessionId + VIDEO_REVIEW_SUFFIX
++        );
++    }
++
++    private File videoReviewPendingFile(String sessionId) throws StoreException {
++        requireUuid(sessionId);
++        return new File(
++            context.getCacheDir(),
++            REVIEW_PREFIX + sessionId + VIDEO_REVIEW_PENDING_SUFFIX
++        );
++    }
++
++    private static boolean isFinalReviewFileName(String name) {
++        if (name == null || !name.startsWith(REVIEW_PREFIX)) return false;
++        try {
++            String sessionId = reviewSessionIdFromFileName(name, false);
++            requireUuid(sessionId);
++            return true;
++        } catch (StoreException exception) {
++            return false;
++        }
++    }
++
+     private static String reviewSessionIdFromFile(File file) throws StoreException {
+-        String name = file.getName();
++        if (file == null) throw new StoreException();
++        return reviewSessionIdFromFileName(file.getName(), true);
++    }
++
++    private static String reviewSessionIdFromFileName(
++        String name,
++        boolean allowPending
++    ) throws StoreException {
++        if (name == null || !name.startsWith(REVIEW_PREFIX)) {
++            throw new StoreException();
++        }
+         String suffix;
+-        if (name.endsWith(REVIEW_PENDING_SUFFIX)) {
++        if (allowPending && name.endsWith(VIDEO_REVIEW_PENDING_SUFFIX)) {
++            suffix = VIDEO_REVIEW_PENDING_SUFFIX;
++        } else if (allowPending && name.endsWith(REVIEW_PENDING_SUFFIX)) {
+             suffix = REVIEW_PENDING_SUFFIX;
++        } else if (name.endsWith(VIDEO_REVIEW_SUFFIX)) {
++            suffix = VIDEO_REVIEW_SUFFIX;
+         } else if (name.endsWith(REVIEW_SUFFIX)) {
+             suffix = REVIEW_SUFFIX;
+         } else {
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentAttachment.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentAttachment.java
+index 791aeb4..b7ccf4a 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentAttachment.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentAttachment.java
+@@ -12,6 +12,7 @@ final class IncidentAttachment {
+     static final String KIND_PICKED_FILE = "picked_file";
+     static final String KIND_FOREGROUND_AUDIO_CAPTURE = "foreground_audio_capture";
+     static final String KIND_FOREGROUND_PHOTO_CAPTURE = "foreground_photo_capture";
++    static final String KIND_FOREGROUND_VIDEO_CAPTURE = "foreground_video_capture";
+     static final long MAX_BYTES = 16L * 1024L * 1024L;
+     static final int MAX_DISPLAY_NAME_LENGTH = 120;
+ 
+@@ -127,13 +128,19 @@ final class IncidentAttachment {
+             "image/jpeg".equals(mimeType);
+     }
+ 
++    boolean isReviewableVideo() {
++        return KIND_FOREGROUND_VIDEO_CAPTURE.equals(kind) &&
++            "video/mp4".equals(mimeType);
++    }
++
+     boolean isReviewableMedia() {
+-        return isReviewableAudio() || isReviewablePhoto();
++        return isReviewableAudio() || isReviewablePhoto() || isReviewableVideo();
+     }
+ 
+     static String extensionFor(String mimeType) {
+         switch (mimeType) {
+             case "audio/mp4": return ".m4a";
++            case "video/mp4": return ".mp4";
+             case "image/jpeg": return ".jpg";
+             case "image/png": return ".png";
+             case "image/webp": return ".webp";
+@@ -155,7 +162,8 @@ final class IncidentAttachment {
+             !KIND_AUDIO_LAB_COPY.equals(value) &&
+             !KIND_PICKED_FILE.equals(value) &&
+             !KIND_FOREGROUND_AUDIO_CAPTURE.equals(value) &&
+-            !KIND_FOREGROUND_PHOTO_CAPTURE.equals(value)
++            !KIND_FOREGROUND_PHOTO_CAPTURE.equals(value) &&
++            !KIND_FOREGROUND_VIDEO_CAPTURE.equals(value)
+         ) {
+             throw new IllegalArgumentException("invalid attachment kind");
+         }
+@@ -177,6 +185,10 @@ final class IncidentAttachment {
+             if (!"image/jpeg".equals(normalized)) {
+                 throw new IllegalArgumentException("invalid foreground photo type");
+             }
++        } else if (KIND_FOREGROUND_VIDEO_CAPTURE.equals(kind)) {
++            if (!"video/mp4".equals(normalized)) {
++                throw new IllegalArgumentException("invalid foreground video type");
++            }
+         } else if (!isPickedMimeType(normalized)) {
+             throw new IllegalArgumentException("unsupported picked type");
+         }
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
+index 876c399..b325728 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java
+@@ -153,6 +153,9 @@ final class IncidentPackExporter {
+         if (IncidentAttachment.KIND_FOREGROUND_PHOTO_CAPTURE.equals(attachment.kind)) {
+             return "SYSTEM_CAMERA_RETURNED_PREVIEW_OWNER_ACCEPTED";
+         }
++        if (IncidentAttachment.KIND_FOREGROUND_VIDEO_CAPTURE.equals(attachment.kind)) {
++            return "APP_FOREGROUND_VIDEO_OWNER_STARTED";
++        }
+         return "USER_SELECTED_COPY";
+     }
+ 

@@ -1,0 +1,22 @@
+diff --git a/qa/manifest.yaml b/qa/manifest.yaml
+index 832f0c6..ed641e9 100644
+--- a/qa/manifest.yaml
++++ b/qa/manifest.yaml
+@@ -54,7 +54,7 @@
+       "release_evidence": false
+     },
+     {
+-      "command": "unshare -n tools/bootstrap/bootstrap.sh --offline",
++      "command": "unshare -Urn -- tools/bootstrap/bootstrap.sh --offline",
+       "scope": "FND-002 genuine-offline Ubuntu warm-cache bootstrap",
+       "environment": "root-created isolated network namespace; external probe must fail",
+       "release_evidence": false
+@@ -66,7 +66,7 @@
+       "release_evidence": false
+     },
+     {
+-      "command": "wsl.exe -d Ubuntu-24.04 -u root --exec sh tools/bootstrap/accept-linux.sh <git-bundle> <absolute-output>",
++      "command": "wsl.exe -d Ubuntu-24.04 --exec sh tools/bootstrap/accept-linux.sh <source-repository> <absolute-output>",
+       "scope": "FND-002 disposable Ubuntu 24.04 x64 cold-cache, network-isolated offline and idempotency acceptance",
+       "environment": "WSL 2 Ubuntu 24.04; empty tool/cache directories; sanitized PATH; unshare network namespace",
+       "release_evidence": false

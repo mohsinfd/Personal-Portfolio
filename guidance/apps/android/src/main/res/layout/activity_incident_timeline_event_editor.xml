@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_event_editor_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/page_background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
+        <TextView android:id="@+id/incident_event_editor_title" style="@style/ScreenTitle" />
+        <TextView style="@style/CautionText" android:text="@string/incident_timeline_explicit_save_notice" />
+        <TextView android:id="@+id/incident_event_editor_status" style="@style/CautionText" android:accessibilityLiveRegion="assertive" android:visibility="gone" />
+        <TextView style="@style/SectionTitle" android:text="@string/incident_timeline_event_time_label" />
+        <Button android:id="@+id/incident_event_editor_date" style="@style/SecondaryButton" android:minHeight="56dp" android:saveEnabled="false" />
+        <Button android:id="@+id/incident_event_editor_time" style="@style/SecondaryButton" android:minHeight="56dp" android:saveEnabled="false" />
+        <TextView style="@style/SectionTitle" android:labelFor="@id/incident_event_editor_text" android:text="@string/incident_timeline_event_text_label" />
+        <EditText android:id="@+id/incident_event_editor_text" style="@style/PrivateNoteInput" android:autofillHints="" android:hint="@string/incident_timeline_event_text_hint" android:maxLength="1000" android:minHeight="144dp" />
+        <Button android:id="@+id/incident_event_editor_save" style="@style/PrototypeButton" android:minHeight="56dp" android:text="@string/incident_timeline_save_event" />
+        <Button android:id="@+id/incident_event_editor_cancel" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/cancel_private_note" />
+    </LinearLayout>
+</ScrollView>

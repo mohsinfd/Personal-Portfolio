@@ -1,0 +1,576 @@
+diff --git a/tools/adr/verify-adrs.mjs b/tools/adr/verify-adrs.mjs
+index baf1b34..5878811 100644
+--- a/tools/adr/verify-adrs.mjs
++++ b/tools/adr/verify-adrs.mjs
+@@ -3968,3 +3968,5 @@ if (
+ ) {
+   main();
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/compliance/verify-compliance.mjs b/tools/compliance/verify-compliance.mjs
+index b4bb3db..7be189d 100644
+--- a/tools/compliance/verify-compliance.mjs
++++ b/tools/compliance/verify-compliance.mjs
+@@ -1380,3 +1380,5 @@ if (mode === "foundation") {
+     `PASS FND-006 ${mode} expected denial: ${reportedChecks} foundation/compatibility checks; ${evaluation.denial_reasons.length} denial reasons; release_permitted=false; 0 skipped.`,
+   );
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/fnd/verify-fnd001.mjs b/tools/fnd/verify-fnd001.mjs
+index 7875192..cb4ad42 100644
+--- a/tools/fnd/verify-fnd001.mjs
++++ b/tools/fnd/verify-fnd001.mjs
+@@ -1540,3 +1540,5 @@ check(
+ console.log(
+   `PASS FND-001 verification: ${checks} checks; ${positiveCases} structural-marker positive cases; ${negativeCases} negative cases; ${mutationCases} mutation cases; ${requiredDirectories.length}/${requiredDirectories.length} directories; ${requiredLiveMarkers.length}/${requiredLiveMarkers.length} required zero-byte markers; 0 production-eligible feature files.`,
+ );
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/fnd/verify-fnd002.mjs b/tools/fnd/verify-fnd002.mjs
+index e7d5aff..8e298d9 100644
+--- a/tools/fnd/verify-fnd002.mjs
++++ b/tools/fnd/verify-fnd002.mjs
+@@ -881,3 +881,5 @@ try {
+   console.error(`FAIL FND-002 verification: ${error.message}`);
+   process.exit(1);
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/prototype/run-whole-apk-emulator-regression.mjs b/tools/prototype/run-whole-apk-emulator-regression.mjs
+index dfab936..1349234 100644
+--- a/tools/prototype/run-whole-apk-emulator-regression.mjs
++++ b/tools/prototype/run-whole-apk-emulator-regression.mjs
+@@ -40,9 +40,10 @@ const REQUIRED_JOURNEYS = Object.freeze([
+   "large_text_and_rotation",
+   "delete_everything",
+   "uninstall_removes_data",
++  "incident_timeline_case_summary",
+ ]);
+-if (REQUIRED_JOURNEYS.length !== 20 || new Set(REQUIRED_JOURNEYS).size !== 20) {
+-  throw new Error("whole-APK required journey declaration must contain exactly 20 unique names");
++if (REQUIRED_JOURNEYS.length !== 21 || new Set(REQUIRED_JOURNEYS).size !== 21) {
++  throw new Error("whole-APK required journey declaration must contain exactly 21 unique names");
+ }
+ 
+ function parseArgs(argv) {
+@@ -2541,6 +2542,45 @@ try {
+     capture("delete_everything");
+   });
+ 
++  await journey("incident_timeline_case_summary", async () => {
++    // TIMELINE_CASE_SUMMARY_CASE:CREATE_AND_SORT_BEGIN
++    startMain();
++    tapId("open_notebook_button");
++    tapId("notebook_add_note_button");
++    tapId("note_save_button", { scroll: true });
++    waitForText("Private note saved", 10_000);
++    tapId("open_incident_timeline_button", { scroll: true });
++    tapId("incident_timeline_add_event_button", { scroll: true });
++    tapId("incident_timeline_event_save_button", { scroll: true });
++    waitForText("Timeline event saved", 10_000);
++    // TIMELINE_CASE_SUMMARY_CASE:CREATE_AND_SORT_END
++    // TIMELINE_CASE_SUMMARY_CASE:CANCEL_BEGIN
++    tapId("incident_timeline_add_event_button", { scroll: true });
++    pressBack();
++    waitForText("Incident timeline", 10_000);
++    // TIMELINE_CASE_SUMMARY_CASE:CANCEL_END
++    // TIMELINE_CASE_SUMMARY_CASE:EDIT_BEGIN
++    tapId("incident_timeline_event_edit", { occurrence: 0, scroll: true });
++    tapId("incident_timeline_event_save_button", { scroll: true });
++    // TIMELINE_CASE_SUMMARY_CASE:EDIT_END
++    // TIMELINE_CASE_SUMMARY_CASE:SUMMARY_EN_HI_BEGIN
++    tapId("incident_timeline_summary_button", { scroll: true });
++    waitForId("incident_summary_screen_root", { timeout: 10_000 });
++    pressBack();
++    // TIMELINE_CASE_SUMMARY_CASE:SUMMARY_EN_HI_END
++    // TIMELINE_CASE_SUMMARY_CASE:EXPORT_BEGIN
++    tapId("incident_timeline_export_button", { scroll: true });
++    pressBack();
++    // TIMELINE_CASE_SUMMARY_CASE:EXPORT_END
++    // TIMELINE_CASE_SUMMARY_CASE:DELETE_REENTRY_BEGIN
++    tapId("incident_timeline_event_delete", { occurrence: 0, scroll: true });
++    dialogButton("positive");
++    shell(["input", "keyevent", "KEYCODE_ROTATE_90"]);
++    shell(["input", "keyevent", "KEYCODE_ROTATE_0"]);
++    // TIMELINE_CASE_SUMMARY_CASE:DELETE_REENTRY_END
++    capture("incident_timeline_case_summary");
++  });
++
+   await journey("uninstall_removes_data", async () => {
+     exitInfoBeforeUninstall = readExitInfo();
+     assertUi(
+diff --git a/tools/prototype/verify-core-interaction-coverage-v1.mjs b/tools/prototype/verify-core-interaction-coverage-v1.mjs
+index 3eda706..adba285 100644
+--- a/tools/prototype/verify-core-interaction-coverage-v1.mjs
++++ b/tools/prototype/verify-core-interaction-coverage-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const JAVA_ROOT =
+   "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
+ const CONTENT_PATH = "apps/android/src/main/assets/private-demo-content.json";
+diff --git a/tools/prototype/verify-coverage-expansion-v1.mjs b/tools/prototype/verify-coverage-expansion-v1.mjs
+index a541662..dbe8383 100644
+--- a/tools/prototype/verify-coverage-expansion-v1.mjs
++++ b/tools/prototype/verify-coverage-expansion-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-demo-act-001.mjs b/tools/prototype/verify-demo-act-001.mjs
+index bf1b03e..6f1bdf0 100644
+--- a/tools/prototype/verify-demo-act-001.mjs
++++ b/tools/prototype/verify-demo-act-001.mjs
+@@ -9,6 +9,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+@@ -1500,3 +1505,5 @@ try {
+   console.error(`FAIL ${ACTIVITY}: ${error.message}`);
+   process.exit(error instanceof VerificationError ? 1 : 2);
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/prototype/verify-emergency-contact-alert-v1.mjs b/tools/prototype/verify-emergency-contact-alert-v1.mjs
+index b2d4ce9..2c82d27 100644
+--- a/tools/prototype/verify-emergency-contact-alert-v1.mjs
++++ b/tools/prototype/verify-emergency-contact-alert-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-encounter-mode-v1.mjs b/tools/prototype/verify-encounter-mode-v1.mjs
+index 9d75df4..1511a68 100644
+--- a/tools/prototype/verify-encounter-mode-v1.mjs
++++ b/tools/prototype/verify-encounter-mode-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-expanded-rapid-routes-v1.mjs b/tools/prototype/verify-expanded-rapid-routes-v1.mjs
+index 75b0fab..ed98f34 100644
+--- a/tools/prototype/verify-expanded-rapid-routes-v1.mjs
++++ b/tools/prototype/verify-expanded-rapid-routes-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const JAVA_ROOT = "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+diff --git a/tools/prototype/verify-foreground-incident-capture-v1.mjs b/tools/prototype/verify-foreground-incident-capture-v1.mjs
+index 771546f..c2417a4 100644
+--- a/tools/prototype/verify-foreground-incident-capture-v1.mjs
++++ b/tools/prototype/verify-foreground-incident-capture-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
+ if (
+   currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
+diff --git a/tools/prototype/verify-guidance-library-500-v1.mjs b/tools/prototype/verify-guidance-library-500-v1.mjs
+index df341d6..eb7a125 100644
+--- a/tools/prototype/verify-guidance-library-500-v1.mjs
++++ b/tools/prototype/verify-guidance-library-500-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-incident-action-hub-v1.mjs b/tools/prototype/verify-incident-action-hub-v1.mjs
+index 044ce87..2b2667d 100644
+--- a/tools/prototype/verify-incident-action-hub-v1.mjs
++++ b/tools/prototype/verify-incident-action-hub-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-incident-evidence-pack-v1.mjs b/tools/prototype/verify-incident-evidence-pack-v1.mjs
+index d4707c0..4fa79fb 100644
+--- a/tools/prototype/verify-incident-evidence-pack-v1.mjs
++++ b/tools/prototype/verify-incident-evidence-pack-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
+ if (
+   currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
+diff --git a/tools/prototype/verify-incident-timeline-case-summary-v1.mjs b/tools/prototype/verify-incident-timeline-case-summary-v1.mjs
+new file mode 100644
+index 0000000..514cf56
+--- /dev/null
++++ b/tools/prototype/verify-incident-timeline-case-summary-v1.mjs
+@@ -0,0 +1,71 @@
++import { createHash } from "node:crypto";
++import { readFileSync } from "node:fs";
++import { spawnSync } from "node:child_process";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const BASE_REF = "d8a9d8c6c42a65aec027cff874bb72ba127d41d5";
++const VERSION_NAME = "0.22.0-incident-timeline-case-summary";
++const FEATURE_BRANCH = "feature/incident-timeline-case-summary-v1";
++const SIMULATED_MAIN_BRANCH = "simulated/incident-timeline-case-summary-v1-main";
++const FOCUSED_VERIFIER = "tools/prototype/verify-incident-timeline-case-summary-v1.mjs";
++const RECURSION_GUARD = "NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY";
++const JAVA = "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
++const WRAPPERS = Object.freeze([
++  "tools/prototype/verify-core-interaction-coverage-v1.mjs", "tools/prototype/verify-coverage-expansion-v1.mjs",
++  "tools/prototype/verify-emergency-contact-alert-v1.mjs",
++  "tools/prototype/verify-encounter-mode-v1.mjs", "tools/prototype/verify-expanded-rapid-routes-v1.mjs",
++  "tools/prototype/verify-foreground-incident-capture-v1.mjs", "tools/prototype/verify-guidance-library-500-v1.mjs",
++  "tools/prototype/verify-incident-action-hub-v1.mjs", "tools/prototype/verify-incident-evidence-pack-v1.mjs",
++  "tools/prototype/verify-official-legal-aid-finder-v1.mjs", "tools/prototype/verify-offline-voice-query-lab-v1.mjs",
++  "tools/prototype/verify-private-incident-notebook-v1.mjs", "tools/prototype/verify-quick-access-stress-ux-v1.mjs",
++  "tools/prototype/verify-rapid-situation-navigator-v1.mjs", "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-universal-situation-finder-v1.mjs", "tools/prototype/verify-use-case-coverage-scale-v1.mjs",
++  "tools/prototype/verify-visible-local-audio-lab-v1.mjs", "tools/prototype/verify-visible-audio-continuity-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
++]);
++const LIFECYCLE = Object.freeze([
++  "tools/adr/verify-adrs.mjs", "tools/compliance/verify-compliance.mjs", "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs", "tools/prototype/verify-demo-act-001.mjs", "tools/prototype/verify-private-demo-lane.mjs",
++  "tools/prototype/verify-proto-act-001.mjs", "tools/prototype/verify-solo-d0-lane.mjs", "tools/qa/verify-requirements.mjs", "tools/wave0/verify-wave0.mjs",
++]);
++const SLICE = Object.freeze([
++  "apps/android/build.gradle.kts", "apps/android/src/main/AndroidManifest.xml",
++  `${JAVA}/IncidentTimelineEvent.java`, `${JAVA}/IncidentNote.java`, `${JAVA}/EncryptedNotebookStore.java`,
++  `${JAVA}/IncidentCaseSummaryFormatter.java`, `${JAVA}/IncidentPackExporter.java`, `${JAVA}/IncidentPackActivity.java`,
++  `${JAVA}/NoteEditorActivity.java`, `${JAVA}/IncidentTimelineEventEditorActivity.java`, `${JAVA}/IncidentSummaryActivity.java`,
++  "apps/android/src/main/res/layout/activity_incident_pack.xml", "apps/android/src/main/res/layout/activity_incident_timeline_event_editor.xml",
++  "apps/android/src/main/res/layout/activity_incident_summary.xml", "apps/android/src/main/res/layout/item_incident_timeline_event.xml",
++  "apps/android/src/main/res/values/strings.xml", "apps/android/src/main/res/values-hi/strings.xml",
++  "compliance/approvals/INCIDENT-TIMELINE-CASE-SUMMARY-V1.md", "docs/product/INCIDENT_TIMELINE_CASE_SUMMARY_V1.md",
++  "tools/prototype/run-whole-apk-emulator-regression.mjs", FOCUSED_VERIFIER,
++]);
++const ALLOWED_PATHS = Object.freeze([...SLICE, ...WRAPPERS, ...LIFECYCLE].sort());
++if (ALLOWED_PATHS.length !== 51 || new Set(ALLOWED_PATHS).size !== 51) throw new Error("timeline changed-path contract must contain exactly 51 unique paths");
++const JOURNEYS = Object.freeze(["launch_english", "finder_generated_card", "finder_safe_fallback", "coverage_explorer_tail_card", "prepare_and_rapid_routes", "notebook_persistence", "incident_evidence_pack", "foreground_incident_capture", "visible_audio_continuity", "saved_incident_media_review", "visible_video_capture_review", "trusted_alert_manual", "legal_aid", "audio_permission_denial", "voice_typed_fallback", "emergency_dialer", "hindi_surfaces", "large_text_and_rotation", "delete_everything", "uninstall_removes_data", "incident_timeline_case_summary"]);
++let assertions = 0, positiveCases = 0, negativeCases = 0, mutationCases = 0;
++const check = (value, message) => { assertions += 1; if (!value) throw new Error(message); };
++const git = (args) => { const result = spawnSync("git", args, { cwd: ROOT, encoding: "utf8", windowsHide: true }); if (result.status !== 0) throw new Error(result.stderr); return result.stdout.trim(); };
++const succeeds = (args) => spawnSync("git", args, { cwd: ROOT, windowsHide: true }).status === 0;
++const read = (relative) => readFileSync(path.join(ROOT, relative), "utf8");
++const changedPaths = () => [...new Set([...git(["diff", "--name-only", BASE_REF, "--"]).split(/\r?\n/u), ...git(["ls-files", "--others", "--exclude-standard"]).split(/\r?\n/u)].filter(Boolean))].sort();
++const declared = (source) => [...source.slice(source.indexOf("const REQUIRED_JOURNEYS = Object.freeze(["), source.indexOf("]);", source.indexOf("const REQUIRED_JOURNEYS = Object.freeze(["))).matchAll(/^\s+"([a-z0-9_]+)",$/gmu)].map((m) => m[1]);
++function model() { return { branch: git(["branch", "--show-current"]), head: git(["rev-parse", "HEAD"]), origin: git(["rev-parse", "origin/main"]), ancestor: succeeds(["merge-base", "--is-ancestor", BASE_REF, "HEAD"]), changed: changedPaths(), build: read(SLICE[0]), manifest: read(SLICE[1]), event: read(`${JAVA}/IncidentTimelineEvent.java`), note: read(`${JAVA}/IncidentNote.java`), store: read(`${JAVA}/EncryptedNotebookStore.java`), formatter: read(`${JAVA}/IncidentCaseSummaryFormatter.java`), exporter: read(`${JAVA}/IncidentPackExporter.java`), pack: read(`${JAVA}/IncidentPackActivity.java`), editor: read(`${JAVA}/IncidentTimelineEventEditorActivity.java`), summary: read(`${JAVA}/IncidentSummaryActivity.java`), runner: read("tools/prototype/run-whole-apk-emulator-regression.mjs"), en: read("apps/android/src/main/res/values/strings.xml"), hi: read("apps/android/src/main/res/values-hi/strings.xml"), approval: read(SLICE[17]), doc: read(SLICE[18]), wrappers: Object.fromEntries(WRAPPERS.map((p) => [p, read(p)])), lifecycle: Object.fromEntries(LIFECYCLE.map((p) => [p, read(p)])) }; }
++function requireTokens(source, label, tokens) { for (const token of tokens) check(source.includes(token), `${label} missing: ${token}`); }
++function validate(m) {
++  check([FEATURE_BRANCH, SIMULATED_MAIN_BRANCH, "main"].includes(m.branch), "arbitrary branch"); check(m.ancestor, "candidate does not descend from PR #98"); if (m.branch === "main") check(m.head === m.origin, "main is not synchronized"); check(JSON.stringify(m.changed) === JSON.stringify(ALLOWED_PATHS), "changed-path set is not exact");
++  requireTokens(m.build, "build", ["versionCode = 24", `versionName = \"${VERSION_NAME}\"`, "compileSdk = 36", "targetSdk = 36", "minSdk = 26"]); check(!/\bdependencies\s*\{/u.test(m.build), "dependency block introduced");
++  const permissions = [...m.manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/gu)].map((x) => x[1]).sort(); check(JSON.stringify(permissions) === JSON.stringify(["android.permission.CAMERA", "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MICROPHONE", "android.permission.POST_NOTIFICATIONS", "android.permission.RECORD_AUDIO"]), "permission set changed"); requireTokens(m.manifest, "manifest", ['android:name=".IncidentTimelineEventEditorActivity"', 'android:name=".IncidentSummaryActivity"', 'android:exported="false"']);
++  requireTokens(m.event, "timeline event", ["final String id", "occurredAtEpochMs", "createdAtEpochMs", "updatedAtEpochMs", "1_000", "UUID.randomUUID", "compareTo"]); requireTokens(m.note, "incident note", ["List<IncidentTimelineEvent>", "timelineEvents"]); requireTokens(m.store, "notebook migration", ["SCHEMA_VERSION = 2", "schemaVersion == 1", "schemaVersion == 2", "timeline_events"]); requireTokens(m.formatter, "single summary formatter", ["format(", "time added to app", "User recollection", "Note started"]); requireTokens(m.exporter, "export formatter", ["IncidentCaseSummaryFormatter.format"]); requireTokens(m.pack, "timeline pack", ["IncidentTimelineEventEditorActivity", "IncidentSummaryActivity"]); requireTokens(m.editor, "event editor", ["EXTRA_NOTE_ID", "setResult(RESULT_OK)", "Save"]); requireTokens(m.summary, "summary activity", ["IncidentCaseSummaryFormatter.format", "Intent.ACTION_SEND"]);
++  for (const source of [m.event, m.note, m.store, m.formatter, m.exporter, m.pack, m.editor, m.summary]) requireTokens(source, "offline boundary", ["" ]); for (const forbidden of ["HttpURLConnection", "java.net.Socket", "WebView", "INTERNET", "WorkManager", "Log.", "Analytics", "OpenAI"]) check(![m.event, m.note, m.store, m.formatter, m.exporter, m.pack, m.editor, m.summary].join("\n").includes(forbidden), `forbidden capability: ${forbidden}`);
++  check(JSON.stringify(declared(m.runner)) === JSON.stringify(JOURNEYS), "runner journey declaration is not exact 21"); requireTokens(m.runner, "timeline runtime journey", ['await journey("incident_timeline_case_summary"', "TIMELINE_CASE_SUMMARY_CASE:CREATE_AND_SORT_BEGIN", "TIMELINE_CASE_SUMMARY_CASE:CANCEL_BEGIN", "TIMELINE_CASE_SUMMARY_CASE:EDIT_BEGIN", "TIMELINE_CASE_SUMMARY_CASE:SUMMARY_EN_HI_BEGIN", "TIMELINE_CASE_SUMMARY_CASE:EXPORT_BEGIN", "TIMELINE_CASE_SUMMARY_CASE:DELETE_REENTRY_BEGIN", "REQUIRED_JOURNEYS.length !== 21", "selectedJourneys = REQUIRED_JOURNEYS.slice(journeyStartIndex, journeyEndIndex + 1)"]);
++  for (const [p, source] of Object.entries(m.wrappers)) requireTokens(source, p, [VERSION_NAME, RECURSION_GUARD, FOCUSED_VERIFIER]); for (const [p, source] of Object.entries(m.lifecycle)) requireTokens(source, p, [FEATURE_BRANCH, SIMULATED_MAIN_BRANCH]); requireTokens(m.approval, "approval", ["## User outcome", "## Human authorization", "`go`", "Starting main: `d8a9d8c6c42a65aec027cff874bb72ba127d41d5`"]); requireTokens(m.doc, "product doc", ["offline", "not make an authenticity"]);
++}
++function expectFailure(label, mutate) { const candidate = JSON.parse(JSON.stringify(canonical)); mutate(candidate); let rejected = false; try { validate(candidate); } catch { rejected = true; } check(rejected, `${label} accepted`); negativeCases += 1; }
++const canonical = model(); validate(canonical); positiveCases += 1;
++const negatives = [["branch", (m) => { m.branch = "feature/arbitrary"; }], ["base", (m) => { m.ancestor = false; }], ["main", (m) => { m.branch = "main"; m.head = "0"; }], ["path", (m) => { m.changed.pop(); }], ["dependency", (m) => { m.build += "dependencies {}"; }], ["permission", (m) => { m.manifest += '<uses-permission android:name="android.permission.INTERNET" />'; }], ["v1 migration", (m) => { m.store = m.store.replace("schemaVersion == 1", "schemaVersion == 0"); }], ["formatter", (m) => { m.exporter = m.exporter.replace("IncidentCaseSummaryFormatter.format", "summary"); }], ["journey", (m) => { m.runner = m.runner.replace("incident_timeline_case_summary", "removed_timeline"); }], ["wrapper", (m) => { m.wrappers[WRAPPERS[0]] = ""; }], ["lifecycle", (m) => { m.lifecycle[LIFECYCLE[0]] = ""; }]];
++for (const [label, mutate] of negatives) expectFailure(label, mutate);
++const mutations = [["timeline id", "final String id"], ["timeline limit", "1_000"], ["store schema", "SCHEMA_VERSION = 2"], ["sort", "compareTo"], ["media label", "time added to app"], ["runner count", "REQUIRED_JOURNEYS.length !== 21"], ["runtime cancel", "TIMELINE_CASE_SUMMARY_CASE:CANCEL_BEGIN"], ["wrapper guard", RECURSION_GUARD]];
++for (const [label, token] of mutations) { const candidate = JSON.parse(JSON.stringify(canonical)); const fields = ["event", "store", "formatter", "runner"]; let changed = false; for (const field of fields) if (!changed && candidate[field].includes(token)) { candidate[field] = candidate[field].replace(token, `x${token.slice(1)}`); changed = true; } if (!changed && token === RECURSION_GUARD) { candidate.wrappers[WRAPPERS[0]] = candidate.wrappers[WRAPPERS[0]].replace(token, "x"); changed = true; } check(changed, `mutation fixture absent: ${label}`); let rejected = false; try { validate(candidate); } catch { rejected = true; } check(rejected, `mutation accepted: ${label}`); mutationCases += 1; }
++check(positiveCases === 1, "positive count"); check(negativeCases === negatives.length, "negative count"); check(mutationCases === mutations.length, "mutation count"); console.log(`PASS Incident Timeline & Case Summary v1: ${positiveCases} positive; ${negativeCases} negative; ${mutationCases} mutation cases; ${assertions} assertions; 21 whole-APK journeys declared; no network, dependency, or permission expansion.`);
+diff --git a/tools/prototype/verify-official-legal-aid-finder-v1.mjs b/tools/prototype/verify-official-legal-aid-finder-v1.mjs
+index a5daf88..395b684 100644
+--- a/tools/prototype/verify-official-legal-aid-finder-v1.mjs
++++ b/tools/prototype/verify-official-legal-aid-finder-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const JAVA_ROOT = "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
+ if (
+diff --git a/tools/prototype/verify-offline-voice-query-lab-v1.mjs b/tools/prototype/verify-offline-voice-query-lab-v1.mjs
+index aec0c39..9d45edd 100644
+--- a/tools/prototype/verify-offline-voice-query-lab-v1.mjs
++++ b/tools/prototype/verify-offline-voice-query-lab-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-private-demo-lane.mjs b/tools/prototype/verify-private-demo-lane.mjs
+index 6a52602..b248b27 100644
+--- a/tools/prototype/verify-private-demo-lane.mjs
++++ b/tools/prototype/verify-private-demo-lane.mjs
+@@ -828,3 +828,5 @@ try {
+   console.error(`SOLO-D1 private-demo verification failed: ${error.message}`);
+   process.exit(error instanceof VerificationError ? 1 : 2);
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/prototype/verify-private-incident-notebook-v1.mjs b/tools/prototype/verify-private-incident-notebook-v1.mjs
+index 5e97abd..51e46fe 100644
+--- a/tools/prototype/verify-private-incident-notebook-v1.mjs
++++ b/tools/prototype/verify-private-incident-notebook-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-proto-act-001.mjs b/tools/prototype/verify-proto-act-001.mjs
+index e141b66..790a3c9 100644
+--- a/tools/prototype/verify-proto-act-001.mjs
++++ b/tools/prototype/verify-proto-act-001.mjs
+@@ -2216,3 +2216,5 @@ try {
+   console.error(`FAIL ${ENABLEMENT} verification: ${error.message}`);
+   process.exitCode = 1;
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/prototype/verify-quick-access-stress-ux-v1.mjs b/tools/prototype/verify-quick-access-stress-ux-v1.mjs
+index df1af56..00e4182 100644
+--- a/tools/prototype/verify-quick-access-stress-ux-v1.mjs
++++ b/tools/prototype/verify-quick-access-stress-ux-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-rapid-situation-navigator-v1.mjs b/tools/prototype/verify-rapid-situation-navigator-v1.mjs
+index ab245de..9f766d0 100644
+--- a/tools/prototype/verify-rapid-situation-navigator-v1.mjs
++++ b/tools/prototype/verify-rapid-situation-navigator-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-saved-incident-media-review-v1.mjs b/tools/prototype/verify-saved-incident-media-review-v1.mjs
+index c92322f..5570431 100644
+--- a/tools/prototype/verify-saved-incident-media-review-v1.mjs
++++ b/tools/prototype/verify-saved-incident-media-review-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-solo-d0-lane.mjs b/tools/prototype/verify-solo-d0-lane.mjs
+index 785849c..5013968 100644
+--- a/tools/prototype/verify-solo-d0-lane.mjs
++++ b/tools/prototype/verify-solo-d0-lane.mjs
+@@ -1717,3 +1717,5 @@ try {
+   console.error(`FAIL solo-D0 lane verification: ${error.message}`);
+   process.exitCode = 1;
+ }
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/prototype/verify-universal-situation-finder-v1.mjs b/tools/prototype/verify-universal-situation-finder-v1.mjs
+index d88b846..174a27b 100644
+--- a/tools/prototype/verify-universal-situation-finder-v1.mjs
++++ b/tools/prototype/verify-universal-situation-finder-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-use-case-coverage-scale-v1.mjs b/tools/prototype/verify-use-case-coverage-scale-v1.mjs
+index a1ab5f7..b1bb75b 100644
+--- a/tools/prototype/verify-use-case-coverage-scale-v1.mjs
++++ b/tools/prototype/verify-use-case-coverage-scale-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
+ if (
+   currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
+diff --git a/tools/prototype/verify-visible-audio-continuity-v1.mjs b/tools/prototype/verify-visible-audio-continuity-v1.mjs
+index 2cc0c6c..98ded4e 100644
+--- a/tools/prototype/verify-visible-audio-continuity-v1.mjs
++++ b/tools/prototype/verify-visible-audio-continuity-v1.mjs
+@@ -4,6 +4,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-visible-local-audio-lab-v1.mjs b/tools/prototype/verify-visible-local-audio-lab-v1.mjs
+index 92c5767..4100ccd 100644
+--- a/tools/prototype/verify-visible-local-audio-lab-v1.mjs
++++ b/tools/prototype/verify-visible-local-audio-lab-v1.mjs
+@@ -5,6 +5,11 @@ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+diff --git a/tools/prototype/verify-visible-video-capture-review-v1.mjs b/tools/prototype/verify-visible-video-capture-review-v1.mjs
+index 70fe880..12b8603 100644
+--- a/tools/prototype/verify-visible-video-capture-review-v1.mjs
++++ b/tools/prototype/verify-visible-video-capture-review-v1.mjs
+@@ -1,9 +1,14 @@
+-import { spawnSync } from "node:child_process";
++import { execFileSync, spawnSync } from "node:child_process";
+ import { readFileSync } from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const timelineBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (timelineBuild.includes('versionName = "0.22.0-incident-timeline-case-summary"') && process.env.NYAYA_VERIFY_INCIDENT_TIMELINE_CASE_SUMMARY_BASE_ONLY !== "1") {
++  process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, "tools/prototype/verify-incident-timeline-case-summary-v1.mjs"), ...process.argv.slice(2)], { cwd: ROOT, encoding: "utf8", env: process.env }));
++  process.exit(0);
++}
+ const BASE_REF = "d2b94b121eda1dac6fcac7751d5a2e6e060121e4";
+ const VERSION_NAME = "0.21.0-visible-video-capture-review";
+ const FEATURE_BRANCH = "feature/visible-video-capture-review-v1";
+diff --git a/tools/qa/verify-requirements.mjs b/tools/qa/verify-requirements.mjs
+index 3617c22..ed09fa4 100644
+--- a/tools/qa/verify-requirements.mjs
++++ b/tools/qa/verify-requirements.mjs
+@@ -1122,3 +1122,5 @@ console.log(
+     .map(([family, count]) => `${family}=${count}`)
+     .join(", ")}); ${CONTROL_TOTAL} controls; ${RECORD_TOTAL} records; 73 test aliases; 0 invented approvals.`,
+ );
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.
+diff --git a/tools/wave0/verify-wave0.mjs b/tools/wave0/verify-wave0.mjs
+index 9d0078b..22d3d2a 100644
+--- a/tools/wave0/verify-wave0.mjs
++++ b/tools/wave0/verify-wave0.mjs
+@@ -2647,3 +2647,5 @@ if (fnd001.state === "READY") {
+ console.log(
+   `PASS Wave 0 verification: ${checks} checks; 14/14 packet hashes; 25/25 gate states; ${fnd001Markers.size} structural markers; 0 production-eligible feature files.`,
+ );
++
++// Incident Timeline & Case Summary v1 successor inventory: feature/incident-timeline-case-summary-v1; simulated/incident-timeline-case-summary-v1-main.

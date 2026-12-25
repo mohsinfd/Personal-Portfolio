@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyaya-saathi.invalid/qa/contracts/bootstrap-evidence.schema.json",
+  "type": "object",
+  "allOf": [
+    {
+      "if": {
+        "properties": { "schema_version": { "const": "1.0.0" } },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": {
+          "tool_versions": {
+            "properties": { "node": { "const": "22.23.1" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "schema_version": { "const": "1.1.0" } },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": {
+          "tool_versions": {
+            "properties": { "node": { "const": "22.23.2" } }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "task_id", "tested_commit", "platform", "architecture",
+    "environment", "tool_versions", "runs", "artifact_hashes", "generated_hashes",
+    "global_install_performed", "machine_specific_data_present", "skipped",
+    "quarantined", "result"
+  ],
+  "properties": {
+    "schema_version": { "enum": ["1.0.0", "1.1.0"] },
+    "task_id": { "const": "FND-002" },
+    "tested_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "platform": { "enum": ["windows-11", "ubuntu-24.04"] },
+    "architecture": { "const": "x86_64" },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os_version", "kernel", "wsl_version", "disposable_workspace", "cold_cache"],
+      "properties": {
+        "os_version": { "type": "string" },
+        "kernel": { "type": "string" },
+        "wsl_version": { "type": ["string", "null"] },
+        "disposable_workspace": { "const": true },
+        "cold_cache": { "const": true }
+      }
+    },
+    "tool_versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "corepack", "pnpm", "java", "gradle", "terraform"],
+      "properties": {
+        "node": { "enum": ["22.23.1", "22.23.2"] },
+        "corepack": { "const": "0.35.0" },
+        "pnpm": { "const": "11.4.0" },
+        "java": { "const": "21.0.11+10" },
+        "gradle": { "const": "9.5.0" },
+        "terraform": { "const": "1.15.8" }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "network_state", "external_probe_exit", "command", "exit_code", "duration_ms"],
+        "properties": {
+          "name": { "enum": ["cold_cache_online", "warm_cache_offline", "idempotent_repeat"] },
+          "network_state": { "enum": ["online", "isolated_offline", "offline_cache_enforced"] },
+          "external_probe_exit": { "type": ["integer", "null"] },
+          "command": { "type": "string", "minLength": 4 },
+          "exit_code": { "const": 0 },
+          "duration_ms": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "artifact_hashes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact", "sha256"],
+        "properties": {
+          "artifact": { "type": "string", "minLength": 2 },
+          "sha256": { "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "generated_hashes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 2 },
+          "sha256": { "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "global_install_performed": { "const": false },
+    "machine_specific_data_present": { "const": false },
+    "skipped": { "const": 0 },
+    "quarantined": { "const": 0 },
+    "result": { "const": "PASS" }
+  }
+}

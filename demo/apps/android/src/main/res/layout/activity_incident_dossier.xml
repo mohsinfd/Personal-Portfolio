@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/incident_dossier_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/incident_dossier_language"
+            style="@style/LanguageButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/incident_dossier_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/incident_dossier_privacy_notice" />
+
+        <TextView
+            android:id="@+id/incident_dossier_context"
+            style="@style/ContextText" />
+
+        <TextView
+            android:id="@+id/incident_dossier_status"
+            style="@style/StatusText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/incident_dossier_helper_brief"
+            style="@style/PrimarySafetyButton"
+            android:text="@string/brief_title" />
+
+        <Button
+            android:id="@+id/incident_dossier_unlock"
+            style="@style/PrototypeButton"
+            android:text="@string/vault_unlock_action" />
+
+        <Button android:id="@+id/incident_dossier_next_visit"
+            style="@style/SecondaryButton" android:text="@string/visit_title" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_recollection_heading" />
+
+        <TextView
+            style="@style/ContextText"
+            android:text="@string/incident_dossier_recollection_notice" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_recollection_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_dossier_add_recollection"
+            style="@style/SecondaryButton"
+            android:text="@string/incident_dossier_add_recollection" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_people_heading" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_people_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_dossier_add_person"
+            style="@style/SecondaryButton"
+            android:text="@string/incident_dossier_add_person" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_property_heading" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_property_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_dossier_add_property"
+            style="@style/SecondaryButton"
+            android:text="@string/incident_dossier_add_property" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_injuries_heading" />
+
+        <TextView
+            style="@style/EmergencyWarningText"
+            android:text="@string/incident_dossier_medical_notice" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_injuries_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_dossier_add_injury"
+            style="@style/SecondaryButton"
+            android:text="@string/incident_dossier_add_injury" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_evidence_heading" />
+
+        <TextView
+            style="@style/ContextText"
+            android:text="@string/incident_dossier_evidence_notice" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_evidence_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_export_scope_heading" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/incident_dossier_export_scope_notice" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_context"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_context" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_guidance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_guidance" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_timeline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_timeline" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_details" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_recollection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_recollection" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_people"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_people" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_property"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_property" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_injuries"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_injuries" />
+
+        <CheckBox
+            android:id="@+id/dossier_scope_attachment_inventory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/incident_dossier_scope_attachment_inventory" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/incident_dossier_attachment_scope_heading" />
+
+        <LinearLayout
+            android:id="@+id/incident_dossier_attachment_scope_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/incident_dossier_export"
+            style="@style/PrototypeButton"
+            android:text="@string/incident_dossier_export" />
+
+        <Button
+            android:id="@+id/incident_dossier_back"
+            style="@style/SecondaryButton"
+            android:text="@string/back_to_note" />
+    </LinearLayout>
+</ScrollView>

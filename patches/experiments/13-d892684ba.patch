@@ -1,0 +1,550 @@
+diff --git a/apps/android/build.gradle.kts b/apps/android/build.gradle.kts
+index a472991..c447364 100644
+--- a/apps/android/build.gradle.kts
++++ b/apps/android/build.gradle.kts
+@@ -21,8 +21,8 @@ configure<ApplicationExtension> {
+         applicationId = "org.nyayasaathi.prototype.solod0"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 23
+-        versionName = "0.21.0-visible-video-capture-review"
++        versionCode = 24
++        versionName = "0.22.0-incident-timeline-case-summary"
+     }
+ 
+     signingConfigs {
+diff --git a/apps/android/src/main/AndroidManifest.xml b/apps/android/src/main/AndroidManifest.xml
+index 8f87715..3254fe8 100644
+--- a/apps/android/src/main/AndroidManifest.xml
++++ b/apps/android/src/main/AndroidManifest.xml
+@@ -48,6 +48,13 @@
+         <activity
+             android:name=".IncidentPackActivity"
+             android:exported="false" />
++        <activity
++            android:name=".IncidentTimelineEventEditorActivity"
++            android:exported="false"
++            android:windowSoftInputMode="adjustResize" />
++        <activity
++            android:name=".IncidentSummaryActivity"
++            android:exported="false" />
+         <activity
+             android:name=".VisibleVideoCaptureActivity"
+             android:configChanges="orientation|screenSize"
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
+index 66bcf56..ee7ba00 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
+@@ -38,6 +38,8 @@ import java.io.IOException;
+ import java.io.InputStream;
+ import java.io.OutputStream;
+ import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Comparator;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.UUID;
+@@ -199,6 +201,8 @@ public final class IncidentPackActivity extends Activity {
+     private Button cancelPhotoButton;
+     private Button exportButton;
+     private Button backButton;
++    private Button addTimelineEventButton;
++    private Button summaryButton;
+     private TextView captureState;
+     private TextView captureTimer;
+     private LinearLayout photoReview;
+@@ -278,6 +282,8 @@ public final class IncidentPackActivity extends Activity {
+         );
+         exportButton = findViewById(R.id.incident_pack_export_button);
+         backButton = findViewById(R.id.incident_pack_back_button);
++        addTimelineEventButton = findViewById(R.id.incident_timeline_add_event_button);
++        summaryButton = findViewById(R.id.incident_timeline_summary_button);
+ 
+         if (savedInstanceState != null) {
+             String restoredHandoff = savedInstanceState.getString(
+@@ -346,6 +352,8 @@ public final class IncidentPackActivity extends Activity {
+             }
+         });
+         exportButton.setOnClickListener(ignored -> confirmExport());
++        addTimelineEventButton.setOnClickListener(ignored -> openTimelineEditor(null));
++        summaryButton.setOnClickListener(ignored -> openSummary());
+         backButton.setOnClickListener(ignored -> onBackPressed());
+ 
+         if (!loadNote()) {
+@@ -451,6 +459,7 @@ public final class IncidentPackActivity extends Activity {
+         super.onResume();
+         resumed = true;
+         if (note != null) {
++            loadNote();
+             refreshAttachments();
+             syncAudioState(true);
+             if (
+@@ -529,15 +538,25 @@ public final class IncidentPackActivity extends Activity {
+                 NotebookLabels.time(note.createdAtEpochMs)
+             )
+         );
++        findViewById(R.id.incident_pack_started_event).setVisibility(View.GONE);
+     }
+ 
+     private void refreshAttachments() {
+         timeline.removeAllViews();
+         try {
+             attachments = attachmentStore.list(note.id);
+-            emptyState.setVisibility(attachments.isEmpty() ? View.VISIBLE : View.GONE);
+-            for (IncidentAttachment attachment : attachments) {
+-                addAttachmentRow(attachment);
++            emptyState.setVisibility(
++                attachments.isEmpty() && note.timelineEvents.isEmpty() ? View.VISIBLE : View.GONE
++            );
++            List<TimelineItem> items = new ArrayList<>();
++            items.add(TimelineItem.started(note.createdAtEpochMs));
++            for (IncidentTimelineEvent event : note.timelineEvents) items.add(TimelineItem.event(event));
++            for (IncidentAttachment attachment : attachments) items.add(TimelineItem.attachment(attachment));
++            Collections.sort(items, new Comparator<TimelineItem>() { @Override public int compare(TimelineItem a, TimelineItem b) { int c=Long.compare(a.when,b.when); return c != 0 ? c : a.order.compareTo(b.order); }});
++            for (TimelineItem item : items) {
++                if (item.event != null) addTimelineEventRow(item.event);
++                else if (item.attachment != null) addAttachmentRow(item.attachment);
++                else addStartedRow(item.when);
+             }
+         } catch (EncryptedIncidentAttachmentStore.StoreException exception) {
+             attachments = new ArrayList<>();
+@@ -554,12 +573,14 @@ public final class IncidentPackActivity extends Activity {
+             false
+         );
+         String visibleName = attachmentTitle(attachment);
+-        ((TextView) row.findViewById(R.id.incident_pack_item_title)).setText(visibleName);
++        ((TextView) row.findViewById(R.id.incident_pack_item_title)).setText(
++            getString(R.string.incident_timeline_event_origin_media) + ": " + visibleName
++        );
+         ((TextView) row.findViewById(R.id.incident_pack_item_meta)).setText(
+             getString(
+                 R.string.incident_pack_item_meta_format,
+                 attachmentKind(attachment),
+-                NotebookLabels.time(attachment.addedAtEpochMs),
++                getString(R.string.incident_timeline_added_to_app) + " " + NotebookLabels.time(attachment.addedAtEpochMs),
+                 formatBytes(attachment.byteCount)
+             )
+         );
+@@ -597,6 +618,29 @@ public final class IncidentPackActivity extends Activity {
+         timeline.addView(row);
+     }
+ 
++    private void addStartedRow(long when) {
++        View row = LayoutInflater.from(this).inflate(R.layout.item_incident_timeline_event, timeline, false);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_origin)).setText(R.string.incident_timeline_event_origin_system);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_title)).setText(R.string.incident_timeline_note_started);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_time)).setText(NotebookLabels.time(when));
++        timeline.addView(row);
++    }
++    private void addTimelineEventRow(IncidentTimelineEvent event) {
++        View row = LayoutInflater.from(this).inflate(R.layout.item_incident_timeline_event, timeline, false);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_origin)).setText(R.string.incident_timeline_event_origin_user);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_title)).setText(R.string.note_events_label);
++        ((TextView) row.findViewById(R.id.incident_timeline_event_time)).setText(NotebookLabels.time(event.occurredAtEpochMs));
++        TextView description = row.findViewById(R.id.incident_timeline_event_description); description.setText(event.text); description.setVisibility(View.VISIBLE);
++        Button edit = row.findViewById(R.id.incident_timeline_event_edit); edit.setVisibility(View.VISIBLE); edit.setContentDescription(getString(R.string.incident_timeline_event_edit_named,event.text)); edit.setOnClickListener(v -> openTimelineEditor(event.id));
++        Button delete = row.findViewById(R.id.incident_timeline_event_delete); delete.setVisibility(View.VISIBLE); delete.setContentDescription(getString(R.string.incident_timeline_event_delete_named,event.text)); delete.setOnClickListener(v -> confirmDeleteTimelineEvent(event));
++        timeline.addView(row);
++    }
++    private void openTimelineEditor(String eventId) { if (busy || ForegroundAudioCaptureService.hasAnyActiveSession() || IncidentMediaReviewSession.hasAnyActiveSession()) { showStatus(R.string.incident_pack_busy); return; } Intent i = new Intent(this, IncidentTimelineEventEditorActivity.class); i.putExtra(IncidentTimelineEventEditorActivity.EXTRA_NOTE_ID,note.id); if(eventId!=null)i.putExtra(IncidentTimelineEventEditorActivity.EXTRA_EVENT_ID,eventId); startActivity(i); }
++    private void openSummary() { if (busy) { showStatus(R.string.incident_pack_busy); return; } Intent i = new Intent(this, IncidentSummaryActivity.class); i.putExtra(IncidentSummaryActivity.EXTRA_NOTE_ID,note.id); startActivity(i); }
++    private void confirmDeleteTimelineEvent(IncidentTimelineEvent event) { if (busy || ForegroundAudioCaptureService.hasAnyActiveSession() || IncidentMediaReviewSession.hasAnyActiveSession()) { showStatus(R.string.incident_pack_busy); return; } new AlertDialog.Builder(this).setTitle(R.string.incident_timeline_delete_event_title).setMessage(R.string.incident_timeline_delete_event_warning).setPositiveButton(R.string.incident_timeline_delete_event,(d,w)->deleteTimelineEvent(event)).setNegativeButton(android.R.string.cancel,null).show(); }
++    private void deleteTimelineEvent(IncidentTimelineEvent event) { setBusy(true); try { List<IncidentNote> notes=notebookStore.load(); List<IncidentTimelineEvent> values=new ArrayList<>(); for(IncidentTimelineEvent x:note.timelineEvents)if(!event.id.equals(x.id))values.add(x); IncidentNote updated=note.withTimelineEvents(values); for(int i=0;i<notes.size();i++)if(note.id.equals(notes.get(i).id)){notes.set(i,updated);notebookStore.save(notes);note=updated;setBusy(false);refreshAttachments();showStatus(R.string.incident_timeline_event_deleted);return;} throw new EncryptedNotebookStore.StoreException(); } catch(Exception e){setBusy(false);showStatus(R.string.incident_timeline_event_delete_failed);} }
++    private static final class TimelineItem { final long when; final String order; final IncidentTimelineEvent event; final IncidentAttachment attachment; private TimelineItem(long w,String o,IncidentTimelineEvent e,IncidentAttachment a){when=w;order=o;event=e;attachment=a;} static TimelineItem started(long w){return new TimelineItem(w,"0",null,null);} static TimelineItem event(IncidentTimelineEvent e){return new TimelineItem(e.occurredAtEpochMs,"1"+e.id,e,null);} static TimelineItem attachment(IncidentAttachment a){return new TimelineItem(a.addedAtEpochMs,"2"+a.id,null,a);} }
++
+     private void initializeMediaReviewCleanup() {
+         if (IncidentMediaReviewSession.hasAnyActiveSession()) {
+             mediaReviewAvailable = false;
+@@ -1805,6 +1849,8 @@ public final class IncidentPackActivity extends Activity {
+         addAudioButton.setEnabled(idle);
+         addDocumentButton.setEnabled(idle);
+         exportButton.setEnabled(idle);
++        addTimelineEventButton.setEnabled(idle);
++        summaryButton.setEnabled(!busy && !cameraHandoff);
+         backButton.setEnabled(
+             !busy && !cameraHandoff &&
+             (audioSnapshot == null ||
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentSummaryActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentSummaryActivity.java
+new file mode 100644
+index 0000000..60a708d
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentSummaryActivity.java
+@@ -0,0 +1,26 @@
++package org.nyayasaathi.prototype.solod0;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.content.ClipData;
++import android.content.ClipboardManager;
++import android.content.Intent;
++import android.os.Build;
++import android.os.Bundle;
++import android.os.PersistableBundle;
++import android.view.View;
++import android.view.WindowManager;
++import android.widget.TextView;
++import android.widget.Toast;
++import java.util.List;
++
++public final class IncidentSummaryActivity extends Activity {
++    static final String EXTRA_NOTE_ID = "incident_summary_note_id";
++    private String summary;
++    @Override public void onCreate(Bundle state) { LanguageController.apply(this); super.onCreate(state); getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE); setContentView(R.layout.activity_incident_summary); SystemBarInsets.apply(findViewById(R.id.incident_summary_root));
++        if (!load()) { ((TextView)findViewById(R.id.incident_summary_status)).setText(R.string.incident_summary_unavailable); findViewById(R.id.incident_summary_status).setVisibility(View.VISIBLE); findViewById(R.id.incident_summary_copy).setEnabled(false); findViewById(R.id.incident_summary_share).setEnabled(false); }
++        findViewById(R.id.incident_summary_copy).setOnClickListener(v -> copy()); findViewById(R.id.incident_summary_share).setOnClickListener(v -> share()); findViewById(R.id.incident_summary_back).setOnClickListener(v -> finish()); }
++    private boolean load() { String id=getIntent().getStringExtra(EXTRA_NOTE_ID); if(id==null)return false; try { EncryptedNotebookStore ns=new EncryptedNotebookStore(this); IncidentNote note=null; for(IncidentNote x:ns.load())if(id.equals(x.id))note=x; if(note==null)return false; List<IncidentAttachment> a=new EncryptedIncidentAttachmentStore(this).list(note.id); summary=IncidentCaseSummaryFormatter.format(this,note,a); ((TextView)findViewById(R.id.incident_summary_text)).setText(summary); return true;}catch(Exception e){return false;} }
++    private void copy(){new AlertDialog.Builder(this).setTitle(R.string.incident_summary_copy_title).setMessage(R.string.incident_summary_copy_warning).setPositiveButton(R.string.incident_summary_copy,(d,w)->{ ClipboardManager c=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE); ClipData clip=ClipData.newPlainText(getString(R.string.saved_summary_clip_label),summary); if(Build.VERSION.SDK_INT>=33){PersistableBundle b=new PersistableBundle();b.putBoolean("android.content.extra.IS_SENSITIVE",true);clip.getDescription().setExtras(b);}c.setPrimaryClip(clip);Toast.makeText(this,R.string.incident_summary_copied,Toast.LENGTH_SHORT).show();}).setNegativeButton(android.R.string.cancel,null).show();}
++    private void share(){new AlertDialog.Builder(this).setTitle(R.string.incident_summary_share_title).setMessage(R.string.incident_summary_share_warning).setPositiveButton(R.string.continue_to_share,(d,w)->{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,summary);startActivity(Intent.createChooser(i,getString(R.string.incident_summary_share_chooser)));}).setNegativeButton(android.R.string.cancel,null).show();}
++}
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEventEditorActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEventEditorActivity.java
+new file mode 100644
+index 0000000..a25503d
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentTimelineEventEditorActivity.java
+@@ -0,0 +1,73 @@
++package org.nyayasaathi.prototype.solod0;
++
++import android.app.Activity;
++import android.app.DatePickerDialog;
++import android.app.TimePickerDialog;
++import android.os.Bundle;
++import android.view.WindowManager;
++import android.widget.Button;
++import android.widget.EditText;
++import android.widget.TextView;
++
++import java.text.DateFormat;
++import java.util.ArrayList;
++import java.util.Calendar;
++import java.util.List;
++
++public final class IncidentTimelineEventEditorActivity extends Activity {
++    static final String EXTRA_NOTE_ID = "incident_timeline_note_id";
++    static final String EXTRA_EVENT_ID = "incident_timeline_event_id";
++    private static final String STATE_WHEN = "when";
++    private static final String STATE_TEXT = "text";
++    private EncryptedNotebookStore store;
++    private IncidentNote note;
++    private IncidentTimelineEvent existing;
++    private Calendar when;
++    private EditText text;
++    private TextView status;
++
++    @Override public void onCreate(Bundle state) {
++        LanguageController.apply(this); super.onCreate(state);
++        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        setContentView(R.layout.activity_incident_timeline_event_editor);
++        SystemBarInsets.apply(findViewById(R.id.incident_event_editor_root));
++        store = new EncryptedNotebookStore(this); text = findViewById(R.id.incident_event_editor_text);
++        status = findViewById(R.id.incident_event_editor_status); when = Calendar.getInstance();
++        if (!load()) { show(R.string.private_note_missing); disable(); return; }
++        if (state != null) { when.setTimeInMillis(state.getLong(STATE_WHEN, when.getTimeInMillis())); text.setText(state.getString(STATE_TEXT, text.getText().toString())); }
++        render();
++        ((Button) findViewById(R.id.incident_event_editor_date)).setOnClickListener(v -> chooseDate());
++        ((Button) findViewById(R.id.incident_event_editor_time)).setOnClickListener(v -> chooseTime());
++        findViewById(R.id.incident_event_editor_save).setOnClickListener(v -> save());
++        findViewById(R.id.incident_event_editor_cancel).setOnClickListener(v -> finish());
++    }
++    private boolean load() {
++        String id = getIntent().getStringExtra(EXTRA_NOTE_ID); if (id == null) return false;
++        try { for (IncidentNote candidate : store.load()) if (id.equals(candidate.id)) { note = candidate; break; } }
++        catch (EncryptedNotebookStore.StoreException e) { return false; }
++        if (note == null) return false;
++        String eventId = getIntent().getStringExtra(EXTRA_EVENT_ID);
++        if (eventId != null) for (IncidentTimelineEvent value : note.timelineEvents) if (eventId.equals(value.id)) existing = value;
++        if (eventId != null && existing == null) return false;
++        if (existing != null) { when.setTimeInMillis(existing.occurredAtEpochMs); text.setText(existing.text); }
++        ((TextView) findViewById(R.id.incident_event_editor_title)).setText(existing == null ? R.string.incident_timeline_add_event_title : R.string.incident_timeline_edit_event_title);
++        return true;
++    }
++    private void render() {
++        ((Button) findViewById(R.id.incident_event_editor_date)).setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(when.getTime()));
++        ((Button) findViewById(R.id.incident_event_editor_time)).setText(DateFormat.getTimeInstance(DateFormat.SHORT).format(when.getTime()));
++    }
++    private void chooseDate() { new DatePickerDialog(this, (v,y,m,d) -> { when.set(y,m,d); render(); }, when.get(Calendar.YEAR), when.get(Calendar.MONTH), when.get(Calendar.DAY_OF_MONTH)).show(); }
++    private void chooseTime() { new TimePickerDialog(this, (v,h,m) -> { when.set(Calendar.HOUR_OF_DAY,h); when.set(Calendar.MINUTE,m); when.set(Calendar.SECOND,0); when.set(Calendar.MILLISECOND,0); render(); }, when.get(Calendar.HOUR_OF_DAY), when.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(this)).show(); }
++    private void save() {
++        String value = text.getText().toString().trim(); if (value.length() < 1 || value.length() > 1000) { show(R.string.incident_timeline_event_text_required); return; }
++        try { List<IncidentNote> notes = store.load(); List<IncidentTimelineEvent> events = new ArrayList<>(note.timelineEvents); IncidentTimelineEvent next = existing == null ? IncidentTimelineEvent.create(when.getTimeInMillis(), value) : existing.edited(when.getTimeInMillis(), value);
++            if (existing == null) { if (events.size() >= IncidentNote.MAX_TIMELINE_EVENTS) throw new IllegalArgumentException(); events.add(next); } else for (int i=0;i<events.size();i++) if (existing.id.equals(events.get(i).id)) { events.set(i,next); break; }
++            IncidentNote updated = note.withTimelineEvents(events); for (int i=0;i<notes.size();i++) if (note.id.equals(notes.get(i).id)) { notes.set(i,updated); store.save(notes); setResult(RESULT_OK); finish(); return; }
++            throw new EncryptedNotebookStore.StoreException();
++        } catch (Exception e) { show(R.string.incident_timeline_event_save_failed); }
++    }
++    @Override protected void onSaveInstanceState(Bundle out) { out.putLong(STATE_WHEN, when.getTimeInMillis()); out.putString(STATE_TEXT, text.getText().toString()); super.onSaveInstanceState(out); }
++    private void show(int id) { status.setText(id); status.setVisibility(android.view.View.VISIBLE); }
++    private void disable() { findViewById(R.id.incident_event_editor_save).setEnabled(false); }
++}
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NoteEditorActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NoteEditorActivity.java
+index a2bf0f5..b826b96 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NoteEditorActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NoteEditorActivity.java
+@@ -271,6 +271,7 @@ public final class NoteEditorActivity extends Activity {
+         if (!requireSavedVersion()) {
+             return;
+         }
++        if (!summaryAvailable()) return;
+         new AlertDialog.Builder(this)
+             .setTitle(R.string.export_private_note_title)
+             .setMessage(R.string.export_private_note_warning)
+@@ -297,6 +298,7 @@ public final class NoteEditorActivity extends Activity {
+         if (!requireSavedVersion()) {
+             return;
+         }
++        if (!summaryAvailable()) return;
+         new AlertDialog.Builder(this)
+             .setTitle(R.string.copy_saved_summary_title)
+             .setMessage(R.string.copy_saved_summary_warning)
+@@ -386,30 +388,21 @@ public final class NoteEditorActivity extends Activity {
+     }
+ 
+     private String shareText(IncidentNote note) {
+-        return getString(R.string.export_heading) + "\n\n" +
+-            getString(R.string.note_city_format, NotebookLabels.city(this, note.city)) +
+-            "\n" +
+-            getString(
+-                R.string.note_interaction_format,
+-                NotebookLabels.scenario(this, note.scenario)
+-            ) +
+-            "\n" +
+-            getString(
+-                R.string.note_time_format,
+-                NotebookLabels.time(note.createdAtEpochMs)
+-            ) +
+-            "\n\n" +
+-            getString(R.string.note_station_area_label) + "\n" + note.stationArea +
+-            "\n\n" +
+-            getString(R.string.note_officer_details_label) + "\n" + note.officerDetails +
+-            "\n\n" +
+-            getString(R.string.note_vehicle_details_label) + "\n" + note.vehicleDetails +
+-            "\n\n" +
+-            getString(R.string.note_events_label) + "\n" + note.events +
+-            "\n\n" +
+-            getString(R.string.note_outcome_label) + "\n" + note.outcome +
+-            "\n\n" +
+-            getString(R.string.export_footer);
++        try {
++            return IncidentCaseSummaryFormatter.format(
++                this,
++                note,
++                new EncryptedIncidentAttachmentStore(this).list(note.id)
++            );
++        } catch (EncryptedIncidentAttachmentStore.StoreException exception) {
++            return null;
++        }
++    }
++
++    private boolean summaryAvailable() {
++        if (savedNote != null && shareText(savedNote) != null) return true;
++        showStatus(R.string.incident_summary_unavailable);
++        return false;
+     }
+ 
+     private void changeLanguage() {
+diff --git a/apps/android/src/main/res/layout/activity_incident_pack.xml b/apps/android/src/main/res/layout/activity_incident_pack.xml
+index 01c8a39..c88646d 100644
+--- a/apps/android/src/main/res/layout/activity_incident_pack.xml
++++ b/apps/android/src/main/res/layout/activity_incident_pack.xml
+@@ -50,6 +50,20 @@
+             android:id="@+id/incident_pack_context"
+             style="@style/ContextText" />
+ 
++        <TextView
++            style="@style/SectionTitle"
++            android:text="@string/incident_timeline_case_summary" />
++
++        <TextView
++            style="@style/BodyText"
++            android:text="@string/incident_timeline_case_summary_hint" />
++
++        <Button
++            android:id="@+id/incident_timeline_summary_button"
++            style="@style/PrototypeButton"
++            android:minHeight="56dp"
++            android:text="@string/incident_timeline_preview_summary" />
++
+         <TextView
+             style="@style/SectionTitle"
+             android:text="@string/incident_capture_heading" />
+@@ -199,6 +213,12 @@
+             android:focusable="true"
+             android:orientation="vertical" />
+ 
++        <Button
++            android:id="@+id/incident_timeline_add_event_button"
++            style="@style/PrototypeButton"
++            android:minHeight="56dp"
++            android:text="@string/incident_timeline_add_event" />
++
+         <TextView
+             style="@style/SectionTitle"
+             android:text="@string/incident_pack_add_existing_heading" />
+diff --git a/apps/android/src/main/res/layout/activity_incident_summary.xml b/apps/android/src/main/res/layout/activity_incident_summary.xml
+new file mode 100644
+index 0000000..1cafc27
+--- /dev/null
++++ b/apps/android/src/main/res/layout/activity_incident_summary.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_summary_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/page_background" android:fillViewport="true">
++    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
++        <TextView style="@style/PrivateDemoWarningText" android:text="@string/private_demo_warning" />
++        <TextView style="@style/ScreenTitle" android:text="@string/incident_timeline_case_summary" />
++        <TextView style="@style/CautionText" android:text="@string/incident_summary_privacy_notice" />
++        <TextView android:id="@+id/incident_summary_status" style="@style/CautionText" android:accessibilityLiveRegion="assertive" android:visibility="gone" />
++        <TextView android:id="@+id/incident_summary_text" style="@style/BodyText" android:textIsSelectable="true" />
++        <Button android:id="@+id/incident_summary_copy" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/incident_summary_copy" />
++        <Button android:id="@+id/incident_summary_share" style="@style/PrototypeButton" android:minHeight="56dp" android:text="@string/incident_summary_share" />
++        <Button android:id="@+id/incident_summary_back" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/back_to_note" />
++    </LinearLayout>
++</ScrollView>
+diff --git a/apps/android/src/main/res/layout/activity_incident_timeline_event_editor.xml b/apps/android/src/main/res/layout/activity_incident_timeline_event_editor.xml
+new file mode 100644
+index 0000000..6d7f0e0
+--- /dev/null
++++ b/apps/android/src/main/res/layout/activity_incident_timeline_event_editor.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_event_editor_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/page_background" android:fillViewport="true">
++    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
++        <TextView android:id="@+id/incident_event_editor_title" style="@style/ScreenTitle" />
++        <TextView style="@style/CautionText" android:text="@string/incident_timeline_explicit_save_notice" />
++        <TextView android:id="@+id/incident_event_editor_status" style="@style/CautionText" android:accessibilityLiveRegion="assertive" android:visibility="gone" />
++        <TextView style="@style/SectionTitle" android:text="@string/incident_timeline_event_time_label" />
++        <Button android:id="@+id/incident_event_editor_date" style="@style/SecondaryButton" android:minHeight="56dp" />
++        <Button android:id="@+id/incident_event_editor_time" style="@style/SecondaryButton" android:minHeight="56dp" />
++        <TextView style="@style/SectionTitle" android:labelFor="@id/incident_event_editor_text" android:text="@string/incident_timeline_event_text_label" />
++        <EditText android:id="@+id/incident_event_editor_text" style="@style/PrivateNoteInput" android:autofillHints="" android:hint="@string/incident_timeline_event_text_hint" android:maxLength="1000" android:minHeight="144dp" />
++        <Button android:id="@+id/incident_event_editor_save" style="@style/PrototypeButton" android:minHeight="56dp" android:text="@string/incident_timeline_save_event" />
++        <Button android:id="@+id/incident_event_editor_cancel" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/cancel_private_note" />
++    </LinearLayout>
++</ScrollView>
+diff --git a/apps/android/src/main/res/layout/item_incident_timeline_event.xml b/apps/android/src/main/res/layout/item_incident_timeline_event.xml
+new file mode 100644
+index 0000000..fc2b32c
+--- /dev/null
++++ b/apps/android/src/main/res/layout/item_incident_timeline_event.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:layout_marginTop="12dp"
++    android:background="@drawable/source_background"
++    android:orientation="vertical"
++    android:padding="12dp">
++    <TextView android:id="@+id/incident_timeline_event_origin" style="@style/ContextText" />
++    <TextView android:id="@+id/incident_timeline_event_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/body_text" android:textSize="18sp" android:textStyle="bold" />
++    <TextView android:id="@+id/incident_timeline_event_time" style="@style/ContextText" />
++    <TextView android:id="@+id/incident_timeline_event_description" style="@style/BodyText" android:visibility="gone" />
++    <Button android:id="@+id/incident_timeline_event_edit" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/incident_timeline_edit_event" android:visibility="gone" />
++    <Button android:id="@+id/incident_timeline_event_delete" style="@style/EmergencyButton" android:minHeight="56dp" android:text="@string/incident_timeline_delete_event" android:visibility="gone" />
++</LinearLayout>
+diff --git a/apps/android/src/main/res/values-hi/strings.xml b/apps/android/src/main/res/values-hi/strings.xml
+index b36ded9..cb82349 100644
+--- a/apps/android/src/main/res/values-hi/strings.xml
++++ b/apps/android/src/main/res/values-hi/strings.xml
+@@ -588,4 +588,49 @@
+     <string name="incident_media_review_play_video">वीडियो चलाएँ</string>
+     <string name="incident_media_review_stop_video">वीडियो रोकें</string>
+     <string name="incident_media_review_video_description">सेव घटना वीडियो चलाने की जगह</string>
++    <string name="incident_timeline_case_summary">मामले का सार</string>
++    <string name="incident_timeline_case_summary_hint">सेव किए गए तथ्यों का केवल-पढ़ने योग्य सार देखें। कुछ भी अपने-आप नहीं भेजा जाता।</string>
++    <string name="incident_timeline_preview_summary">मामले का सार देखें</string>
++    <string name="incident_timeline_add_event">समयरेखा घटना जोड़ें</string>
++    <string name="incident_timeline_event_origin_user">उपयोगकर्ता ने बताया</string>
++    <string name="incident_timeline_event_origin_system">सिस्टम ने रिकॉर्ड किया</string>
++    <string name="incident_timeline_event_origin_media">मीडिया मेटाडेटा</string>
++    <string name="incident_timeline_event_time_label">यह कब हुआ?</string>
++    <string name="incident_timeline_event_text_label">क्या हुआ</string>
++    <string name="incident_timeline_event_text_hint">जो याद है, उसे अपने शब्दों में लिखें</string>
++    <string name="incident_timeline_explicit_save_notice">यह घटना केवल Save दबाने पर सेव होती है। बंद करने पर सेव नहीं होती।</string>
++    <string name="incident_timeline_add_event_title">समयरेखा घटना जोड़ें</string>
++    <string name="incident_timeline_edit_event_title">समयरेखा घटना संपादित करें</string>
++    <string name="incident_timeline_save_event">घटना सेव करें</string>
++    <string name="incident_timeline_event_saved">समयरेखा घटना इस डिवाइस पर सेव हो गई।</string>
++    <string name="incident_timeline_event_save_failed">समयरेखा घटना सेव नहीं हुई।</string>
++    <string name="incident_timeline_event_text_required">सेव करने से पहले 1 से 1000 वर्ण जोड़ें।</string>
++    <string name="incident_timeline_edit_event">घटना संपादित करें</string>
++    <string name="incident_timeline_delete_event">घटना मिटाएँ</string>
++    <string name="incident_timeline_delete_event_title">यह समयरेखा घटना मिटाएँ?</string>
++    <string name="incident_timeline_delete_event_warning">यह केवल उपयोगकर्ता द्वारा बताई गई घटना हटाता है। इससे जुड़ा मीडिया या सिस्टम द्वारा रिकॉर्ड की गई घटनाएँ नहीं हटतीं।</string>
++    <string name="incident_timeline_event_deleted">समयरेखा घटना मिटा दी गई।</string>
++    <string name="incident_timeline_event_delete_failed">समयरेखा घटना मिटाने की पुष्टि नहीं हो सकी। फिर कोशिश करें।</string>
++    <string name="incident_timeline_event_edit_named">घटना संपादित करें: %1$s</string>
++    <string name="incident_timeline_event_delete_named">घटना मिटाएँ: %1$s</string>
++    <string name="incident_timeline_note_started">नोट शुरू हुआ</string>
++    <string name="incident_timeline_added_to_app">ऐप में जोड़ा गया</string>
++    <string name="incident_timeline_media_item">मीडिया या दस्तावेज़</string>
++    <string name="incident_summary_privacy_notice">यह पूर्वावलोकन केवल सेव जानकारी का उपयोग करता है। साझा करने पर बिना एन्क्रिप्शन की बाहरी प्रति बनती है।</string>
++    <string name="incident_summary_copy">सार कॉपी करें</string>
++    <string name="incident_summary_share">सार साझा करें</string>
++    <string name="incident_summary_copy_title">सेव किया गया सार कॉपी करें?</string>
++    <string name="incident_summary_copy_warning">क्लिपबोर्ड इस एन्क्रिप्टेड ऐप के बाहर है। दूसरे ऐप या इस फ़ोन का उपयोग करने वाले लोग कॉपी पढ़ सकते हैं।</string>
++    <string name="incident_summary_copied">सेव किया गया सार कॉपी हो गया।</string>
++    <string name="incident_summary_share_title">बिना एन्क्रिप्शन वाला सार साझा करें?</string>
++    <string name="incident_summary_share_warning">साझा करने पर चुने गए ऐप में बिना एन्क्रिप्शन की प्रति बनेगी। न्याय साथी उस प्रति को मिटा नहीं सकता। आगे बढ़ें?</string>
++    <string name="incident_summary_share_chooser">मामले का सार साझा करें</string>
++    <string name="incident_summary_unavailable">सेव नोट या अटैचमेंट मेटाडेटा पढ़ा नहीं जा सका। कुछ भी साझा नहीं हुआ।</string>
++    <string name="incident_case_summary_heading">निजी घटना सार</string>
++    <string name="incident_case_summary_context_format">%1$s · %2$s · शुरू हुआ %3$s</string>
++    <string name="incident_case_summary_timeline_heading">कालक्रम</string>
++    <string name="incident_case_summary_user_event_format">उपयोगकर्ता ने बताया: %1$s</string>
++    <string name="incident_case_summary_attachment_added_format">मीडिया मेटाडेटा: %1$s · %2$s · %3$s</string>
++    <string name="incident_case_summary_started_label">सिस्टम ने रिकॉर्ड किया: नोट शुरू हुआ</string>
++    <string name="incident_case_summary_footer">सेव की गई जानकारी से बनाया गया। यह क्या हुआ था, उसे स्थापित नहीं करता और कोई कानूनी निष्कर्ष नहीं देता।</string>
+ </resources>
+diff --git a/apps/android/src/main/res/values/strings.xml b/apps/android/src/main/res/values/strings.xml
+index 342af7a..c0180a7 100644
+--- a/apps/android/src/main/res/values/strings.xml
++++ b/apps/android/src/main/res/values/strings.xml
+@@ -588,4 +588,49 @@
+     <string name="incident_media_review_play_video">Play video</string>
+     <string name="incident_media_review_stop_video">Stop video</string>
+     <string name="incident_media_review_video_description">Saved incident video playback surface</string>
++    <string name="incident_timeline_case_summary">Case summary</string>
++    <string name="incident_timeline_case_summary_hint">Review a read-only summary of saved facts. Nothing is sent automatically.</string>
++    <string name="incident_timeline_preview_summary">Preview case summary</string>
++    <string name="incident_timeline_add_event">Add timeline event</string>
++    <string name="incident_timeline_event_origin_user">User reported</string>
++    <string name="incident_timeline_event_origin_system">System recorded</string>
++    <string name="incident_timeline_event_origin_media">Media metadata</string>
++    <string name="incident_timeline_event_time_label">When did this happen?</string>
++    <string name="incident_timeline_event_text_label">What happened</string>
++    <string name="incident_timeline_event_text_hint">Write what you remember in your own words</string>
++    <string name="incident_timeline_explicit_save_notice">This event is saved only when you tap Save. Closing does not save it.</string>
++    <string name="incident_timeline_add_event_title">Add timeline event</string>
++    <string name="incident_timeline_edit_event_title">Edit timeline event</string>
++    <string name="incident_timeline_save_event">Save event</string>
++    <string name="incident_timeline_event_saved">Timeline event saved on this device.</string>
++    <string name="incident_timeline_event_save_failed">Timeline event was not saved.</string>
++    <string name="incident_timeline_event_text_required">Add between 1 and 1000 characters before saving.</string>
++    <string name="incident_timeline_edit_event">Edit event</string>
++    <string name="incident_timeline_delete_event">Delete event</string>
++    <string name="incident_timeline_delete_event_title">Delete this timeline event?</string>
++    <string name="incident_timeline_delete_event_warning">This removes only this user-reported event. It does not remove attached media or system-recorded events.</string>
++    <string name="incident_timeline_event_deleted">Timeline event deleted.</string>
++    <string name="incident_timeline_event_delete_failed">Timeline event could not be deleted. Try again.</string>
++    <string name="incident_timeline_event_edit_named">Edit event: %1$s</string>
++    <string name="incident_timeline_event_delete_named">Delete event: %1$s</string>
++    <string name="incident_timeline_note_started">Note started</string>
++    <string name="incident_timeline_added_to_app">Added to app</string>
++    <string name="incident_timeline_media_item">Media or document</string>
++    <string name="incident_summary_privacy_notice">This preview uses saved information only. Sharing creates an unencrypted external copy.</string>
++    <string name="incident_summary_copy">Copy summary</string>
++    <string name="incident_summary_share">Share summary</string>
++    <string name="incident_summary_copy_title">Copy saved summary?</string>
++    <string name="incident_summary_copy_warning">The clipboard is outside this encrypted app. Other apps or people using this phone may read the copy.</string>
++    <string name="incident_summary_copied">Saved summary copied.</string>
++    <string name="incident_summary_share_title">Share an unencrypted summary?</string>
++    <string name="incident_summary_share_warning">Sharing creates an unencrypted copy in the app you choose. Nyaya Saathi cannot delete that copy. Continue?</string>
++    <string name="incident_summary_share_chooser">Share case summary</string>
++    <string name="incident_summary_unavailable">The saved note or attachment metadata could not be read. Nothing was shared.</string>
++    <string name="incident_case_summary_heading">Private incident summary</string>
++    <string name="incident_case_summary_context_format">%1$s · %2$s · started %3$s</string>
++    <string name="incident_case_summary_timeline_heading">Chronology</string>
++    <string name="incident_case_summary_user_event_format">User reported: %1$s</string>
++    <string name="incident_case_summary_attachment_added_format">Media metadata: %1$s · %2$s · %3$s</string>
++    <string name="incident_case_summary_started_label">System recorded: Note started</string>
++    <string name="incident_case_summary_footer">Created from saved information. It does not establish what happened or make a legal conclusion.</string>
+ </resources>

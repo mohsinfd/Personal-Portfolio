@@ -1,0 +1,468 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "FND-002",
+  "scope": "actual_foundation_toolchain",
+  "release_eligible": false,
+  "components": [
+    {
+      "id": "android-gradle-plugin",
+      "status": "installed_foundation",
+      "ecosystem": "maven",
+      "artifact_type": "non-operative-plugin-declaration",
+      "coordinate": "com.android.tools.build:gradle",
+      "version": "9.3.0",
+      "purl": "pkg:maven/com.android.tools.build/gradle@9.3.0",
+      "source_uri": "https://android.googlesource.com/platform/tools/base",
+      "release_uri": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.3.0/gradle-9.3.0.pom",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "56c0bac054960c7e2de42c083f9129c48bfe212d823f00212fd91d00c414cedc",
+          "artifact_uri": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.3.0/gradle-9.3.0.pom",
+          "platform": "any"
+        }
+      ],
+      "license": {
+        "expression": "Apache-2.0",
+        "evidence_uri": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.3.0/gradle-9.3.0.pom",
+        "evidence_sha256": "56c0bac054960c7e2de42c083f9129c48bfe212d823f00212fd91d00c414cedc",
+        "review_required": true
+      },
+      "supplier": "Google",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "root apply-false compatibility declaration only",
+      "standard_library_gap": "Records the fixed Android build-plugin proposal without creating a module.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.3.0/gradle-9.3.0.pom"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "none at runtime in FND-002",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Delete the root apply-false declaration and proposal record.",
+      "alternatives": [
+        "another AGP/Gradle/Kotlin pairing after architecture review"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "corepack",
+      "status": "installed_foundation",
+      "ecosystem": "npm",
+      "artifact_type": "package-manager-shim",
+      "coordinate": "corepack",
+      "version": "0.35.0",
+      "purl": "pkg:npm/corepack@0.35.0",
+      "source_uri": "https://github.com/nodejs/corepack",
+      "release_uri": "https://github.com/nodejs/corepack/releases/tag/v0.35.0",
+      "integrity": [
+        {
+          "algorithm": "SHA-512-SRI",
+          "value": "sha512-9BuIGHDFE7Zieor1CeRsvt7X7AJFEuJ6OnbSbsVprq83ChDFoBh1wP98NeUS9FT3ZwlzFllPElXcz/OiDf0YGw==",
+          "artifact_uri": "https://registry.npmjs.org/corepack/-/corepack-0.35.0.tgz",
+          "platform": "any"
+        }
+      ],
+      "license": {
+        "expression": "MIT",
+        "evidence_uri": "https://raw.githubusercontent.com/nodejs/corepack/v0.35.0/LICENSE.md",
+        "evidence_sha256": "30a7b8ba5c4483d97d6123f5634da2362d578fb81f42ed6e1dfbb84fb1cd8fe4",
+        "review_required": true
+      },
+      "supplier": "Node.js project",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "root package-manager identity verification",
+      "standard_library_gap": "Pins and verifies the package-manager distribution without a global install.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/nodejs/corepack/releases/tag/v0.35.0"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "none at runtime in FND-002",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Remove repository-local Corepack and invoke the pinned pnpm binary directly.",
+      "alternatives": [
+        "direct pnpm binary",
+        "npm",
+        "yarn"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "gradle",
+      "status": "installed_foundation",
+      "ecosystem": "gradle",
+      "artifact_type": "build-tool",
+      "coordinate": "gradle",
+      "version": "9.5.0",
+      "purl": "pkg:generic/gradle@9.5.0",
+      "source_uri": "https://github.com/gradle/gradle",
+      "release_uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+          "artifact_uri": "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip",
+          "platform": "any"
+        }
+      ],
+      "license": {
+        "expression": "Apache-2.0",
+        "evidence_uri": "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/LICENSE",
+        "evidence_sha256": "cf234c4188d773406f640bf89be680d9288f40ff96901c70d643fcea96ad46df",
+        "review_required": true
+      },
+      "supplier": "Gradle Inc.",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "root-only Android build foundation",
+      "standard_library_gap": "The fixed Android toolchain uses Gradle; FND-002 creates no module.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "wrapper distribution acquisition only during cold bootstrap",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Replace wrapper scripts, JAR, distribution checksum and compatibility evidence.",
+      "alternatives": [
+        "different AGP-tested Gradle patch"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "gradle-wrapper",
+      "status": "installed_foundation",
+      "ecosystem": "gradle",
+      "artifact_type": "wrapper-jar",
+      "coordinate": "gradle-wrapper",
+      "version": "9.5.0",
+      "purl": "pkg:generic/gradle-wrapper@9.5.0",
+      "source_uri": "https://github.com/gradle/gradle",
+      "release_uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+          "artifact_uri": "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/gradle/wrapper/gradle-wrapper.jar",
+          "platform": "any"
+        }
+      ],
+      "license": {
+        "expression": "Apache-2.0",
+        "evidence_uri": "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/LICENSE",
+        "evidence_sha256": "cf234c4188d773406f640bf89be680d9288f40ff96901c70d643fcea96ad46df",
+        "review_required": true
+      },
+      "supplier": "Gradle Inc.",
+      "direct": true,
+      "depends_on": [
+        "gradle"
+      ],
+      "consumer": "checked-in wrapper launcher",
+      "standard_library_gap": "Permits deterministic Gradle acquisition without a global Gradle install.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/gradle/gradle/releases/tag/v9.5.0"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "none at runtime in FND-002",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Regenerate only from a reviewed Gradle release and re-pin the JAR digest.",
+      "alternatives": [
+        "committed Gradle distribution is prohibited"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "node",
+      "status": "installed_foundation",
+      "ecosystem": "generic",
+      "artifact_type": "toolchain",
+      "coordinate": "nodejs/node",
+      "version": "22.23.2",
+      "purl": "pkg:generic/node@22.23.2",
+      "source_uri": "https://github.com/nodejs/node",
+      "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
+          "artifact_uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-win-x64.zip",
+          "platform": "windows/x64"
+        },
+        {
+          "algorithm": "SHA-256",
+          "value": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
+          "artifact_uri": "https://nodejs.org/dist/v22.23.2/node-v22.23.2-linux-x64.tar.xz",
+          "platform": "linux/x64"
+        }
+      ],
+      "license": {
+        "expression": "MIT",
+        "evidence_uri": "https://raw.githubusercontent.com/nodejs/node/v22.23.2/LICENSE",
+        "evidence_sha256": "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4",
+        "review_required": true
+      },
+      "supplier": "OpenJS Foundation / Node.js project",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "repository verification and future TypeScript tooling",
+      "standard_library_gap": "The repository verification and package-manager programs require a JavaScript runtime.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "patched 2026-07-29 Node 22 security release; specialist review remains required for production use",
+        "source_uri": "https://nodejs.org/en/blog/release/v22.23.2/"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "bootstrap downloader only; no Node server is authorized",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Replace all pins, hashes, locks, BOM/SBOM and bootstrap evidence together in a reviewed upgrade PR.",
+      "alternatives": [
+        "a later patched Node 22 release",
+        "change fixed baseline through a new architecture decision"
+      ],
+      "gates": [
+        "GATE-ARCH-001",
+        "GATE-THREAT-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "pnpm",
+      "status": "installed_foundation",
+      "ecosystem": "npm",
+      "artifact_type": "package-manager",
+      "coordinate": "pnpm",
+      "version": "11.4.0",
+      "purl": "pkg:npm/pnpm@11.4.0",
+      "source_uri": "https://github.com/pnpm/pnpm",
+      "release_uri": "https://github.com/pnpm/pnpm/releases/tag/v11.4.0",
+      "integrity": [
+        {
+          "algorithm": "SHA-512-SRI",
+          "value": "sha512-8P68fjdVKrSFSUqRQkGzOOCzWAuT1UzjHwCTMBWICGMSkDihtK5OQUoO5jrDW/IRl+mQFyxKaCVkULVjYxCWjw==",
+          "artifact_uri": "https://registry.npmjs.org/pnpm/-/pnpm-11.4.0.tgz",
+          "platform": "any"
+        }
+      ],
+      "license": {
+        "expression": "MIT",
+        "evidence_uri": "https://raw.githubusercontent.com/pnpm/pnpm/v11.4.0/LICENSE",
+        "evidence_sha256": "4b8e2a57502758b2d034ece9cabf19dd098c5609003ed8dbdafd085274f25bd9",
+        "review_required": true
+      },
+      "supplier": "pnpm contributors",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "root locked workspace",
+      "standard_library_gap": "Provides deterministic content-addressed workspace installation.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/pnpm/pnpm/releases/tag/v11.4.0"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "none at runtime in FND-002",
+      "native_behavior": "none",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Replace packageManager, lockfile, bootstrap, BOM/SBOM and evidence together.",
+      "alternatives": [
+        "npm",
+        "yarn"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "temurin",
+      "status": "installed_foundation",
+      "ecosystem": "generic",
+      "artifact_type": "jdk",
+      "coordinate": "eclipse-temurin",
+      "version": "21.0.11+10",
+      "purl": "pkg:generic/eclipse-temurin@21.0.11%2B10",
+      "source_uri": "https://github.com/adoptium/temurin21-binaries",
+      "release_uri": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.11%2B10",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "d3625e7cadf23787ea540229544b6e2ab494b3b54da1801879e583e1dfee0a64",
+          "artifact_uri": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_windows_hotspot_21.0.11_10.zip",
+          "platform": "windows/x64"
+        },
+        {
+          "algorithm": "SHA-256",
+          "value": "4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de",
+          "artifact_uri": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_linux_hotspot_21.0.11_10.tar.gz",
+          "platform": "linux/x64"
+        }
+      ],
+      "license": {
+        "expression": "GPL-2.0-only WITH Classpath-exception-2.0",
+        "evidence_uri": "https://raw.githubusercontent.com/openjdk/jdk21u/jdk-21.0.11-ga/LICENSE",
+        "evidence_sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+        "review_required": true
+      },
+      "supplier": "Eclipse Adoptium",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "Gradle wrapper only",
+      "standard_library_gap": "Gradle and future Android tooling require a supported Java runtime.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.11%2B10"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "none at runtime in FND-002",
+      "native_behavior": "platform-specific JDK binaries",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "Replace both platform artifacts at the same CPU/build level and regenerate evidence.",
+      "alternatives": [
+        "Temurin 21.0.12+8 after Windows publication",
+        "another reviewed Java 21 distribution"
+      ],
+      "gates": [
+        "GATE-ARCH-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    },
+    {
+      "id": "terraform",
+      "status": "installed_foundation",
+      "ecosystem": "generic",
+      "artifact_type": "cli",
+      "coordinate": "hashicorp/terraform",
+      "version": "1.15.8",
+      "purl": "pkg:generic/terraform@1.15.8",
+      "source_uri": "https://github.com/hashicorp/terraform",
+      "release_uri": "https://github.com/hashicorp/terraform/releases/tag/v1.15.8",
+      "integrity": [
+        {
+          "algorithm": "SHA-256",
+          "value": "2ff41d2129afb1982733c132c61a8d6ef038f879f3aeede7fc28b8b8b24acf02",
+          "artifact_uri": "https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_windows_amd64.zip",
+          "platform": "windows/x64"
+        },
+        {
+          "algorithm": "SHA-256",
+          "value": "d25ce7b6902013ad905db3d2eab0be4cd905887fe88b81a6171b8d5503c31f3d",
+          "artifact_uri": "https://releases.hashicorp.com/terraform/1.15.8/terraform_1.15.8_linux_amd64.zip",
+          "platform": "linux/x64"
+        }
+      ],
+      "license": {
+        "expression": "BUSL-1.1",
+        "evidence_uri": "https://raw.githubusercontent.com/hashicorp/terraform/v1.15.8/LICENSE",
+        "evidence_sha256": "dc4cb9f6140970b69110d82e8f25545135965ae50f6761ddfd6cd7cf9452bfa9",
+        "review_required": true
+      },
+      "supplier": "HashiCorp",
+      "direct": true,
+      "depends_on": [],
+      "consumer": "required_providers-only proposal lock",
+      "standard_library_gap": "The immutable baseline fixes Terraform for future infrastructure review.",
+      "security": {
+        "cutoff": "2026-07-26",
+        "known_critical": 0,
+        "known_high": 0,
+        "disposition": "bounded release and registry review; specialist review required",
+        "source_uri": "https://github.com/hashicorp/terraform/releases/tag/v1.15.8"
+      },
+      "data_classes": [
+        "D0"
+      ],
+      "network_behavior": "registry metadata and provider-lock acquisition only; no plan or apply",
+      "native_behavior": "platform-specific CLI binary",
+      "lifecycle_scripts": [],
+      "processor_effect": "none in FND-002",
+      "removal": "A new approved ADR must replace the fixed baseline and its licence implications.",
+      "alternatives": [
+        "OpenTofu",
+        "no infrastructure-as-code"
+      ],
+      "gates": [
+        "GATE-ARCH-001",
+        "GATE-CLOUD-001"
+      ],
+      "upgrade_triggers": [
+        "version, integrity, licence, native-code, network, or maintenance change"
+      ]
+    }
+  ]
+}

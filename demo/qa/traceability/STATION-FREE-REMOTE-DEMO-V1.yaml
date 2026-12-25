@@ -1,0 +1,13 @@
+task_id: STATION-FREE-REMOTE-DEMO-V1
+decision: docs/product/STATION_FREE_REMOTE_DEMO_V1.md
+requirements: [FR-ALERT-005, FR-ALERT-006, FR-ALERT-007, FR-ALERT-008, FR-LIVE-007, FR-EVID-006]
+scope: synthetic_free_temporary_laptop_hosted_demo
+permissions_added: []
+runtime_delta: hash_pinned_cloudflared_cli_not_android_sdk
+provider_delta: Cloudflare_Quick_Tunnel_synthetic_transport_only
+data_delta: random_demo_creation_capability_no_new_personal_fields
+retention: unchanged_synthetic_24_hours
+production_activation: false
+production_approvals_obtained: false
+verification: collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md
+rollback: stop_launcher_and_use_local_mode_preserve_vaults

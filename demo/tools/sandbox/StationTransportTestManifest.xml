@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nyayasaathi.testing.stationtransport">
+    <application android:label="Synthetic transport tests" android:theme="@style/AppTheme" android:allowBackup="false">
+        <activity android:name="org.nyayasaathi.prototype.solod0.StationTransportAndroidTest" android:exported="true" />
+    </application>
+</manifest>

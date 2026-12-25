@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alert_screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/alert_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/trusted_alert_title" />
+
+        <TextView
+            style="@style/CautionText"
+            android:text="@string/trusted_alert_manual_notice" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/trusted_alert_fields_notice" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/alert_context_title" />
+
+        <TextView
+            android:id="@+id/alert_city"
+            style="@style/ContextText" />
+
+        <LinearLayout
+            android:id="@+id/alert_city_choice_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/BodyText"
+                android:text="@string/alert_choose_city" />
+
+            <Button
+                android:id="@+id/alert_choose_delhi"
+                style="@style/PrototypeButton"
+                android:text="@string/city_delhi" />
+
+            <Button
+                android:id="@+id/alert_choose_mumbai"
+                style="@style/PrototypeButton"
+                android:text="@string/city_mumbai" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/alert_interaction"
+            style="@style/ContextText" />
+
+        <TextView
+            android:id="@+id/alert_time"
+            style="@style/ContextText" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/message_preview_title" />
+
+        <TextView
+            android:id="@+id/alert_message_preview"
+            style="@style/ScriptText"
+            android:textIsSelectable="true" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/choose_trusted_contact" />
+
+        <TextView
+            android:id="@+id/alert_contacts_empty"
+            style="@style/BodyText"
+            android:text="@string/alert_contacts_empty" />
+
+        <LinearLayout
+            android:id="@+id/alert_contacts_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/alert_selected_contact"
+            style="@style/CautionText"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/manage_trusted_contacts_button"
+            style="@style/SecondaryButton"
+            android:text="@string/manage_trusted_contacts" />
+
+        <Button
+            android:id="@+id/open_sms_composer_button"
+            style="@style/EmergencyButton"
+            android:enabled="false"
+            android:text="@string/open_sms_composer" />
+
+        <Button
+            android:id="@+id/open_share_composer_button"
+            style="@style/PrototypeButton"
+            android:enabled="false"
+            android:text="@string/open_share_composer" />
+
+        <TextView
+            android:id="@+id/alert_status"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/alert_back_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back" />
+    </LinearLayout>
+</ScrollView>

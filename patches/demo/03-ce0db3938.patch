@@ -1,0 +1,1057 @@
+diff --git a/apps/android/build.gradle.kts b/apps/android/build.gradle.kts
+index 82a992b..7cd3675 100644
+--- a/apps/android/build.gradle.kts
++++ b/apps/android/build.gradle.kts
+@@ -21,8 +21,8 @@ configure<ApplicationExtension> {
+         applicationId = "org.nyayasaathi.prototype.solod0"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 81
+-        versionName = "0.79.0-station-support-local-demo"
++        versionCode = 82
++        versionName = "0.80.0-free-remote-demo"
+     }
+ 
+     signingConfigs {
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationDemoEndpoint.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationDemoEndpoint.java
+new file mode 100644
+index 0000000..44e41a8
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationDemoEndpoint.java
+@@ -0,0 +1,21 @@
++package org.nyayasaathi.prototype.solod0;
++
++import java.net.URI;
++
++/** Exact temporary-demo endpoint policy; no wildcard navigation or TLS bypass. */
++final class StationDemoEndpoint {
++    private StationDemoEndpoint() { }
++    static String remoteOrigin(String value) {
++        if (value == null || value.length() > 512 || !value.equals(value.trim())) return null;
++        try {
++            URI uri = new URI(value);
++            if (!"https".equals(uri.getScheme()) || uri.getHost() == null
++                || !uri.getHost().matches("[a-z0-9]+(?:-[a-z0-9]+)*\\.trycloudflare\\.com")
++                || uri.getRawUserInfo() != null || uri.getRawQuery() != null
++                || (uri.getPort() != -1 && uri.getPort() != 443)
++                || !("".equals(uri.getRawPath()) || "/".equals(uri.getRawPath()))
++                || uri.getRawFragment() == null || !uri.getRawFragment().matches("join=[A-Za-z0-9_-]{43}")) return null;
++            return "https://" + uri.getHost();
++        } catch (Exception rejected) { return null; }
++    }
++}
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java
+index 7e25f59..b3ccdea 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java
+@@ -20,7 +20,7 @@ import java.io.ByteArrayInputStream;
+ import java.io.OutputStream;
+ import java.nio.charset.StandardCharsets;
+ 
+-/** Isolated localhost demonstration. No incident-vault bridge or background capture. */
++/** Isolated local/temporary HTTPS demonstration. No incident-vault bridge. */
+ public final class StationSupportDemoActivity extends Activity {
+     private static final int MICROPHONE = 1901, CARD = 1902, AUDIO_FILE = 1903;
+     private static final String ORIGIN = "http://localhost:8787";
+@@ -29,6 +29,7 @@ public final class StationSupportDemoActivity extends Activity {
+     private ValueCallback<Uri[]> fileCallback;
+     private byte[] pendingCard;
+     private boolean external;
++    private String pageOrigin = ORIGIN;
+ 
+     @Override protected void onCreate(Bundle state) {
+         LanguageController.apply(this); super.onCreate(state);
+@@ -42,13 +43,37 @@ public final class StationSupportDemoActivity extends Activity {
+         ui.text(R.string.station_demo_title, R.style.ScreenTitle);
+         ui.text(R.string.station_demo_intro, R.style.BodyText);
+         ui.text(R.string.station_demo_connection, R.style.ContextText);
+-        ui.button(R.string.station_demo_open, true, v -> openDemo());
++        ui.button(R.string.station_demo_open, true, v -> { pageOrigin = ORIGIN; openDemo(ORIGIN + "/" + (LanguageController.isHindi() ? "#hi" : "")); });
++        ui.text(R.string.station_demo_remote_heading, R.style.SectionTitle);
++        ui.text(R.string.station_demo_remote_explanation, R.style.ContextText);
++        android.widget.EditText address = new android.widget.EditText(this);
++        address.setHint(R.string.station_demo_remote_address);
++        address.setContentDescription(getString(R.string.station_demo_remote_address));
++        address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
++        address.setSingleLine(false); address.setSaveEnabled(false);
++        address.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
++        address.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
++        address.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(512)});
++        ui.add(address);
++        android.widget.CheckBox consent = new android.widget.CheckBox(this);
++        consent.setText(R.string.station_demo_remote_confirm); consent.setSaveEnabled(false); ui.add(consent);
++        ui.button(R.string.station_demo_remote_open, true, v -> {
++            String value = address.getText().toString().trim(), origin = StationDemoEndpoint.remoteOrigin(value);
++            if (!consent.isChecked() || origin == null) {
++                new android.app.AlertDialog.Builder(this).setMessage(R.string.station_demo_remote_invalid)
++                    .setPositiveButton(android.R.string.ok, null).show(); return;
++            }
++            pageOrigin = origin; address.getText().clear();
++            openDemo(value + (LanguageController.isHindi() ? "&hi" : ""));
++        });
+         ui.button(R.string.collab_back, false, v -> finish());
+     }
+ 
+-    private static boolean allowed(Uri uri) {
+-        return uri != null && "http".equals(uri.getScheme()) && "localhost".equals(uri.getHost())
+-            && uri.getPort() == 8787 && uri.getUserInfo() == null;
++    private boolean allowed(Uri uri) {
++        if (uri == null || uri.getUserInfo() != null) return false;
++        if (ORIGIN.equals(pageOrigin)) return "http".equals(uri.getScheme()) && "localhost".equals(uri.getHost()) && uri.getPort() == 8787;
++        return "https".equals(uri.getScheme()) && (uri.getPort() == -1 || uri.getPort() == 443)
++            && pageOrigin.equals("https://" + uri.getHost());
+     }
+ 
+     private boolean active() {
+@@ -56,7 +81,7 @@ public final class StationSupportDemoActivity extends Activity {
+             || IncidentMediaReviewSession.hasCameraHandoff();
+     }
+ 
+-    private void openDemo() {
++    private void openDemo(String startUrl) {
+         if (active()) {
+             new android.app.AlertDialog.Builder(this).setMessage(R.string.vault_unlock_active_capture)
+                 .setPositiveButton(android.R.string.ok, null).show(); return;
+@@ -115,7 +140,7 @@ public final class StationSupportDemoActivity extends Activity {
+         frame.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+         setContentView(frame);
+         SystemBarInsets.apply(frame);
+-        web.loadUrl(ORIGIN + "/" + (LanguageController.isHindi() ? "#hi" : ""));
++        web.loadUrl(startUrl);
+     }
+ 
+     private final class RecoveryDestination {
+diff --git a/apps/android/src/main/res/values-hi/strings_collaborator.xml b/apps/android/src/main/res/values-hi/strings_collaborator.xml
+index fd096e1..2646b35 100644
+--- a/apps/android/src/main/res/values-hi/strings_collaborator.xml
++++ b/apps/android/src/main/res/values-hi/strings_collaborator.xml
+@@ -8,7 +8,7 @@
+     <string name="collab_example">एक काल्पनिक उदाहरण देखें</string>
+     <string name="collab_about">परिचय, निजता और डेमो टूल</string>
+     <string name="collab_about_title">लोगों के लिए, प्रोफ़ाइल बनाने के लिए नहीं।</string>
+-    <string name="collab_about_body">न्याय साथी एक स्वतंत्र, निःशुल्क जनहित परियोजना है। इसमें ऑफ़लाइन जानकारी, दिखाई देने वाली रिकॉर्डिंग, एन्क्रिप्टेड स्थानीय रिकॉर्ड, मैन्युअल संदेश और चुने हुए निर्यात उपलब्ध हैं। कोई खाता, विज्ञापन या विश्लेषण नहीं है। वैकल्पिक स्थानीय थाने-मुलाकात डेमो USB से आपके कंप्यूटर से जुड़ता है; सार्वजनिक क्लाउड सेवा चालू नहीं है। आपके चुने बाहरी ऐप की निजता नीतियाँ अलग हैं।\n\nयह सरकारी सेवा, आपातकालीन सहायता केंद्र या वकीलों की सेवा नहीं है। मार्गदर्शन स्रोत-आधारित मसौदा जानकारी है, व्यक्तिगत कानूनी सलाह या पेशेवर रूप से स्वीकृत सामग्री नहीं। किसी जवाब, रिकॉर्डिंग की प्रामाणिकता या अदालत में स्वीकार्यता की गारंटी नहीं है।\n\nसहेजे रिकॉर्ड खोलने के लिए डिवाइस लॉक चाहिए। PDF और निर्यात की गई प्रतियाँ एन्क्रिप्टेड संग्रह से बाहर होती हैं। एन्क्रिप्टेड बैकअप रखें; ऐप हटाने से स्थानीय रिकॉर्ड खो सकते हैं।</string>
++    <string name="collab_about_body">न्याय साथी एक स्वतंत्र, निःशुल्क जनहित परियोजना है। इसमें ऑफ़लाइन जानकारी, दिखाई देने वाली रिकॉर्डिंग, एन्क्रिप्टेड स्थानीय रिकॉर्ड, मैन्युअल संदेश और चुने हुए निर्यात उपलब्ध हैं। कोई खाता, विज्ञापन या विश्लेषण नहीं है। वैकल्पिक थाने-मुलाकात डेमो USB या अस्थायी मुफ़्त Cloudflare लिंक से लैपटॉप से जुड़ता है। एन्क्रिप्टेड डेमो रिकॉर्ड लैपटॉप पर रहते हैं; यह अलग क्लाउड बैकअप नहीं है। आपके चुने बाहरी ऐप की निजता नीतियाँ अलग हैं।\n\nयह सरकारी सेवा, आपातकालीन सहायता केंद्र या वकीलों की सेवा नहीं है। मार्गदर्शन स्रोत-आधारित मसौदा जानकारी है, व्यक्तिगत कानूनी सलाह या पेशेवर रूप से स्वीकृत सामग्री नहीं। किसी जवाब, रिकॉर्डिंग की प्रामाणिकता या अदालत में स्वीकार्यता की गारंटी नहीं है।\n\nसहेजे रिकॉर्ड खोलने के लिए डिवाइस लॉक चाहिए। PDF और निर्यात की गई प्रतियाँ एन्क्रिप्टेड संग्रह से बाहर होती हैं। एन्क्रिप्टेड बैकअप रखें; ऐप हटाने से स्थानीय रिकॉर्ड खो सकते हैं।</string>
+     <string name="collab_example_title">एक कठिन पल से मदद के स्पष्ट अनुरोध तक</string>
+     <string name="collab_fiction">काल्पनिक उदाहरण · वास्तविक घटना नहीं</string>
+     <string name="collab_example_intro">एक काल्पनिक यात्रा देखें। आपके रिकॉर्ड में कुछ नहीं जोड़ा जाएगा। कोई अनुमति, कॉल, संदेश या रिकॉर्डिंग शुरू नहीं होगी। आप कभी भी बाहर जा सकते हैं।</string>
+diff --git a/apps/android/src/main/res/values-hi/strings_station_demo.xml b/apps/android/src/main/res/values-hi/strings_station_demo.xml
+index 28eef8e..7cf9d11 100644
+--- a/apps/android/src/main/res/values-hi/strings_station_demo.xml
++++ b/apps/android/src/main/res/values-hi/strings_station_demo.xml
+@@ -1,7 +1,13 @@
+ <resources>
+-    <string name="station_demo_title">मेरे साथ रहें · स्थानीय डेमो</string>
++    <string name="station_demo_title">मेरे साथ रहें · डेमो</string>
+     <string name="station_demo_eyebrow">थाने की मुलाकात · दो लोगों का प्रदर्शन</string>
+     <string name="station_demo_intro">काल्पनिक जानकारी से थाने की मुलाकात आज़माएँ। आपका चुना मददगार ब्राउज़र में आमंत्रण स्वीकार कर सकता है। चुनी नोट और छोटे आवाज़ क्लिप एन्क्रिप्ट करके डेमो कंप्यूटर पर सहेजें और दूसरे ब्राउज़र में वापस पाएँ।</string>
+     <string name="station_demo_connection">कंप्यूटर पर station-support सेवा और USB डेमो कनेक्शन चाहिए। यह स्थानीय प्रदर्शन है; सार्वजनिक क्लाउड सुरक्षा, आपातकालीन सहायता भेजना या उपलब्ध वकील की सेवा नहीं। स्क्रीन छोड़ने पर खुला पेज मिटेगा; पुष्टि से सहेजी जानकारी रिकवरी कार्ड से पढ़ें।</string>
+     <string name="station_demo_open">जुड़ा हुआ प्रदर्शन खोलें</string>
++    <string name="station_demo_remote_heading">या मुफ़्त अस्थायी लिंक से जुड़ें</string>
++    <string name="station_demo_remote_explanation">लैपटॉप पर मुफ़्त डेमो लॉन्चर चलाएँ और उसका निजी डेमो-शुरू लिंक यहाँ डालें। USB ज़रूरी नहीं है। लैपटॉप चालू और ऑनलाइन रहना चाहिए। कनेक्शन Cloudflare से जाता है; एन्क्रिप्टेड रिकॉर्ड लैपटॉप पर रहते हैं। यह काल्पनिक प्रदर्शन है, अलग क्लाउड बैकअप नहीं।</string>
++    <string name="station_demo_remote_address">लैपटॉप का निजी HTTPS डेमो-शुरू लिंक</string>
++    <string name="station_demo_remote_confirm">इस अस्थायी Cloudflare कनेक्शन में मैं काल्पनिक जानकारी इस्तेमाल करूँगा/करूँगी।</string>
++    <string name="station_demo_remote_open">अस्थायी प्रदर्शन खोलें</string>
++    <string name="station_demo_remote_invalid">काल्पनिक उपयोग की पुष्टि करें और लैपटॉप से मिला सही HTTPS trycloudflare.com डेमो-शुरू लिंक डालें।</string>
+ </resources>
+diff --git a/apps/android/src/main/res/values/strings_collaborator.xml b/apps/android/src/main/res/values/strings_collaborator.xml
+index 1dc8a3f..b7a7cf1 100644
+--- a/apps/android/src/main/res/values/strings_collaborator.xml
++++ b/apps/android/src/main/res/values/strings_collaborator.xml
+@@ -8,7 +8,7 @@
+     <string name="collab_example">Explore a fictional example</string>
+     <string name="collab_about">About, privacy &amp; demo tools</string>
+     <string name="collab_about_title">Built for people, not profiles.</string>
+-    <string name="collab_about_body">Nyaya Saathi is an independent, free public-interest project. This build offers offline information, visible capture, encrypted local records, manual check-ins and selective exports. It has no account, advertising or analytics. The optional local station-support demo connects to your computer by USB; no public cloud service is active. External apps you choose have their own privacy rules.\n\nIt is not a government service, emergency dispatch or a staffed lawyer service. Guidance is source-backed draft information, not individual legal advice or professionally approved content. No response, recording authenticity or court acceptance is guaranteed.\n\nYour device lock protects access to saved records. PDFs and other exported copies are outside the encrypted vault. Keep encrypted backups yourself; uninstalling can lose local records.</string>
++    <string name="collab_about_body">Nyaya Saathi is an independent, free public-interest project. This build offers offline information, visible capture, encrypted local records, manual check-ins and selective exports. It has no account, advertising or analytics. The optional station-support demo connects to your laptop by USB or a temporary free Cloudflare link. Encrypted demo records stay on the laptop; it is not independent cloud backup. External apps you choose have their own privacy rules.\n\nIt is not a government service, emergency dispatch or a staffed lawyer service. Guidance is source-backed draft information, not individual legal advice or professionally approved content. No response, recording authenticity or court acceptance is guaranteed.\n\nYour device lock protects access to saved records. PDFs and other exported copies are outside the encrypted vault. Keep encrypted backups yourself; uninstalling can lose local records.</string>
+     <string name="collab_example_title">From a difficult moment to a clear request</string>
+     <string name="collab_fiction">FICTIONAL EXAMPLE · NO REAL INCIDENT</string>
+     <string name="collab_example_intro">Explore a made-up journey. Nothing is added to your records. No permissions, calls, messages or recordings are triggered. You can leave at any time.</string>
+diff --git a/apps/android/src/main/res/values/strings_station_demo.xml b/apps/android/src/main/res/values/strings_station_demo.xml
+index 6c4ec0c..0e5887c 100644
+--- a/apps/android/src/main/res/values/strings_station_demo.xml
++++ b/apps/android/src/main/res/values/strings_station_demo.xml
+@@ -1,7 +1,13 @@
+ <resources>
+-    <string name="station_demo_title">Stay with me · local demo</string>
++    <string name="station_demo_title">Stay with me · demo</string>
+     <string name="station_demo_eyebrow">STATION VISIT · TWO-PERSON DEMONSTRATION</string>
+     <string name="station_demo_intro">Try a station visit with fictional information. Your chosen supporter can acknowledge a browser invitation. Selected notes and short voice clips can be encrypted and saved to the demo computer, then recovered in another browser.</string>
+     <string name="station_demo_connection">Requires the station-support service running on your computer and the USB demo connection. This is a local demonstration; it does not provide public cloud preservation, emergency dispatch or a staffed advocate. Leaving clears the open page; use the recovery card to read confirmed saved material.</string>
+     <string name="station_demo_open">Open connected demonstration</string>
++    <string name="station_demo_remote_heading">Or connect through a free temporary link</string>
++    <string name="station_demo_remote_explanation">Run the free demo launcher on your laptop, then paste its private owner-start link here. No USB is needed. The laptop must stay awake and online. Cloudflare carries the connection; encrypted records remain on the laptop. This is a fictional demonstration, not independent cloud backup.</string>
++    <string name="station_demo_remote_address">Private HTTPS demo-start link from the laptop</string>
++    <string name="station_demo_remote_confirm">I will use fictional information through this temporary Cloudflare connection.</string>
++    <string name="station_demo_remote_open">Open temporary demonstration</string>
++    <string name="station_demo_remote_invalid">Confirm fictional use and paste the exact HTTPS trycloudflare.com owner-start link generated on your laptop.</string>
+ </resources>
+diff --git a/collaborator-demo/BUILD.md b/collaborator-demo/BUILD.md
+index d1de92f..c62fa36 100644
+--- a/collaborator-demo/BUILD.md
++++ b/collaborator-demo/BUILD.md
+@@ -52,7 +52,7 @@ Do not run the unrelated modified whole-APK runner as part of this handoff.
+ The existing host Gradle loopback/socket issue is not treated as a passing
+ Gradle, lint, connectedCheck or complete historical acceptance run.
+ 
+-For 0.79's isolated connected demonstration, start the service with
++For the isolated USB/local demonstration, start the service with
+ `./sandbox/station-support/start-demo.ps1`; add `-ConnectDevice` to configure
+ exactly one attached physical phone. Setup and scope are documented in
+ `sandbox/station-support/README.md`. The APK does not embed the service.
+@@ -74,3 +74,17 @@ After building, package the APK, loopback service, setup guide and verification:
+ The ZIP includes a generated file-hash manifest and excludes synthetic recovery
+ cards, test stores, signing keys and runtime dependencies. Node and adb are supplied
+ by the demo computer, not bundled inside the APK or distribution ZIP.
++
++For v0.80's free temporary connection, run the included pinned installer once,
++then `./sandbox/station-support/start-free-demo.ps1`. The Android app can use the
++generated private owner-start link over HTTPS without USB. Setup, provider data
++exposure, lifetime and limitations are in `sandbox/station-support/README.md`.
++
++Focused additional checks:
++
++    node tools/sandbox/verify-station-demo-endpoint.mjs
++    node tools/sandbox/verify-station-free-remote.mjs ABSOLUTE_PATH_TO_INSTALLED_PLAYWRIGHT
++
++The remote verifier requires the explicit free launcher already running and uses
++its ignored private start file. It creates fictional sessions over actual public
++HTTPS. It does not disable certificate validation or send anyone an invitation.
+diff --git a/collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md b/collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md
+new file mode 100644
+index 0000000..ce14f94
+--- /dev/null
++++ b/collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md
+@@ -0,0 +1,94 @@
++# Free remote station demo v0.80 — verification
++
++Date: 2026-11-08, Asia/Calcutta. Fictional technical demonstration only.
++
++## Artifact and runtime
++
++- APK `0.80.0-free-remote-demo`, code 82, package unchanged.
++- 344 actual Java/resource classes; release DEX, non-debuggable; min API 26,
++  target API 36. Existing demonstration certificate and v2 signature verified.
++- Six permissions unchanged from v0.79. No new Android SDK, vault schema or
++  production crypto source. APK 1,283,111 bytes; SHA-256:
++  `7474e102e168a43f1206147bcdb5fd73f07ca5cc4e89c94b5fc5da5ea7cc0cdd`.
++- Free tunnel CLI 2026.10.7, official GitHub asset size/SHA-256 verified before
++  execution. Auto-update disabled; inherited tunnel settings removed; explicit
++  empty configuration avoids using a pre-existing account configuration.
++- Laptop service still binds 127.0.0.1. Cloudflare provides a temporary trusted
++  HTTPS address. Separate demo directory, no Windows service or firewall changes.
++
++## Executed checks
++
++1. `node tools/sandbox/verify-station-free-remote.mjs PLAYWRIGHT_PATH` — PASS,
++   23 assertions over the actual public HTTPS tunnel, using separate Chrome
++   owner/supporter/recovery contexts. No ignored HTTPS/certificate errors.
++   Missing/wrong demo-start capability denied; foreign Origin denied; missing
++   write Origin denied; unapproved Host denied via an actual raw HTTP request;
++   invalid public-origin configuration denied; status/health exclude creation
++   secret; fragment removal; selected disclosure excludes private station;
++   opening invitation is not acknowledgement; explicit acknowledgement reflected
++   to owner; offline last-confirmed status and reconnect; encrypted audio upload;
++   original owner context closed; independent read-only recovery and exact
++   844-byte synthetic WAV download; no unhandled page errors or request-URL
++   creation-secret leakage. Final evidence:
++   `.local/station-free-check-fbce050a-6d92-463a-9f50-21103bdacf87`.
++2. `node tools/sandbox/verify-station-support-v1.mjs` — PASS, 85 assertions.
++   Retained default local profile, roles, scopes, retry/idempotency, persisted
++   restart, expiry, receipts and transport tamper/truncation checks.
++3. `node tools/sandbox/verify-station-support-browser.mjs PLAYWRIGHT_PATH` — PASS,
++   25 local browser assertions, including interrupted transfer, fake-device audio,
++   denied microphone, independent recovery and exact bytes. Evidence:
++   `.local/station-support-browser-4c2e4bba-bf7d-4034-b491-7b0aa3d937c0`.
++4. `node tools/sandbox/verify-station-demo-endpoint.mjs` — PASS, 34 assertions
++   against the actual Java endpoint policy compiled/run on the JVM. Rejects HTTP,
++   userinfo, deceptive hosts, encoded host, bad ports/paths, query strings and
++   arbitrary/oversized fragments; valid HTTPS/443 start links normalize correctly.
++5. Existing direct collaborator builder — PASS, actual APK and metadata above.
++6. Controlled launcher Ctrl+C — PASS: server listener closed, tunnel child ended,
++   status changed to offline, creation capability removed from generated owner
++   HTML. New hardened launcher started successfully afterward. Automatic two-hour
++   timer is wired but was not wall-clock tested for two hours. Hard process-kill,
++   laptop power failure and independent provider uptime are not acceptance claims.
++7. PowerShell launcher/installer syntax and `git diff --check` checked. Installer
++   verified existing pinned CLI as well as its initial download. Bundle generator
++   checks required entries, APK metadata hash and exclusion of keys/test stores.
++
++## Actual Android app
++
++API 36 x86_64 headless/read-only emulator. Existing installation updated in place,
++without clearing its data or reading a private incident. No physical phone was
++connected. Initial connection failed because this test emulator had airplane
++mode enabled and Wi-Fi disabled. After enabling emulator Wi-Fi, DNS and the real
++public HTTPS endpoint worked. No network workaround or TLS bypass was added to
++the app, and no adb reverse was used for the remote check.
++
++- Native temporary-link entry, explicit fictional confirmation and exact-origin
++  WebView opened the trusted public page. Secure-window behavior preserved.
++- Actual session creation and client-side encryption produced laptop receipts
++  and an empty outbox. A first UI observation caught pending async work; a later
++  observation confirmed the final receipt rather than assuming success.
++- Native recovery-card bridge worked on the HTTPS origin; chosen Android SAF
++  destination confirmed saved. After leaving the Android page, that native-saved
++  card retrieved and decrypted the actual private synthetic note object through
++  public HTTPS, including digest and expected payload binding checks.
++- English remote supporter screenshot visually inspected: layout, scope/status,
++  explicit availability action and laptop/temporary limitations legible.
++- Native microphone/OEM behavior, physical phone, TalkBack and independent legal,
++  privacy/security/accessibility review remain unverified. Existing v0.79 actual
++  Android/WebCrypto container interoperability is retained; transport unchanged.
++
++## Boundaries
++
++No account, paid resource, purchased domain, advocate, alert, external recipient
++message or production deployment was created. The tunnel exposes the synthetic
++service temporarily; Cloudflare sees connection metadata and bearer headers.
++Client-encrypted notes/audio remain on the laptop. There is no independent cloud
++copy or guaranteed availability/data residency. Production gates remain closed.
++
++The start HTML is intentionally sensitive and stays ignored under `.local`.
++The distribution ZIP contains no live URL/capability, recovery card, fixture
++store, executable, key or runtime. To try it later, run the included installer
++once and launcher again; the old temporary address is not a permanent endpoint.
++
++The inherited modified whole-APK runner was preserved and not executed/staged.
++No full historical, Gradle lint, production stack or public release gate pass is
++claimed. Scope and rollback: `docs/product/STATION_FREE_REMOTE_DEMO_V1.md`.
+diff --git a/collaborator-demo/latest/RELEASE-NOTES.md b/collaborator-demo/latest/RELEASE-NOTES.md
+index 6f5fb99..80657c0 100644
+--- a/collaborator-demo/latest/RELEASE-NOTES.md
++++ b/collaborator-demo/latest/RELEASE-NOTES.md
+@@ -1,4 +1,23 @@
+-# 0.79 — station support and recoverable records, local demo
++# 0.80 — free temporary remote demonstration
++
++- New laptop-hosted HTTPS option using a pinned Cloudflare Quick Tunnel CLI.
++  No account, domain purchase, paid infrastructure, Windows service or USB needed.
++- Private fragment-based demo-start capability; public root alone cannot create
++  a session. Existing scoped supporter/recovery capabilities remain separate.
++- Android accepts only a validated HTTPS trycloudflare.com owner-start link and
++  explicit fictional-use confirmation; WebView stays on its exact chosen origin
++  and cancels SSL errors. No new permission, SDK or vault access.
++- Supporter invitations work on another internet-connected device while the
++  laptop and tunnel run. Records stay on the laptop; no independent cloud claim.
++- Ctrl+C/child-exit cleanup, offline status, two-hour automatic stop, separate
++  synthetic store and recovery-card origin information. New tunnel means new URL.
++- Actual public HTTPS owner/supporter/recovery test passed, including exact audio
++  recovery after closing the owner browser, missing/wrong start capability,
++  foreign/missing Origin and unapproved Host. No TLS verification bypass.
++- Original USB/local mode retained and tested. Existing NSAE format and synthetic
++  24-hour retention unchanged; no production provider/release approval claimed.
++
++# 0.79 — retained station support and recoverable records, local demo
+ 
+ - New English/Hindi station-visit demonstration under About/demo tools.
+ - Owner selects disclosures; an independent supporter page explicitly accepts,
+diff --git a/collaborator-demo/latest/START-HERE.md b/collaborator-demo/latest/START-HERE.md
+index 079c08c..8e8e839 100644
+--- a/collaborator-demo/latest/START-HERE.md
++++ b/collaborator-demo/latest/START-HERE.md
+@@ -1,11 +1,11 @@
+-# Nyaya Saathi — collaborator demo 0.79
++# Nyaya Saathi — collaborator demo 0.80
+ 
+ An independent, free public-interest app for understanding options, keeping a
+ private incident record and explaining what happened to someone who can help.
+ 
+ ## Install
+ 
+-Open nyaya-saathi-collaborator-v0.79.0.apk on an Android 8 or newer phone.
++Open nyaya-saathi-collaborator-v0.80.0.apk on an Android 8 or newer phone.
+ Android may ask you to allow installation from the app opening this file.
+ Only allow it for an APK received directly from the project owner.
+ 
+@@ -22,21 +22,27 @@ export: a PDF cannot restore an incident or vault.
+ 
+ ## New: a station visit with your chosen supporter
+ 
+-The new **Stay with me · local demo** is under **About, privacy & demo tools**.
++The **Stay with me · demo** is under **About, privacy & demo tools**.
+ It demonstrates selected sharing, explicit supporter acknowledgement, check-ins,
+ and encrypted notes/audio recovered in another browser after the original closes.
+-It requires the supplied computer service and a USB connection for Android.
++It uses the supplied laptop service. Choose USB/local mode or the new free
++temporary HTTPS link, which works from other phones without USB.
+ Follow [the setup and five-minute walkthrough](sandbox/station-support/README.md)
+ in the extracted bundle. In the repository that file is under
+ `sandbox/station-support/README.md`.
+ 
+-The new mode is explicitly synthetic and local. Supporter and recovery browser
+-windows run on the demo computer. The link cannot yet reach a supporter in
+-another city. No public cloud service, notification delivery or staffed advocate
+-is active. A demo-computer receipt confirms only a checked local ciphertext write.
+-Android recovery-card saving was checked on API 36; native microphone capture
+-and acceptance on the physical phone remain pending. Use desktop Chrome for
+-recovered audio downloads.
++Use fictional information only. In free temporary mode the laptop owner runs
++the included launcher, opens its private owner-start HTML file, and uses its
++link in Chrome or the Android connection field. The separately revealed supporter
++invitation reaches another device while the laptop stays awake and online.
++There is no account, bought domain or paid hosting; the pinned Cloudflare CLI is
++downloaded once using the included installer. Ctrl+C stops access; a two-hour
++automatic stop also applies. A restart gives a new URL.
++
++Records remain encrypted on the laptop. No independent cloud backup, notification
++delivery or staffed advocate is active. A computer receipt confirms only a checked
++local ciphertext write. Native microphone capture and physical-phone acceptance
++remain pending. Use desktop Chrome for recovered audio downloads.
+ 
+ ## A useful three-minute walkthrough
+ 
+@@ -96,6 +102,7 @@ unsaved fields. A save you already requested may finish; reopen to check.
+   remain pending. Emulator testing is not proof of safety in a real encounter.
+ 
+ Existing local incident tools still work offline. The isolated station-support
+-mode adds network permission and allows HTTP only to localhost for the USB demo.
++mode uses the existing network permission, exact localhost HTTP for USB, or an
++explicitly chosen HTTPS trycloudflare.com demo origin. SSL errors stay blocked.
+ External dialer, message, file-provider or other apps you choose have their own
+ behavior and privacy rules.
+diff --git a/collaborator-demo/latest/metadata.json b/collaborator-demo/latest/metadata.json
+index f513084..67b53b5 100644
+--- a/collaborator-demo/latest/metadata.json
++++ b/collaborator-demo/latest/metadata.json
+@@ -5,12 +5,12 @@
+   "debuggable": false,
+   "signing_class": "demonstration-key-not-production",
+   "signing_certificate_sha256": "bb6f8da2f7ae10c4b34ad07755364b2fdaaf24195ff3e38a14a5f2cde61bf408",
+-  "version_code": 81,
+-  "version_name": "0.79.0-station-support-local-demo",
++  "version_code": 82,
++  "version_name": "0.80.0-free-remote-demo",
+   "latest_artifact": "nyaya-saathi-collaborator-latest.apk",
+-  "versioned_artifact": "nyaya-saathi-collaborator-v0.79.0.apk",
+-  "size_bytes": 1283112,
+-  "sha256": "dba647712101e356f14d686ce909e969094d02c036c3cd6a88adde742c5a7860",
+-  "built_at_utc": "2026-11-08T07:38:29Z",
++  "versioned_artifact": "nyaya-saathi-collaborator-v0.80.0.apk",
++  "size_bytes": 1283111,
++  "sha256": "7474e102e168a43f1206147bcdb5fd73f07ca5cc4e89c94b5fc5da5ea7cc0cdd",
++  "built_at_utc": "2026-11-08T08:11:06Z",
+   "distribution": "private-collaborator-evaluation"
+ }
+diff --git a/config/dependencies/station-demo-tunnel.json b/config/dependencies/station-demo-tunnel.json
+new file mode 100644
+index 0000000..95eb916
+--- /dev/null
++++ b/config/dependencies/station-demo-tunnel.json
+@@ -0,0 +1,15 @@
++{
++  "scope": "explicit-synthetic-temporary-laptop-demo-only",
++  "name": "cloudflared",
++  "version": "2026.10.7",
++  "license": "Apache-2.0",
++  "platform": "windows-amd64",
++  "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.10.7/cloudflared-windows-amd64.exe",
++  "sha256": "2493dbc168923bb3e59e5e7716f71deced92992eea9acd6e9d74f84ac7751343",
++  "bytes": 55390512,
++  "published_at": "2026-10-30T17:11:03Z",
++  "verified_at": "2026-11-08",
++  "provenance": "GitHub cloudflare/cloudflared release API asset digest",
++  "auto_update": false,
++  "production_approved": false
++}
+diff --git a/docs/product/STATION_FREE_REMOTE_DEMO_V1.md b/docs/product/STATION_FREE_REMOTE_DEMO_V1.md
+new file mode 100644
+index 0000000..1abe5d0
+--- /dev/null
++++ b/docs/product/STATION_FREE_REMOTE_DEMO_V1.md
+@@ -0,0 +1,69 @@
++# Free remote station-support demonstration
++
++Owner direction, 2026-11-08: “go on with next”, then “anything free locally?”
++following remote supporter/recovery access. Continue the synthetic demonstration
++using the owner's computer and a temporary free Cloudflare Quick Tunnel. No AWS
++account, paid resource, production service or real recipient outreach is created.
++This is a technical spike; no independent professional gate is marked approved.
++
++## Fixed contract
++
++- Default local service remains loopback-only and behaves as v0.79. An explicit
++  free-demo launcher starts a hash-pinned cloudflared child process, obtains its
++  exact HTTPS trycloudflare.com origin, then starts a separate loopback server
++  and synthetic data directory. No LAN listener, firewall rule, Windows service,
++  automatic startup, account or persistent public domain is configured.
++- Cloudflare is an additional transport provider for this synthetic spike.
++  It terminates HTTPS and can see IP/request metadata, opaque bearer tokens and
++  ciphertext. Private notes/audio are encrypted before transit. This does not
++  establish Indian data residency or production processor/privacy approval.
++- A new random 256-bit demo-start capability is required to create sessions in
++  remote mode. It travels in a fragment, is removed immediately, stays in client
++  RAM and is sent only as a request header. Plain root access cannot create a
++  session. Supporter/recovery capabilities still authorize only their own roles.
++- The server accepts only the configured exact public origin and expected local
++  proxy Host. It does not derive trust from arbitrary forwarded-host headers.
++  In remote mode, request Origin is mandatory for writes. Existing bounds,
++  ciphertext receipts, NSAE format and 24-hour synthetic retention are unchanged.
++- The launcher writes a private owner-start HTML file (explicit start link),
++  separate from a capability-free status JSON file. It does not print, log or
++  automatically copy secrets. It owns only its child process and stops both
++  server and tunnel on exit or after two hours. Stale status never proves a live
++  service; the client checks connection and shows last-confirmed state on failure.
++- Android's new optional entry accepts only HTTPS random trycloudflare.com demo
++  start links with the bounded fragment. It requires explicit synthetic-use
++  confirmation, keeps the address in RAM, pins the WebView to that exact origin,
++  cancels SSL errors and blocks redirects/subresources to other origins. No
++  additional permission, SDK, vault bridge or private incident access is added.
++- Remote copy says temporary laptop-hosted demo, not cloud backup. Saved
++  ciphertext is on the laptop. Laptop sleep/disconnect/tunnel exit removes remote
++  access; stopping/restarting a Quick Tunnel changes its URL. Cards include the
++  current service origin as a convenience, never automatically redirect. Private
++  recovery remains possible on the same laptop's local page with the saved card.
++- Links are explicitly revealed; sending them remains the owner's choice. No
++  email, SMS, advocate, automatic escalation or new personal data is introduced.
++
++## Verification and rollback
++
++Test absent/wrong start capability, wrong Origin/Host, local-mode compatibility,
++existing sessions and records, invitation opening vs acknowledgement, independent
++owner/supporter/recovery HTTPS browsers, exact audio recovery, URL-fragment
++removal, connection interruption, child-process shutdown and expiry. Use only
++synthetic notes/audio. Test Android endpoint validation against non-HTTPS,
++userinfo, wrong ports/paths, lookalike hosts and arbitrary fragments; build APK.
++Install only if one authorized physical phone is connected; emulator evidence is
++reported separately. No full regression or public-production acceptance implied.
++
++Rollback: stop the launcher to end external reachability; use the old local mode
++or a forward-version app without the entry. Do not uninstall, clear vaults or
++delete original records. Keep the user's modified whole-APK runner untouched.
++
++Runtime delta: cloudflared 2026.10.7 Windows x64 CLI, Apache-2.0; pinned official
++release SHA-256 in `config/dependencies/station-demo-tunnel.json`. No application
++npm/Android SDK dependency added. Provider activation is ephemeral and explicit,
++not a change to the production provider/host registers, which remain denied.
++
++Sources checked 2026-11-08:
++- https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
++- https://github.com/cloudflare/cloudflared/releases/tag/2026.10.7
++- https://github.com/cloudflare/cloudflared/blob/2026.10.7/LICENSE
+diff --git a/qa/traceability/STATION-FREE-REMOTE-DEMO-V1.yaml b/qa/traceability/STATION-FREE-REMOTE-DEMO-V1.yaml
+new file mode 100644
+index 0000000..9b2b46f
+--- /dev/null
++++ b/qa/traceability/STATION-FREE-REMOTE-DEMO-V1.yaml
+@@ -0,0 +1,13 @@
++task_id: STATION-FREE-REMOTE-DEMO-V1
++decision: docs/product/STATION_FREE_REMOTE_DEMO_V1.md
++requirements: [FR-ALERT-005, FR-ALERT-006, FR-ALERT-007, FR-ALERT-008, FR-LIVE-007, FR-EVID-006]
++scope: synthetic_free_temporary_laptop_hosted_demo
++permissions_added: []
++runtime_delta: hash_pinned_cloudflared_cli_not_android_sdk
++provider_delta: Cloudflare_Quick_Tunnel_synthetic_transport_only
++data_delta: random_demo_creation_capability_no_new_personal_fields
++retention: unchanged_synthetic_24_hours
++production_activation: false
++production_approvals_obtained: false
++verification: collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md
++rollback: stop_launcher_and_use_local_mode_preserve_vaults
+diff --git a/sandbox/station-support/README.md b/sandbox/station-support/README.md
+index a06b4bf..e79d12e 100644
+--- a/sandbox/station-support/README.md
++++ b/sandbox/station-support/README.md
+@@ -1,8 +1,52 @@
+ # Stay with me — local demonstration
+ 
+ One station visit, a chosen supporter, and a record recoverable after the original
+-page closes. English and Hindi. Fictional information only. This is a working
+-local service, not an internet-hosted safety service.
++page closes. English and Hindi. Fictional information only. Records stay on your
++computer. Choose USB/local mode or a free temporary HTTPS connection.
++
++## Free connection from other phones — v0.80
++
++Use Windows x64, Node 22 and PowerShell 7. No account, payment card, bought domain
++or USB connection is needed. Once, install the pinned official tunnel CLI:
++
++```powershell
++./sandbox/station-support/install-free-demo-tunnel.ps1
++```
++
++It downloads cloudflared 2026.10.7 from its official GitHub release and verifies
++the recorded SHA-256. It installs no Windows service or startup task. Then run:
++
++```powershell
++./sandbox/station-support/start-free-demo.ps1
++```
++
++Open the generated `.local/station-free-demo/OPEN-OWNER-DEMO.html` file. Its
++**Open owner demonstration** link works in Chrome, including another phone.
++The file carries the private capability to create fictional demo visits. Do not
++send this file as a supporter invitation. To use the Android app, copy that link
++into **About, privacy & demo tools → Stay with me · demo → temporary link**,
++confirm fictional use and open. Addresses are held in RAM, not preferences.
++
++Create a visit, select disclosures, save its recovery card, then reveal the
++separate supporter invitation. That invitation now opens on another internet-
++connected device. The supporter explicitly chooses **I’m available**. Use the
++same temporary address's **Recover my records** page and saved card for recovery.
++Do not upload real names, recordings or incidents in this technical demonstration.
++
++Keep the laptop awake, online and running the launcher. Ctrl+C ends remote
++access and removes the start capability from the generated HTML. There is a
++two-hour automatic stop. Restarting creates a new public address; old invitation
++URLs stop working. Synthetic encrypted records remain for up to 24 hours. While
++the new launcher is running, a saved recovery card can also be used at
++http://localhost:8788/recover on this same laptop to read previously saved data.
++Cards include their original address but never automatically navigate there.
++
++Cloudflare carries the connection and can see request metadata and bearer
++headers; selected notes/audio are encrypted first. This does not establish
++Indian data residency or production privacy approval. This is remote access to
++your laptop, not independent cloud storage or an always-available safety service.
++The free tunnel is for testing and has no uptime guarantee. Official details:
++https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+ 
+ ## Run
+ 
+@@ -51,8 +95,9 @@ Keep the owner page open during this test. It holds the retry credentials in RAM
+ 
+ ## Actual limits
+ 
+-- Browser supporter/recovery roles run separately but use this one computer.
+-  `localhost` invitation links do not work on a distant person's phone. No SMS,
++- In USB/local mode, `localhost` invitations work only on this computer or an
++  explicitly USB-connected device. In free temporary mode, invitations reach
++  another device while the laptop and tunnel run. No SMS,
+   push notification, automatic escalation, lawyer matching or public cloud runs.
+ - Android saves the recovery card through the system document picker. Recover
+   and download audio in desktop Chrome; native WebView audio download is not
+@@ -60,7 +105,8 @@ Keep the owner page open during this test. It holds the retry credentials in RAM
+ - Recording is visible-screen audio, up to 60 seconds, split into independent
+   approximately five-second clips with brief gaps. No rolling video upload.
+ - The computer stores encrypted synthetic objects and opaque session metadata in
+-  `.local/station-support`. Capabilities and private decryption secrets are not
++  `.local/station-support` (USB/local) or `.local/station-free-demo/data` (free
++  temporary mode). Capabilities and private decryption secrets are not
+   stored there in plaintext. Recovery cards and explicit exports are sensitive
+   plaintext capabilities/copies wherever the user chooses to save them.
+ - Sessions expire after 24 hours; this service purges them on requests/timers.
+@@ -74,5 +120,5 @@ Stop with Ctrl+C. Remove the USB tunnel with
+ `adb -s DEVICE_SERIAL reverse --remove tcp:8787`. Do not clear/uninstall the app
+ to reset this demo. Existing private incidents are not part of this service.
+ 
+-Public hosting, real-data use, production crypto/privacy review, operational
++Durable hosting, real-data use, production crypto/privacy review, operational
+ response partners and physical-device acceptance remain separate release work.
+diff --git a/sandbox/station-support/app.mjs b/sandbox/station-support/app.mjs
+index e747fe4..e9e6c05 100644
+--- a/sandbox/station-support/app.mjs
++++ b/sandbox/station-support/app.mjs
+@@ -4,6 +4,8 @@ let language = navigator.language.startsWith('hi') ? 'hi' : 'en';
+ let access = null, latest = null, recoverySaved = false, flushing = false, busy = false;
+ let recording = false, settling = false, pendingClips = 0, media = null, recorder = null, clipTimer, captureStarted = 0, recordingTimer;
+ let privateSecret, supporterSecret, supporterToken, recoveryToken;
++let demoStartSecret = null;
++const remoteDemo = location.protocol === 'https:' && /^[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(location.hostname);
+ const cache = new Map(), playbackUrls = new Set();
+ const app = document.querySelector('#app'), message = document.querySelector('#message');
+ const t = (en, hi) => language === 'hi' ? hi : en;
+@@ -59,8 +61,11 @@ function check(parent, name, text) {
+   element('span', text, '', label); return node;
+ }
+ function banner() {
+-  element('p', t('LOCAL TEST · SYNTHETIC INFORMATION ONLY', 'स्थानीय परीक्षण · केवल काल्पनिक जानकारी'), 'eyebrow');
+-  element('p', t('Runs through this demo computer. Keep it running and the phone connected by USB. No public cloud service is active.',
++  element('p', remoteDemo ? t('TEMPORARY REMOTE DEMO · FICTIONAL INFORMATION ONLY', 'अस्थायी दूरस्थ डेमो · केवल काल्पनिक जानकारी')
++    : t('LOCAL TEST · SYNTHETIC INFORMATION ONLY', 'स्थानीय परीक्षण · केवल काल्पनिक जानकारी'), 'eyebrow');
++  element('p', remoteDemo ? t('Connected through a free temporary link. Records are saved on the demo laptop. It must stay awake and online; this is not independent cloud backup.',
++    'मुफ़्त अस्थायी लिंक से जुड़ा है। रिकॉर्ड डेमो लैपटॉप पर सहेजे जाते हैं। उसे चालू और ऑनलाइन रखना ज़रूरी है; यह अलग क्लाउड बैकअप नहीं है।')
++    : t('Runs through this demo computer. Keep it running and the phone connected by USB. No public cloud service is active.',
+     'यह डेमो कंप्यूटर के ज़रिए चलता है। कंप्यूटर चालू और फ़ोन USB से जुड़ा रखें। सार्वजनिक क्लाउड सेवा चालू नहीं है।'), 'notice');
+ }
+ function code(value) { return btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); }
+@@ -81,7 +86,8 @@ async function api(endpoint = '', data, token = access?.token, id = access?.id)
+     const url = endpoint === 'create' ? '/api/sessions' : '/api/sessions/' + id + endpoint;
+     const response = await fetch(url, { method: data ? 'POST' : 'GET', credentials: 'omit', cache: 'no-store',
+       referrerPolicy: 'no-referrer', signal: controller.signal,
+-      headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(data ? { 'Content-Type': 'application/json' } : {}) },
++      headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(data ? { 'Content-Type': 'application/json' } : {}),
++        ...(endpoint === 'create' && demoStartSecret ? { 'X-Station-Demo': demoStartSecret } : {}) },
+       body: data ? JSON.stringify(data) : undefined });
+     if (!response.ok) { const e = Error('Request failed'); e.status = response.status; throw e; }
+     return await response.json();
+@@ -163,8 +169,9 @@ function startForm() {
+   const shareNote = check(card, 'share-note', t('Share this note with my supporter', 'यह नोट अपने मददगार से साझा करें'));
+   const due = field(card, 'due', t('Check in again after', 'अगली बार हालचाल दें'), { kind: 'select' });
+   for (const n of [15, 30, 60]) { const option = element('option', n + t(' minutes', ' मिनट'), '', due); option.value = n; }
+-  const consent = check(card, 'synthetic', t('I will use fictional information for this local demonstration.', 'इस स्थानीय प्रदर्शन में मैं काल्पनिक जानकारी इस्तेमाल करूँगा/करूँगी।'));
++  const consent = check(card, 'synthetic', t('I will use fictional information for this demonstration.', 'इस प्रदर्शन में मैं काल्पनिक जानकारी इस्तेमाल करूँगा/करूँगी।'));
+   button(t('Create my visit', 'मेरी मुलाकात बनाएँ'), async () => {
++    if (remoteDemo && !demoStartSecret) { say(t('Open the private demo-start link from the laptop owner to create a visit. Supporter invitations only open an existing visit.', 'मुलाकात बनाने के लिए लैपटॉप मालिक का निजी डेमो-शुरू लिंक खोलें। मददगार के आमंत्रण से केवल मौजूदा मुलाकात खुलती है।')); return; }
+     if (!consent.checked) { say(t('Confirm fictional use before continuing.', 'आगे बढ़ने से पहले काल्पनिक उपयोग की पुष्टि करें।')); return; }
+     const stationValue = station.value.trim(), noteValue = note.value.trim();
+     if (stationValue.length > 120 || noteValue.length > 600) throw Error('Text limit');
+@@ -240,7 +247,7 @@ function ownerControls() {
+   element('p', t('Anyone with this card can read your saved private material. Keep it somewhere separate from this phone. It is not your supporter invitation.',
+     'इस कार्ड से आपकी सहेजी निजी जानकारी पढ़ी जा सकती है। इसे फ़ोन से अलग सुरक्षित जगह रखें। यह मददगार का आमंत्रण नहीं है।'), '', recovery);
+   button(t('Save recovery card', 'रिकवरी कार्ड सहेजें'), async () => {
+-    const card = { v: 1, id: access.id, role: 'recovery', token: recoveryToken, secret: privateSecret, lang: language };
++    const card = { v: 1, id: access.id, role: 'recovery', token: recoveryToken, secret: privateSecret, lang: language, origin: location.origin };
+     const text = 'NS-STATION-DEMO1.' + code(card);
+     if (window.StationDemo?.saveRecoveryCard) {
+       await new Promise((resolve, reject) => {
+@@ -265,7 +272,8 @@ function ownerControls() {
+       element('p', selected.station_selected ? selected.station || t('Station not entered', 'थाना नहीं लिखा') : t('Station not shared', 'थाना साझा नहीं'), '', review);
+       element('p', selected.note_selected ? selected.note || t('Note not entered', 'नोट नहीं लिखी') : t('Note not shared', 'नोट साझा नहीं'), '', review);
+       const link = location.origin + '/support#' + code({ v: 1, id: access.id, role: 'supporter', token: supporterToken, secret: supporterSecret, lang: language });
+-      const box = field(review, 'support-link', t('Invitation · use only on this demo computer', 'आमंत्रण · केवल इस डेमो कंप्यूटर पर इस्तेमाल करें'), { kind: 'textarea', value: link, max: 2048 });
++      const box = field(review, 'support-link', remoteDemo ? t('Invitation · opens on another device while the laptop is online', 'आमंत्रण · लैपटॉप ऑनलाइन रहने पर दूसरे डिवाइस पर खुलता है')
++        : t('Invitation · use only on this demo computer', 'आमंत्रण · केवल इस डेमो कंप्यूटर पर इस्तेमाल करें'), { kind: 'textarea', value: link, max: 2048 });
+       box.readOnly = true; box.className = 'linkbox';
+     }, invite, 'secondary');
+   }
+@@ -451,7 +459,10 @@ const fragment = location.hash.slice(1);
+ history.replaceState(null, '', location.pathname);
+ if (fragment === 'hi') language = 'hi';
+ try {
+-  if (fragment && fragment !== 'hi') { install(decode(fragment)); await dashboard(); }
++  if (/^join=[A-Za-z0-9_-]{43}(?:&hi)?$/.test(fragment)) {
++    demoStartSecret = fragment.slice(5,48); if (fragment.endsWith('&hi')) language = 'hi'; introduction();
++  }
++  else if (fragment && fragment !== 'hi') { install(decode(fragment)); await dashboard(); }
+   else if (location.pathname === '/recover') linkForm('recovery');
+   else if (location.pathname === '/support') linkForm('supporter');
+   else introduction();
+diff --git a/sandbox/station-support/free-demo.mjs b/sandbox/station-support/free-demo.mjs
+new file mode 100644
+index 0000000..1bd07fd
+--- /dev/null
++++ b/sandbox/station-support/free-demo.mjs
+@@ -0,0 +1,65 @@
++import { spawn } from 'node:child_process';
++import { promises as fs } from 'node:fs';
++import { createHash, randomBytes } from 'node:crypto';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import net from 'node:net';
++import { startServer } from './server.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const pin = JSON.parse(await fs.readFile(path.join(root,'config/dependencies/station-demo-tunnel.json'),'utf8'));
++const executable = path.join(root,'.tools/cloudflared',pin.version,'cloudflared.exe');
++const binary = await fs.readFile(executable).catch(()=>{throw Error('Run install-free-demo-tunnel.ps1 first. No tunnel started.');});
++if (binary.length !== pin.bytes || createHash('sha256').update(binary).digest('hex') !== pin.sha256) throw Error('Tunnel binary pin mismatch. Not executed.');
++const port = 8788;
++await new Promise((resolve,reject)=>{
++  const probe=net.createServer(); probe.once('error',()=>reject(Error('Port 8788 is already in use. No tunnel started.')));
++  probe.listen(port,'127.0.0.1',()=>probe.close(resolve));
++});
++const folder=path.join(root,'.local/station-free-demo'); await fs.mkdir(folder,{recursive:true,mode:0o700});
++const statusFile=path.join(folder,'status.json'), startFile=path.join(folder,'OPEN-OWNER-DEMO.html');
++const creationSecret=randomBytes(32).toString('base64url');
++const configFile=path.join(folder,'empty-tunnel-config.yml');await fs.writeFile(configFile,'{}\n',{mode:0o600});
++const tunnelEnvironment={...process.env};
++for(const name of Object.keys(tunnelEnvironment))if(/^(TUNNEL_|CLOUDFLARED_|NO_AUTOUPDATE)/i.test(name))delete tunnelEnvironment[name];
++const tunnel=spawn(executable,['tunnel','--config',configFile,'--no-autoupdate','--loglevel','info','--url',`http://127.0.0.1:${port}`,
++  '--http-host-header',`localhost:${port}`,'--protocol','http2','--edge-ip-version','4'],
++  {windowsHide:true,stdio:['ignore','pipe','pipe'],env:tunnelEnvironment});
++let service, origin=null, stopping=false, timer;
++const started=Date.now(), expires=started+2*60*60*1000;
++async function status(state) {
++  await fs.writeFile(statusFile,JSON.stringify({state,public_origin:origin,port,started_at:started,expires_at:expires},null,2),{mode:0o600});
++}
++async function stop(code=0) {
++  if(stopping)return; stopping=true; clearTimeout(timer);
++  tunnel.kill(); if(service)await service.close();
++  await status('offline').catch(()=>{});
++  await fs.writeFile(startFile,'<!doctype html><meta charset="utf-8"><title>Demo offline</title><p>This temporary demo is offline. Restart the launcher to create a new link.</p>',{mode:0o600}).catch(()=>{});
++  process.exitCode=code;
++}
++process.once('SIGINT',()=>stop()); process.once('SIGTERM',()=>stop());
++process.once('exit',()=>tunnel.kill());
++const originPromise=new Promise((resolve,reject)=>{
++  const timeout=setTimeout(()=>reject(Error('Free tunnel did not supply an HTTPS address within 40 seconds.')),40000);
++  let output='';
++  const read=chunk=>{
++    output=(output+chunk.toString()).slice(-32768);
++    const match=output.match(/https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com\b/);
++    if(match){clearTimeout(timeout);resolve(match[0]);}
++  };
++  tunnel.stdout.on('data',read); tunnel.stderr.on('data',read);
++  tunnel.once('error',()=>{clearTimeout(timeout);reject(Error('Could not launch pinned tunnel.'));});
++  tunnel.once('exit',()=>{clearTimeout(timeout);reject(Error('Free tunnel exited before becoming ready.'));if(!stopping)stop(1);});
++});
++try {
++  await status('starting');
++  origin=await originPromise;
++  if(stopping)throw Error('Demo stopped during startup.');
++  service=await startServer({directory:path.join(folder,'data'),port,publicOrigin:origin,creationSecret});
++  const startUrl=origin+'/#join='+creationSecret;
++  await fs.writeFile(startFile,`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Open the private demo</title><body style="font:20px system-ui;max-width:650px;margin:60px auto;padding:20px"><h1>Stay with me · temporary free demo</h1><p>Use fictional information only. The laptop must stay awake and online. This is not independent cloud backup.</p><p>This file contains the private capability to start a demo visit. Share supporter invitations separately inside the visit.</p><p><a referrerpolicy="no-referrer" href="${startUrl}">Open owner demonstration</a></p><p>For Android, copy this link into the app’s temporary demo connection field. No automatic clipboard or message action runs.</p></body></html>`,{mode:0o600});
++  await status('ready');
++  console.log('Temporary free demo started. Private owner-start link is in:');console.log(startFile);
++  console.log('Keep this terminal and laptop running. Ctrl+C stops access. Maximum session: two hours.');
++  timer=setTimeout(()=>stop(),Math.max(1,expires-Date.now()));
++}catch(error){await stop(1);console.error(error.message);}
+diff --git a/sandbox/station-support/install-free-demo-tunnel.ps1 b/sandbox/station-support/install-free-demo-tunnel.ps1
+new file mode 100644
+index 0000000..5c8f92b
+--- /dev/null
++++ b/sandbox/station-support/install-free-demo-tunnel.ps1
+@@ -0,0 +1,18 @@
++[CmdletBinding()]
++param()
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
++$pin = Get-Content -Raw -LiteralPath "$repo/config/dependencies/station-demo-tunnel.json" | ConvertFrom-Json
++$folder = Join-Path $repo ".tools/cloudflared/$($pin.version)"
++New-Item -ItemType Directory -Path $folder -Force | Out-Null
++$target = Join-Path $folder 'cloudflared.exe'
++if (-not (Test-Path -LiteralPath $target)) {
++    $temporary = Join-Path $folder ([Guid]::NewGuid().ToString('N') + '.download')
++    Invoke-WebRequest -Uri $pin.url -OutFile $temporary
++    if ((Get-Item -LiteralPath $temporary).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Official tunnel download failed pinned size/SHA-256 verification. It was not executed.' }
++    Move-Item -LiteralPath $temporary -Destination $target
++}
++if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Existing tunnel binary does not match the recorded pin; not executed.' }
++Write-Output "Verified cloudflared $($pin.version). No account or service installed."
++Write-Output $target
+diff --git a/sandbox/station-support/server.mjs b/sandbox/station-support/server.mjs
+index e848574..665e636 100644
+--- a/sandbox/station-support/server.mjs
++++ b/sandbox/station-support/server.mjs
+@@ -29,10 +29,13 @@ function status(session, role, now) {
+     objects: session.objects.filter(item => role !== 'supporter' || item.kind === 'shared').map(item => ({...item})) };
+ }
+ 
+-/** Isolated loopback spike. No provider, vault, production API or outgoing request. */
++/** Loopback service. Optional exact-origin proxy profile is synthetic-only. */
+ export async function startServer({ directory = path.resolve(ROOT, '../../.local/station-support'), port = 8787,
+-  clock = Date.now } = {}) {
++  clock = Date.now, publicOrigin = null, creationSecret = null } = {}) {
+   requireValue(Number.isInteger(port) && port >= 0 && port <= 65535);
++  requireValue(publicOrigin === null || /^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(publicOrigin));
++  requireValue(publicOrigin === null ? creationSecret === null : /^[A-Za-z0-9_-]{43}$/.test(creationSecret || ''));
++  const creationHash = creationSecret ? Buffer.from(hash(creationSecret), 'hex') : null;
+   directory = path.resolve(directory);
+   await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+   const sessions = new Map();
+@@ -78,7 +81,8 @@ export async function startServer({ directory = path.resolve(ROOT, '../../.local
+       res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+       try {
+         requireValue(req.headers.host === `localhost:${activePort}` || req.headers.host === `127.0.0.1:${activePort}`, 403);
+-        requireValue(!req.headers.origin || [origin, alternate].includes(req.headers.origin), 403);
++        requireValue(!req.headers.origin || [origin, alternate, publicOrigin].includes(req.headers.origin), 403);
++        if (publicOrigin && req.method === 'POST') requireValue([origin, alternate, publicOrigin].includes(req.headers.origin), 403);
+         const url = new URL(req.url, origin);
+         requireValue(url.search === '' && !url.pathname.includes('%'), 400);
+         if (req.method === 'GET' && ['/', '/owner', '/support', '/recover', '/app.mjs', '/transport.mjs', '/style.css'].includes(url.pathname)) {
+@@ -88,7 +92,8 @@ export async function startServer({ directory = path.resolve(ROOT, '../../.local
+         }
+         if (req.method === 'GET' && url.pathname === '/health') {
+           res.setHeader('Content-Type', 'application/json');
+-          res.end(JSON.stringify({ mode: 'synthetic-loopback-only', version: 1 })); return;
++          res.end(JSON.stringify({ mode: publicOrigin ? 'synthetic-free-tunnel' : 'synthetic-loopback-only', version: 1,
++            ...(publicOrigin ? { public_origin: publicOrigin } : {}) })); return;
+         }
+         await purge();
+         const rateKey = hash(req.headers.authorization || 'create');
+@@ -99,6 +104,11 @@ export async function startServer({ directory = path.resolve(ROOT, '../../.local
+         rates.set(rateKey, { bucket, count });
+         let body;
+         if (req.method === 'POST') {
++          if (publicOrigin && url.pathname === '/api/sessions') {
++            const supplied = req.headers['x-station-demo'];
++            requireValue(typeof supplied === 'string' && /^[A-Za-z0-9_-]{43}$/.test(supplied)
++              && timingSafeEqual(Buffer.from(hash(supplied), 'hex'), creationHash), 403);
++          }
+           requireValue(req.headers['content-type'] === 'application/json', 415);
+           const parts = []; let size = 0;
+           for await (const part of req) { size += part.length; requireValue(size <= MAX_ITEM * 1.4 + 8192, 413); parts.push(part); }
+diff --git a/sandbox/station-support/start-free-demo.ps1 b/sandbox/station-support/start-free-demo.ps1
+new file mode 100644
+index 0000000..a654564
+--- /dev/null
++++ b/sandbox/station-support/start-free-demo.ps1
+@@ -0,0 +1,16 @@
++[CmdletBinding()]
++param()
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
++$nodeCommand = Get-Command node -ErrorAction SilentlyContinue
++$nodePath = if ($nodeCommand) { $nodeCommand.Source } else { $null }
++if (-not $nodePath) {
++    foreach ($candidate in @("$repo/.tools/node/node.exe", "$repo/../nyaya-saathi/.tools/node/node.exe")) {
++        if (Test-Path -LiteralPath $candidate) { $nodePath = (Resolve-Path -LiteralPath $candidate).Path; break }
++    }
++}
++if (-not $nodePath) { throw 'Node 22 is required. No tunnel started.' }
++Write-Output 'Synthetic information only. Uses a free temporary Cloudflare connection; laptop must stay awake and online.'
++& $nodePath (Join-Path $PSScriptRoot 'free-demo.mjs')
++if ($LASTEXITCODE -ne 0) { throw 'Temporary demo stopped with an error. No service/account was installed.' }
+diff --git a/tools/sandbox/package-station-support-demo.ps1 b/tools/sandbox/package-station-support-demo.ps1
+index 7ceadb5..435e685 100644
+--- a/tools/sandbox/package-station-support-demo.ps1
++++ b/tools/sandbox/package-station-support-demo.ps1
+@@ -5,30 +5,31 @@ $ErrorActionPreference = 'Stop'
+ $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+ $latest = Join-Path $repo 'collaborator-demo/latest'
+ $metadata = Get-Content -Raw -LiteralPath (Join-Path $latest 'metadata.json') | ConvertFrom-Json
+-if ($metadata.version_name -ne '0.79.0-station-support-local-demo') { throw 'Unexpected version; update the bounded bundle contract first.' }
++if ($metadata.version_name -ne '0.80.0-free-remote-demo') { throw 'Unexpected version; update the bounded bundle contract first.' }
+ $apk = Join-Path $latest $metadata.versioned_artifact
+ if ((Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant() -ne $metadata.sha256) { throw 'APK does not match generated metadata.' }
+ $stage = Join-Path $repo ('.local/station-support-package-' + [Guid]::NewGuid().ToString('N'))
+-New-Item -ItemType Directory -Path $stage, "$stage/sandbox/station-support", "$stage/evidence" -Force | Out-Null
++New-Item -ItemType Directory -Path $stage, "$stage/sandbox/station-support", "$stage/config/dependencies", "$stage/evidence" -Force | Out-Null
+ foreach ($file in @($metadata.versioned_artifact, 'metadata.json', 'START-HERE.md', 'RELEASE-NOTES.md')) {
+     Copy-Item -LiteralPath (Join-Path $latest $file) -Destination (Join-Path $stage $file)
+ }
+-foreach ($file in @('server.mjs','transport.mjs','app.mjs','index.html','style.css','README.md','start-demo.ps1')) {
++foreach ($file in @('server.mjs','transport.mjs','app.mjs','index.html','style.css','README.md','start-demo.ps1','free-demo.mjs','start-free-demo.ps1','install-free-demo-tunnel.ps1')) {
+     Copy-Item -LiteralPath (Join-Path $repo "sandbox/station-support/$file") -Destination "$stage/sandbox/station-support/$file"
+ }
+-Copy-Item -LiteralPath (Join-Path $repo 'collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md') -Destination "$stage/evidence/"
++Copy-Item -LiteralPath (Join-Path $repo 'collaborator-demo/evidence/STATION-FREE-REMOTE-VERIFICATION.md') -Destination "$stage/evidence/"
++Copy-Item -LiteralPath (Join-Path $repo 'config/dependencies/station-demo-tunnel.json') -Destination "$stage/config/dependencies/"
+ $files = @(Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
+     [ordered]@{ path = [IO.Path]::GetRelativePath($stage,$_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+ })
+ $manifest = [ordered]@{
+     generator = 'tools/sandbox/package-station-support-demo.ps1'
+     source_commit = (& git -C $repo rev-parse HEAD).Trim()
+-    mode = 'synthetic-local-computer-and-usb-demo-not-public-cloud'
++    mode = 'synthetic-laptop-hosted-free-temporary-https-not-independent-cloud'
+     apk = $metadata.versioned_artifact
+     files = $files
+ }
+ [IO.File]::WriteAllText("$stage/bundle-manifest.json", ($manifest | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
+-$archive = Join-Path $repo 'collaborator-demo/nyaya-saathi-collaborator-v0.79.0.zip'
++$archive = Join-Path $repo 'collaborator-demo/nyaya-saathi-collaborator-v0.80.0.zip'
+ Compress-Archive -LiteralPath @(Get-ChildItem -LiteralPath $stage | ForEach-Object FullName) -DestinationPath $archive -Force
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+diff --git a/tools/sandbox/verify-station-demo-endpoint.mjs b/tools/sandbox/verify-station-demo-endpoint.mjs
+new file mode 100644
+index 0000000..2dae557
+--- /dev/null
++++ b/tools/sandbox/verify-station-demo-endpoint.mjs
+@@ -0,0 +1,32 @@
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { randomUUID } from 'node:crypto';
++import { spawnSync } from 'node:child_process';
++import assert from 'node:assert/strict';
++const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
++const java=path.join(root,'../nyaya-saathi/.tools/java/bin');
++const folder=path.join(root,'.local/station-endpoint-'+randomUUID());await fs.mkdir(folder,{recursive:true});
++const prefix='https://calm-synthetic-demo.trycloudflare.com', secret='x'.repeat(43), good=prefix+'/#join='+secret;
++const bad=[null,'',prefix,good+' ', ' '+good,good+'\n',good.replace('https:','http:'),good.replace('https:','javascript:'),
++  good.replace('.com','.com.evil.test'),good.replace('trycloudflare','trycloudflare-evil'),good.replace('calm-synthetic-demo','bad_host'),
++  good.replace('calm-synthetic-demo',''),good.replace('calm-synthetic-demo','-leading'),good.replace('https://','https://user@'),
++  good.replace('https://','https://user:password@'),good.replace('.com/','.com:80/'),good.replace('.com/','.com:444/'),
++  good.replace('/#','/support#'),good.replace('/#','// #'),good.replace('/#','/?query=yes#'),good.replace('#join=','#role='),
++  prefix+'/#join='+'x'.repeat(42),prefix+'/#join='+'x'.repeat(44),good+'&unexpected=yes',good.replace('calm','%63alm'),
++  good.replace('.com/','.com./'),good.replace('calm-synthetic-demo','127.0.0.1'), 'https://127.0.0.1/#join='+secret,
++  'file:///tmp/demo#join='+secret,good+'%00',prefix+'/#join=%78'+secret.slice(1)];
++const harness=`package org.nyayasaathi.prototype.solod0;
++public final class EndpointHarness { public static void main(String[] a) {
++int checks=0;String[] bad=new String[]{${bad.map(v=>v===null?'null':JSON.stringify(v)).join(',')}};
++for(String value:bad){if(StationDemoEndpoint.remoteOrigin(value)!=null)throw new AssertionError("Accepted invalid endpoint at "+checks);checks++;}
++String[] good=new String[]{${[good,good.replace('.com/','.com:443/'),good.replace('/#','#')].map(JSON.stringify).join(',')}};
++for(String value:good){if(!${JSON.stringify(prefix)}.equals(StationDemoEndpoint.remoteOrigin(value)))throw new AssertionError("Rejected endpoint");checks++;}
++System.out.println("PASS ACTUAL_JAVA_ENDPOINT_ASSERTIONS="+checks);}}`;
++const file=path.join(folder,'EndpointHarness.java');await fs.writeFile(file,harness);
++for(const [exe,args]of[
++  ['javac.exe',['-encoding','UTF-8','-d',folder,path.join(root,'apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationDemoEndpoint.java'),file]],
++  ['java.exe',['-cp',folder,'org.nyayasaathi.prototype.solod0.EndpointHarness']]]){
++  const result=spawnSync(path.join(java,exe),args,{encoding:'utf8'});if(result.stdout)process.stdout.write(result.stdout);
++  if(result.stderr)process.stderr.write(result.stderr);assert.equal(result.status,0,exe);
++}
+diff --git a/tools/sandbox/verify-station-free-remote.mjs b/tools/sandbox/verify-station-free-remote.mjs
+new file mode 100644
+index 0000000..74793fa
+--- /dev/null
++++ b/tools/sandbox/verify-station-free-remote.mjs
+@@ -0,0 +1,86 @@
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import { randomUUID } from 'node:crypto';
++import http from 'node:http';
++import { fileURLToPath } from 'node:url';
++import { startServer } from '../../sandbox/station-support/server.mjs';
++const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
++const status=JSON.parse(await fs.readFile(path.join(root,'.local/station-free-demo/status.json'),'utf8'));
++assert.equal(status.state,'ready'); const origin=status.public_origin;
++const html=await fs.readFile(path.join(root,'.local/station-free-demo/OPEN-OWNER-DEMO.html'),'utf8');
++const start=html.match(/href="(https:[^"]+#join=([A-Za-z0-9_-]{43}))"/); assert.ok(start);
++const secret=start[2], startUrl=start[1]; let checks=0;
++const check=(value,label)=>{assert.ok(value,label);checks++;};
++const evidence=path.join(root,'.local/station-free-check-'+randomUUID()); await fs.mkdir(evidence,{recursive:true});
++const health=await fetch(origin+'/health').then(r=>r.json());
++check(health.mode==='synthetic-free-tunnel'&&health.public_origin===origin,'actual trusted public HTTPS endpoint');
++check(!JSON.stringify(status).includes(secret)&&!JSON.stringify(health).includes(secret),'status/health exclude start capability');
++const create=async(headers={})=>fetch(origin+'/api/sessions',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,...headers},
++  body:JSON.stringify({synthetic_only:true,check_in_minutes:15,request_id:randomUUID()})});
++check((await create()).status===403,'anonymous public creation denied');
++check((await create({'X-Station-Demo':'x'.repeat(43)})).status===403,'wrong start capability denied');
++check((await create({'X-Station-Demo':secret,Origin:'https://evil.example'})).status===403,'foreign Origin denied');
++const localStatus=await new Promise((resolve,reject)=>{
++  http.get({hostname:'127.0.0.1',port:status.port,path:'/health',headers:{Host:'wrong.example'}},r=>{r.resume();resolve(r.statusCode);}).once('error',reject);
++});
++check(localStatus===403,'unapproved Host denied');
++const missingOrigin=await fetch(`http://127.0.0.1:${status.port}/api/sessions`,{method:'POST',headers:{Host:`localhost:${status.port}`,'Content-Type':'application/json','X-Station-Demo':secret},body:'{}'});
++check(missingOrigin.status===403,'missing write Origin denied in proxy mode');
++await assert.rejects(()=>startServer({port:0,publicOrigin:'http://unsafe.example',creationSecret:secret}));checks++;
++const {chromium}=createRequire(import.meta.url)(process.argv[2]||'playwright');
++const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
++const ownerContext=await browser.newContext({acceptDownloads:true,viewport:{width:420,height:900}});
++const supporterContext=await browser.newContext({viewport:{width:1000,height:850}});
++const recoveryContext=await browser.newContext({acceptDownloads:true});
++const owner=await ownerContext.newPage(), supporter=await supporterContext.newPage(), recovery=await recoveryContext.newPage();
++const errors=[],urls=[];
++for(const page of [owner,supporter,recovery]){page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>urls.push(r.url()));}
++const wav=Buffer.alloc(44+800);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
++wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(800,40);
++const fixture=path.join(evidence,'synthetic.wav');await fs.writeFile(fixture,wav);
++try{
++  await owner.goto(startUrl);
++  check(!owner.url().includes('#'),'owner start fragment removed');
++  await owner.getByRole('button',{name:'Start a station visit',exact:true}).click();
++  await owner.locator('#field-station').fill('SYNTHETIC PRIVATE REMOTE STATION');
++  await owner.locator('#field-note').fill('SYNTHETIC remote supporter message');
++  await owner.locator('#share-note').check(); await owner.locator('#synthetic').check();
++  await owner.getByRole('button',{name:'Create my visit',exact:true}).click();
++  await owner.getByText('Supporter has not acknowledged',{exact:true}).waitFor();
++  check(await owner.locator('#capture').isDisabled(),'recording requires recovery action');
++  const cardEvent=owner.waitForEvent('download');await owner.getByRole('button',{name:'Save recovery card',exact:true}).click();
++  const card=path.join(evidence,'synthetic-recovery.txt');await(await cardEvent).saveAs(card);
++  await owner.getByRole('button',{name:'Review and reveal invitation',exact:true}).click();
++  const invitation=await owner.locator('#field-support-link').inputValue();check(invitation.startsWith(origin+'/support#'),'invitation uses real HTTPS origin');
++  check(!invitation.includes(secret),'supporter invitation excludes creation capability');
++  await supporter.goto(invitation);await supporter.getByText('SYNTHETIC remote supporter message',{exact:true}).waitFor();
++  check(!(await supporter.locator('#app').innerText()).includes('SYNTHETIC PRIVATE REMOTE STATION'),'private station remains undisclosed');
++  check(!supporter.url().includes('#'),'supporter fragment removed');
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  check(await owner.getByText('Supporter has not acknowledged',{exact:true}).count()===1,'opening remains unacknowledged');
++  await supporter.getByRole('button',{name:'I’m available',exact:true}).click();
++  await supporter.getByText('Supporter acknowledged availability',{exact:true}).waitFor();
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.getByText('Supporter acknowledged availability',{exact:true}).waitFor();checks++;
++  await ownerContext.setOffline(true);await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.getByText('Connection unavailable · showing the last confirmed update',{exact:true}).waitFor();checks++;
++  await ownerContext.setOffline(false);await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.getByText('Connected to the demo computer',{exact:true}).waitFor();checks++;
++  await owner.locator('#field-audio').setInputFiles(fixture);await owner.getByRole('button',{name:'Preserve selected file',exact:true}).click();
++  await owner.locator('audio').first().waitFor();await owner.getByText('No queued items on this browser.',{exact:true}).waitFor();checks++;
++  await supporter.screenshot({path:path.join(evidence,'supporter.png'),fullPage:true});
++  await ownerContext.close();
++  await recovery.goto(origin+'/recover');await recovery.locator('#field-card').setInputFiles(card);
++  await recovery.getByRole('button',{name:'Open securely',exact:true}).click();
++  await recovery.getByText('SYNTHETIC PRIVATE REMOTE STATION',{exact:true}).waitFor();await recovery.locator('audio').first().waitFor();
++  check(await recovery.getByRole('button',{name:'Check in now',exact:true}).count()===0,'independent recovery is read-only');
++  const audioEvent=recovery.waitForEvent('download');await recovery.getByRole('button',{name:'Save recovered audio',exact:true}).first().click();
++  const recovered=path.join(evidence,'recovered.wav');await(await audioEvent).saveAs(recovered);
++  check((await fs.readFile(recovered)).equals(wav),'actual external HTTPS exact-byte recovery');
++  check(!urls.some(url=>url.includes(secret)),'creation capability never sent in request URL');
++  check(errors.length===0,'no unhandled browser errors');
++  await fs.writeFile(path.join(evidence,'result.json'),JSON.stringify({status:'PASS',checks,actual_public_https:true,original_owner_closed:true,exact_audio_recovery:true},null,2));
++  console.log(`PASS FREE_REMOTE_ASSERTIONS=${checks}; actual public HTTPS owner/supporter/recovery, no TLS bypass`);console.log('EVIDENCE='+evidence);
++}finally{await browser.close();}

@@ -1,0 +1,15 @@
+task_id: STATION-SUPPORT-SANDBOX-V1
+decision: docs/product/STATION_SUPPORT_SANDBOX_V1.md
+scope: synthetic_local_loopback_demonstration
+requirements: [FR-ALERT-002, FR-ALERT-005, FR-ALERT-006, FR-ALERT-007, FR-ALERT-008, FR-LIVE-007, FR-EVID-006]
+data: encrypted_synthetic_session_notes_and_selected_recordings
+permissions_added: [android.permission.INTERNET]
+dependencies_added: []
+schema_migrations: []
+external_effects: loopback_service_and_explicit_local_recovery_download_only
+retention: synthetic_sessions_24_hours_no_production_policy_change
+production_cloud: not_activated
+production_crypto_profile: not_implemented_or_changed
+human_professional_approvals: not_obtained
+verification: collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md
+rollback: forward_version_remove_demo_entry_preserve_vaults

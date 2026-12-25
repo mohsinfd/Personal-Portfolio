@@ -1,0 +1,271 @@
+{
+  "$schema": "../compliance/schemas/bootstrap-register.schema.json",
+  "schema_version": 1,
+  "register_id": "qa-command-manifest",
+  "initialization_state": "BLOCKED_ON_FND",
+  "release_eligible": false,
+  "entries": [
+    {
+      "command": "node tools/wave0/verify-wave0.mjs",
+      "scope": "Wave 0 repository controls only",
+      "environment": "local Node.js 22",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/wave0/verify-wave0.mjs --structural-marker-fixtures",
+      "scope": "PROTO-ACT-001 structural-marker lifecycle and exact active DEMO-ACT-001 Android overlay positive, negative and one-byte mutation fixtures",
+      "environment": "local Node.js 22; standard library only; synthetic governance fixtures",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException",
+      "scope": "Hosted Wave 0 solo-private exception boundaries",
+      "environment": "authenticated GitHub CLI",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/fnd/verify-fnd001.mjs",
+      "scope": "FND-001 structure, governed ownership, safeguards, lifecycle, scope and negative-contract verification",
+      "environment": "local Node.js 22",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/fnd/verify-fnd002.mjs",
+      "scope": "FND-002 exact toolchain, BOM, lock, SBOM, proposal/approval boundary and negative-contract verification",
+      "environment": "repository-local Node.js 22.23.2; D0 metadata only; prior provisional exception closed",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/adr/capture-pr-evidence.mjs --pr <number> --body <FND-002-body> --output <FND-002-record>",
+      "scope": "Capture exact hosted FND-002 PR metadata, body digest and committed changed-file set",
+      "environment": "authenticated GitHub CLI; bounded read-only PR query",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/bootstrap/bootstrap.ps1",
+      "scope": "FND-002 Windows x64 repository-local cold/warm bootstrap",
+      "environment": "Windows 11 x64; repository-local tool/cache directories only",
+      "release_evidence": false
+    },
+    {
+      "command": "tools/bootstrap/bootstrap.sh",
+      "scope": "FND-002 Ubuntu 24.04 x64 repository-local cold bootstrap",
+      "environment": "owner-authorized WSL 2 Ubuntu 24.04 disposable workspace",
+      "release_evidence": false
+    },
+    {
+      "command": "unshare -Urn -- tools/bootstrap/bootstrap.sh --offline",
+      "scope": "FND-002 genuine-offline Ubuntu warm-cache bootstrap",
+      "environment": "root-created isolated network namespace; external probe must fail",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/bootstrap/accept-windows.ps1 -SourceRepository <repository> -EvidenceOutput <absolute-output>",
+      "scope": "FND-002 disposable Windows x64 cold-cache, cache-enforced offline and idempotency acceptance",
+      "environment": "clean temporary clone; repository-local tools and caches only",
+      "release_evidence": false
+    },
+    {
+      "command": "wsl.exe -d Ubuntu-24.04 --exec sh tools/bootstrap/accept-linux.sh <source-repository> <absolute-output>",
+      "scope": "FND-002 disposable Ubuntu 24.04 x64 cold-cache, network-isolated offline and idempotency acceptance",
+      "environment": "WSL 2 Ubuntu 24.04; empty tool/cache directories; sanitized PATH; unshare network namespace",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedTaskBranch <exact-recorded-FND-002-branch>",
+      "scope": "Hosted Wave 0 exception boundaries for an exact recorded FND-002 implementation, evidence or final-state branch",
+      "environment": "authenticated GitHub CLI; private sole-collaborator repository",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedTaskBranch <exact-recorded-FND-001-branch>",
+      "scope": "Hosted Wave 0 exception boundaries for an exact recorded FND-001 branch",
+      "environment": "authenticated GitHub CLI",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/qa/generate-requirements.mjs --check",
+      "scope": "FND-005 deterministic regeneration comparison for the source-derived requirement and control inventory",
+      "environment": "local Node.js 22; no package manifest or external dependency",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/qa/verify-requirements.mjs",
+      "scope": "FND-005 schema, exact-set, source-hash, mapping, lifecycle, appointment and negative-contract verification",
+      "environment": "local Node.js 22; D0 fixtures only",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedTaskBranch <exact-recorded-FND-005-branch>",
+      "scope": "Hosted Wave 0 exception boundaries for an exact recorded FND-005 primary or evidence branch",
+      "environment": "authenticated GitHub CLI",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/compliance/verify-compliance.mjs --mode foundation",
+      "scope": "FND-006 compliance schemas, exact operational controls, cross-register references, deny-by-default seed state and negative contract",
+      "environment": "local Node.js 22; D0 fixtures only",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/compliance/verify-compliance.mjs --mode pilot --expect-denied",
+      "scope": "FND-006 expected public-pilot denial against the foundation seed",
+      "environment": "local Node.js 22; no pilot or external effect",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/compliance/verify-compliance.mjs --mode production --expect-denied",
+      "scope": "FND-006 expected production denial against the foundation seed",
+      "environment": "local Node.js 22; no production or external effect",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/compliance/build-snapshot.mjs --release-id <SYNTHETIC-ID> --source-revision <40-char-sha> --clock <UTC-seconds> --output-dir <FND-006-evidence-dir> --mode foundation",
+      "scope": "Deterministic synthetic compliance snapshot only",
+      "environment": "local Node.js 22; explicit clock and synthetic D0 release ID",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedTaskBranch <exact-recorded-FND-006-branch>",
+      "scope": "Hosted Wave 0 exception boundaries for an exact recorded FND-006 primary or evidence branch",
+      "environment": "authenticated GitHub CLI",
+      "release_evidence": false
+    },
+    {
+      "command": "pnpm verify:compliance",
+      "scope": "Future canonical compliance runner wiring",
+      "environment": "PENDING: FND-006 supplies the Node compliance verifier, but canonical pnpm/CI wiring is not authorized yet",
+      "release_evidence": false,
+      "state": "PENDING",
+      "blocked_by": ["FND-002", "FND-004"]
+    },
+    {
+      "command": "node tools/adr/verify-adrs.mjs",
+      "scope": "FND-009 ADR policy, legacy digest, metadata schema and approval-boundary validation",
+      "environment": "local Node.js 22; standard library only; offline",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/adr/verify-adrs.mjs --fixture-suite",
+      "scope": "FND-009 deterministic ADR positive, negative and mutation fixtures",
+      "environment": "local Node.js 22; SYNTHETIC / NOT AN APPROVAL fixtures only",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/adr/verify-pr-governance.mjs --fixture-suite",
+      "scope": "FND-009 deterministic governed-path, PR-declaration, decision-request, solo-D1 private-demo execution, exact DEMO verifier-repair authorization and mutation fixtures",
+      "environment": "local Node.js 22; standard library only; offline",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/adr/verify-pr-governance.mjs --repo-root . --base <40-char-sha> --head <40-char-sha> --pr-body-file <path> --github-record <path>",
+      "scope": "FND-009 actual PR governance validation bound to immutable Git commits, changed paths and hosted metadata",
+      "environment": "local Node.js 22; captured bounded GitHub metadata; checker remains offline",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/release/verify-release-manifest.mjs --mode schema",
+      "scope": "FND-011 closed release-manifest schema and foundation-deny-live policy contract",
+      "environment": "local Node.js 22; standard library only; offline",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/release/verify-release-manifest.mjs --mode fixtures --clock <UTC-seconds>",
+      "scope": "FND-011 deterministic positive, negative and mutation fixtures",
+      "environment": "local Node.js 22; explicit clock; D0 synthetic non-deployable fixtures only",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/release/verify-release-manifest.mjs --mode live --manifest <path> --clock <UTC-seconds> --expect-denied",
+      "scope": "FND-011 fail-closed live register cross-check and deterministic expected denial",
+      "environment": "local Node.js 22; offline; no release or external effect",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/release/verify-release-manifest.mjs --mode live --current-state-candidate --clock <UTC-seconds> --expect-denied",
+      "scope": "FND-011 live expected denial using an in-memory candidate bound to current governance and register digests",
+      "environment": "local Node.js 22; standard library only; no persisted release candidate or external effect",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-solo-d0-lane.mjs --mode fixtures",
+      "scope": "Solo-D0 exception plus non-resetting private-demo overlay positive, negative, mutation and all-condition fail-closed simulations",
+      "environment": "local Node.js 22; standard library only; synthetic governance fixtures",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-solo-d0-lane.mjs --mode live --require-clean --hosted",
+      "scope": "Solo-D0 approval, exhausted D0 activity, exact optional D1 overlay, canonical-state, release-denial and private/solo-host verification",
+      "environment": "local Node.js 22 plus authenticated GitHub CLI; no prototype activity or product egress",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-proto-act-001.mjs --mode fixtures",
+      "scope": "PROTO-ACT-001-EXECUTION-ENABLEMENT-001 exact lifecycle plus bounded DEMO-ACT-001 successor-overlay and pre-merge verifier-repair positive, negative and one-byte mutation fixtures",
+      "environment": "repository-local Node.js 22.23.2; standard library only; synthetic governance fixtures",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-proto-act-001.mjs --mode live --require-clean",
+      "scope": "PROTO-ACT-001 execution-enablement, exact base shell and authorized D1 successor paths, source capabilities, licence, capacity, branch/main lifecycle and production-denial verification",
+      "environment": "repository-local Node.js 22.23.2; offline except separately invoked hosted verifier",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/bootstrap-proto-act-001-android-sdk.mjs --mode verify-lock",
+      "scope": "Verify the immutable PROTO-ACT-001 repository-local Android SDK lock without installation or licence acceptance",
+      "environment": "repository-local Node.js 22.23.2; prior provisional exception closed",
+      "release_evidence": false
+    },
+    {
+      "command": "gradlew.bat --offline clean :apps:android:assembleDebug --no-daemon --console=plain; repeat clean build once; then gradlew.bat --offline :apps:android:assembleDebug --no-daemon --console=plain",
+      "scope": "PROTO-ACT-001 clean debug build, offline reproducibility and idempotency with exact APK hash comparison",
+      "environment": "repository-local JDK 21.0.11+10, Gradle 9.5.0, locked AGP 9.3.0 artifacts, locked Android SDK and ephemeral untracked debug signing",
+      "release_evidence": false
+    },
+    {
+      "command": "apksigner verify --verbose --print-certs <ignored-apk>; aapt2 dump badging <ignored-apk>; inspect exact merged manifest",
+      "scope": "PROTO-ACT-001 APK signature, identity, SDK levels, debug-only metadata, zero permissions and zero service/receiver/provider inventory",
+      "environment": "repository-local locked Android Build Tools 36.0.0; APK remains ignored and local",
+      "release_evidence": false
+    },
+    {
+      "command": "adb install and execute the PROTO-ACT-001 owner-controlled emulator verification matrix recorded under qa/evidence/PROTO-ACT-001/",
+      "scope": "Four destinations, warnings, back navigation, light/dark, portrait/landscape, 200% font scale, focus, crash/ANR absence, runtime network denial and state removal",
+      "environment": "repository-local Android Emulator 36.6.11 with locked AOSP Android 36 x86_64 image; cold boot; no snapshots; no Play services",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedGovernanceBranch <exact-solo-D0-governance-branch>",
+      "scope": "Hosted Wave 0 and solo-D0 boundaries for one exact governance lifecycle branch",
+      "environment": "authenticated GitHub CLI",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedPrototypeBranch <exact-PROTO-ACT-001-branch>",
+      "scope": "Hosted private/solo and exact PROTO-ACT-001 implementation, evidence, final-state or bounded repair branch lifecycle",
+      "environment": "authenticated GitHub CLI; no branch-protection claim; no release or deployment",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-private-demo-lane.mjs --mode fixtures",
+      "scope": "SOLO-D1 private-demo amendment and DEMO-ACT-001 lifecycle positive, negative and one-byte mutation fixtures",
+      "environment": "repository-local Node.js 22; standard library only; synthetic governance state",
+      "release_evidence": false
+    },
+    {
+      "command": "node tools/prototype/verify-private-demo-lane.mjs --mode live --require-clean",
+      "scope": "Exact private-demo approval, one-activity capacity, draft-content status, branch/path, privacy, permission, network and release-denial verification",
+      "environment": "repository-local Node.js 22; private repository; no production or release effect",
+      "release_evidence": false
+    },
+    {
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/github/verify-wave0-hosted.ps1 -SoloPrivateException -ExpectedDemoBranch <exact-DEMO-ACT-001-branch>",
+      "scope": "Hosted private/solo and exact DEMO-ACT-001 implementation, evidence, final-state or bounded repair lifecycle",
+      "environment": "authenticated GitHub CLI; private repository; no branch-protection, production, deployment or release claim",
+      "release_evidence": false
+    }
+  ],
+  "blocked_by": ["FND-002", "FND-003", "FND-004"],
+  "fail_closed_policy": "The Wave 0 verifier is not a Phase 1 or feature verification wrapper."
+}

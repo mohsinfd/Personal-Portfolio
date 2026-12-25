@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <Button
+            android:id="@+id/coverage_language_button"
+            style="@style/SecondaryButton"
+            android:contentDescription="@string/change_language"
+            android:text="@string/language_switch" />
+
+        <TextView
+            style="@style/ScreenTitle"
+            android:text="@string/coverage_explorer_title" />
+
+        <TextView
+            style="@style/BodyText"
+            android:text="@string/coverage_explorer_intro" />
+
+        <EditText
+            android:id="@+id/coverage_search_input"
+            style="@style/CoverageSearchInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/coverage_search_hint"
+            android:maxLines="2"
+            android:importantForAutofill="no"
+            android:saveEnabled="false" />
+
+        <Button
+            android:id="@+id/coverage_search_button"
+            style="@style/PrototypeButton"
+            android:text="@string/coverage_search_button" />
+
+        <Button
+            android:id="@+id/coverage_clear_search_button"
+            style="@style/SecondaryButton"
+            android:text="@string/coverage_clear_search" />
+
+        <TextView
+            android:id="@+id/coverage_list_heading"
+            style="@style/SectionTitle"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/coverage_categories_title" />
+
+        <TextView
+            android:id="@+id/coverage_unavailable"
+            style="@style/CautionText"
+            android:accessibilityLiveRegion="assertive"
+            android:text="@string/coverage_explorer_unavailable"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/coverage_card_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/coverage_back_to_categories"
+            style="@style/SecondaryButton"
+            android:text="@string/coverage_back_to_categories"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/coverage_back_button"
+            style="@style/SecondaryButton"
+            android:text="@string/back" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.1.0",
+  "task_id": "FND-002",
+  "tested_commit": "bbd83c86798efaee43063b1b96bd3d0ecb273df6",
+  "platform": "ubuntu-24.04",
+  "architecture": "x86_64",
+  "environment": {
+    "os_version": "24.04",
+    "kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 GNU/Linux",
+    "wsl_version": "2.7.11.0",
+    "disposable_workspace": true,
+    "cold_cache": true
+  },
+  "tool_versions": {
+    "node": "22.23.2",
+    "corepack": "0.35.0",
+    "pnpm": "11.4.0",
+    "java": "21.0.11+10",
+    "gradle": "9.5.0",
+    "terraform": "1.15.8"
+  },
+  "runs": [
+    {
+      "name": "cold_cache_online",
+      "network_state": "online",
+      "external_probe_exit": null,
+      "command": "env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh",
+      "exit_code": 0,
+      "duration_ms": 164888
+    },
+    {
+      "name": "warm_cache_offline",
+      "network_state": "isolated_offline",
+      "external_probe_exit": 6,
+      "command": "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline",
+      "exit_code": 0,
+      "duration_ms": 1823
+    },
+    {
+      "name": "idempotent_repeat",
+      "network_state": "isolated_offline",
+      "external_probe_exit": 6,
+      "command": "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline",
+      "exit_code": 0,
+      "duration_ms": 1811
+    }
+  ],
+  "artifact_hashes": [
+    {
+      "artifact": "corepack-0.35.0.tgz",
+      "sha256": "f62535fc7be1f77e4b12cd1e420b8542b8e895cbb14178926963a41a9232a4fe"
+    },
+    {
+      "artifact": "node-v22.23.2-linux-x64.tar.xz",
+      "sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307"
+    },
+    {
+      "artifact": "pnpm-11.4.0.tgz",
+      "sha256": "e74106a5a0eb2569f4583504420ead5fc1c263e417a3216cab1cbe0ccdcb4eae"
+    },
+    {
+      "artifact": "temurin-21.0.11+10-linux-x64.tar.gz",
+      "sha256": "4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de"
+    },
+    {
+      "artifact": "terraform-1.15.8-linux-x64.zip",
+      "sha256": "d25ce7b6902013ad905db3d2eab0be4cd905887fe88b81a6171b8d5503c31f3d"
+    }
+  ],
+  "generated_hashes": [
+    {
+      "path": "config/dependencies/foundation-toolchain-bom.json",
+      "sha256": "d6b14ee5b618d80da5d097ded27ec08a58fd073357d78b16d17055a2ce3894e2"
+    },
+    {
+      "path": "config/dependencies/proposed-runtime-bom.json",
+      "sha256": "1566cbae44cd9800980069c42d81ae1b2ba2870113229ef16fa545c522a6de77"
+    },
+    {
+      "path": "security/sbom/foundation.cdx.json",
+      "sha256": "7d5756e68c9669bf3a12e9f124c2aae76d0a4ef9039713173bc945cb7c5bfbd6"
+    },
+    {
+      "path": "security/sbom/architecture-proposal.cdx.json",
+      "sha256": "b6222710822a41115876d146d8cff5de743c9ea617d04ffb0cede7228c2ed47a"
+    }
+  ],
+  "global_install_performed": false,
+  "machine_specific_data_present": false,
+  "skipped": 0,
+  "quarantined": 0,
+  "result": "PASS"
+}

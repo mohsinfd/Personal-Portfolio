@@ -1,0 +1,49 @@
+{
+  "exception_id": "NODE-2026-07-PENDING-SECURITY-001",
+  "state": "CLOSED_REMEDIATED",
+  "authorized_by": "019f9991-70b7-73d9-9473-1a5ae36dc4cd",
+  "authorized_roles": ["project_owner", "product_lead"],
+  "component": "Node.js 22.23.1",
+  "scope": [
+    "repository-local toolchain bootstrap",
+    "repository verification and code generation",
+    "synthetic D0 owner-controlled local work",
+    "loopback-only development when separately authorized"
+  ],
+  "prohibited": [
+    "internet-facing Node process",
+    "public endpoint or public APK",
+    "real or sensitive data",
+    "production credentials, providers, pilot, production, or release eligibility",
+    "claim that Node 22.23.1 contains the announced July 2026 security fixes"
+  ],
+  "termination_conditions": [
+    "72 hours after patched Node 22 Windows x64 ZIP and Linux x64 tar.xz plus signed checksums are available",
+    "the pending vulnerability is relevant to this use",
+    "a Node process is proposed beyond loopback",
+    "real or sensitive data is introduced",
+    "2026-08-10T00:00:00Z"
+  ],
+  "absolute_expiry": "2026-08-10T00:00:00Z",
+  "security_approval": false,
+  "release_eligible": false,
+  "research_cutoff": "2026-07-26T01:52:23Z",
+  "official_advisory": "https://nodejs.org/en/blog/vulnerability/july-2026-security-releases",
+  "current_archive": "https://nodejs.org/download/release/latest-v22.x/",
+  "required_remediation": "Completed by the dedicated Node 22.23.2 dependency-upgrade PR: active pins, hashes, lock/BOM/SBOM records and successor bootstrap evidence were replaced before further external testing.",
+  "remediation": {
+    "completed_at": "2026-08-10T02:01:57Z",
+    "replacement_component": "Node.js 22.23.2",
+    "release_uri": "https://nodejs.org/en/blog/release/v22.23.2/",
+    "signed_checksums_uri": "https://nodejs.org/dist/v22.23.2/SHASUMS256.txt.asc",
+    "signed_checksums_sha256": "cfcf12eb3146d641be185d08ca018166b98495b1d8e5f7f94ab77f9965b651d2",
+    "signer_fingerprint": "CC68F5A3106FF448322E48ED27F5E38D5B0A215F",
+    "release_keyring_commit": "b28073028e6d6855cfb53bf7fa0137599c01f967",
+    "release_keyring_sha256": "8e6f89521a0694e445f42decd022f48369c634f1b5bcb5975135b69c88629ae8",
+    "windows_x64_sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97",
+    "linux_x64_sha256": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307",
+    "evidence_path": "qa/evidence/FND-002/node-22.23.2-upgrade/upstream-verification.json",
+    "security_approval": false,
+    "release_eligible": false
+  }
+}

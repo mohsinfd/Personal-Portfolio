@@ -1,0 +1,421 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:a0899a7e-d98b-7e4f-a2ab-2d76fce94e9b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-08-10T02:01:57Z",
+    "component": {
+      "type": "application",
+      "bom-ref": "nyaya-saathi-foundation",
+      "name": "nyaya-saathi-foundation",
+      "version": "FND-002"
+    },
+    "properties": [
+      {
+        "name": "nyaya-saathi:task",
+        "value": "FND-002"
+      },
+      {
+        "name": "nyaya-saathi:release",
+        "value": "NOT A RELEASE SBOM"
+      },
+      {
+        "name": "nyaya-saathi:approval",
+        "value": "NOT PRODUCTION APPROVAL"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "android-gradle-plugin",
+      "group": "com.android.tools.build",
+      "name": "gradle",
+      "version": "9.3.0",
+      "supplier": {
+        "name": "Google"
+      },
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "56c0bac054960c7e2de42c083f9129c48bfe212d823f00212fd91d00c414cedc"
+        }
+      ],
+      "purl": "pkg:maven/com.android.tools.build/gradle@9.3.0",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://android.googlesource.com/platform/tools/base"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "corepack",
+      "group": "",
+      "name": "corepack",
+      "version": "0.35.0",
+      "supplier": {
+        "name": "Node.js project"
+      },
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [],
+      "purl": "pkg:npm/corepack@0.35.0",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/nodejs/corepack"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gradle",
+      "group": "",
+      "name": "gradle",
+      "version": "9.5.0",
+      "supplier": {
+        "name": "Gradle Inc."
+      },
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746"
+        }
+      ],
+      "purl": "pkg:generic/gradle@9.5.0",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/gradle/gradle"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "gradle-wrapper",
+      "group": "",
+      "name": "gradle-wrapper",
+      "version": "9.5.0",
+      "supplier": {
+        "name": "Gradle Inc."
+      },
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7"
+        }
+      ],
+      "purl": "pkg:generic/gradle-wrapper@9.5.0",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/gradle/gradle"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "node",
+      "group": "",
+      "name": "nodejs/node",
+      "version": "22.23.2",
+      "supplier": {
+        "name": "OpenJS Foundation / Node.js project"
+      },
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307"
+        }
+      ],
+      "purl": "pkg:generic/node@22.23.2",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/nodejs/node"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pnpm",
+      "group": "",
+      "name": "pnpm",
+      "version": "11.4.0",
+      "supplier": {
+        "name": "pnpm contributors"
+      },
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [],
+      "purl": "pkg:npm/pnpm@11.4.0",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/pnpm/pnpm"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "temurin",
+      "group": "",
+      "name": "eclipse-temurin",
+      "version": "21.0.11+10",
+      "supplier": {
+        "name": "Eclipse Adoptium"
+      },
+      "licenses": [
+        {
+          "expression": "GPL-2.0-only WITH Classpath-exception-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d3625e7cadf23787ea540229544b6e2ab494b3b54da1801879e583e1dfee0a64"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "4b2220e232a97997b436ca6ab15cbf70171ecff52958a46159dfa5a8c44ca4de"
+        }
+      ],
+      "purl": "pkg:generic/eclipse-temurin@21.0.11%2B10",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/adoptium/temurin21-binaries"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "terraform",
+      "group": "",
+      "name": "hashicorp/terraform",
+      "version": "1.15.8",
+      "supplier": {
+        "name": "HashiCorp"
+      },
+      "licenses": [
+        {
+          "expression": "BUSL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ff41d2129afb1982733c132c61a8d6ef038f879f3aeede7fc28b8b8b24acf02"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "d25ce7b6902013ad905db3d2eab0be4cd905887fe88b81a6171b8d5503c31f3d"
+        }
+      ],
+      "purl": "pkg:generic/terraform@1.15.8",
+      "properties": [
+        {
+          "name": "nyaya-saathi:status",
+          "value": "installed_foundation"
+        },
+        {
+          "name": "nyaya-saathi:scope",
+          "value": "foundation"
+        },
+        {
+          "name": "nyaya-saathi:release",
+          "value": "NOT A RELEASE SBOM"
+        },
+        {
+          "name": "nyaya-saathi:approval",
+          "value": "NOT PRODUCTION APPROVAL"
+        },
+        {
+          "name": "nyaya-saathi:source",
+          "value": "https://github.com/hashicorp/terraform"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "android-gradle-plugin",
+      "dependsOn": []
+    },
+    {
+      "ref": "corepack",
+      "dependsOn": []
+    },
+    {
+      "ref": "gradle",
+      "dependsOn": []
+    },
+    {
+      "ref": "gradle-wrapper",
+      "dependsOn": [
+        "gradle"
+      ]
+    },
+    {
+      "ref": "node",
+      "dependsOn": []
+    },
+    {
+      "ref": "pnpm",
+      "dependsOn": []
+    },
+    {
+      "ref": "temurin",
+      "dependsOn": []
+    },
+    {
+      "ref": "terraform",
+      "dependsOn": []
+    }
+  ]
+}

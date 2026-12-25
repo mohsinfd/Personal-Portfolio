@@ -1,0 +1,640 @@
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
+index 04e5c47..66bcf56 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java
+@@ -53,6 +53,7 @@ public final class IncidentPackActivity extends Activity {
+     private static final int REQUEST_CAMERA_PREVIEW = 904;
+     private static final int REQUEST_VISIBLE_VIDEO_CAPTURE = 905;
+     private static final int REQUEST_VISIBLE_VIDEO_PERMISSIONS = 906;
++    private static final int REQUEST_PHOTO_CAMERA_PERMISSION = 907;
+     private static final long AUDIO_START_TIMEOUT_MS = 10_000L;
+     private static final int MAX_REVIEW_SOURCE_DIMENSION = 8_192;
+     private static final long MAX_REVIEW_SOURCE_PIXELS = 32L * 1024L * 1024L;
+@@ -139,6 +140,16 @@ public final class IncidentPackActivity extends Activity {
+                 }
+                 return;
+             }
++            if (mediaReviewClosePending) {
++                int successMessage = mediaReviewPendingSuccessMessage;
++                boolean showResult = mediaReviewPendingShowResult;
++                mediaReviewClosePending = false;
++                mediaReviewPendingSuccessMessage = 0;
++                mediaReviewPendingShowResult = false;
++                reviewCleanupAttempts = 0;
++                closeMediaReview(successMessage, showResult);
++                return;
++            }
+             if (IncidentMediaReviewSession.hasAnyActiveSession()) {
+                 reviewCleanupAttempts += 1;
+                 if (reviewCleanupAttempts < REVIEW_CLEANUP_RETRY_LIMIT) {
+@@ -219,6 +230,9 @@ public final class IncidentPackActivity extends Activity {
+     private boolean mediaReviewAvailable = true;
+     private boolean resumed;
+     private int reviewCleanupAttempts;
++    private boolean mediaReviewClosePending;
++    private int mediaReviewPendingSuccessMessage;
++    private boolean mediaReviewPendingShowResult;
+ 
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+@@ -441,7 +455,10 @@ public final class IncidentPackActivity extends Activity {
+             syncAudioState(true);
+             if (
+                 !mediaReviewAvailable &&
+-                !IncidentMediaReviewSession.hasAnyActiveSession()
++                (
++                    mediaReviewClosePending ||
++                    !IncidentMediaReviewSession.hasAnyActiveSession()
++                )
+             ) {
+                 scheduleMediaReviewCleanupRetry();
+             }
+@@ -1082,7 +1099,21 @@ public final class IncidentPackActivity extends Activity {
+             return;
+         }
+         mediaReviewGeneration += 1L;
+-        boolean cleanupConfirmed = releaseMediaReviewPlayer();
++        if (!releaseMediaReviewPlayer()) {
++            mediaReviewClosePending = true;
++            mediaReviewPendingSuccessMessage = successMessage;
++            mediaReviewPendingShowResult = showResult;
++            busy = false;
++            mediaReviewAvailable = false;
++            hideMediaReviewPanel();
++            updateCaptureControls();
++            if (resumed && canUpdateUi()) {
++                showStatus(R.string.incident_media_review_cleanup_failed);
++            }
++            scheduleMediaReviewCleanupRetry();
++            return;
++        }
++        boolean cleanupConfirmed = true;
+         if (mediaReviewBitmap != null) {
+             mediaReviewImage.setImageDrawable(null);
+             if (!mediaReviewBitmap.isRecycled()) mediaReviewBitmap.recycle();
+@@ -1105,6 +1136,9 @@ public final class IncidentPackActivity extends Activity {
+         mediaReviewSessionId = null;
+         mediaReviewAttachmentId = null;
+         mediaReviewVideoSelected = false;
++        mediaReviewClosePending = false;
++        mediaReviewPendingSuccessMessage = 0;
++        mediaReviewPendingShowResult = false;
+         busy = false;
+         hideMediaReviewPanel();
+         mediaReviewAvailable = cleanupConfirmed &&
+@@ -1124,7 +1158,7 @@ public final class IncidentPackActivity extends Activity {
+         boolean releaseConfirmed = true;
+         try {
+             if (mediaReviewPlayer.isPlaying()) mediaReviewPlayer.stop();
+-        } catch (IllegalStateException ignored) {
++        } catch (RuntimeException ignored) {
+             // Release and plaintext cleanup still continue.
+         }
+         try {
+@@ -1311,6 +1345,17 @@ public final class IncidentPackActivity extends Activity {
+             launchVisibleVideoCapture(microphoneGranted);
+             return;
+         }
++        if (requestCode == REQUEST_PHOTO_CAMERA_PERMISSION) {
++            boolean cameraGranted =
++                checkSelfPermission(Manifest.permission.CAMERA) ==
++                    PackageManager.PERMISSION_GRANTED;
++            if (cameraGranted) {
++                launchSystemCamera();
++            } else {
++                showStatus(R.string.incident_capture_camera_permission_denied);
++            }
++            return;
++        }
+         if (requestCode != REQUEST_MICROPHONE_CAPTURE) return;
+         boolean microphoneGranted =
+             checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+@@ -1566,7 +1611,7 @@ public final class IncidentPackActivity extends Activity {
+             .setTitle(R.string.incident_capture_photo_title)
+             .setMessage(R.string.incident_capture_photo_warning)
+             .setPositiveButton(R.string.incident_capture_open_camera, (dialog, which) ->
+-                launchSystemCamera()
++                requestOrLaunchSystemPhotoCamera()
+             )
+             .setNegativeButton(android.R.string.cancel, (dialog, which) ->
+                 showStatus(R.string.incident_capture_photo_cancelled)
+@@ -1574,7 +1619,28 @@ public final class IncidentPackActivity extends Activity {
+             .show();
+     }
+ 
++    private void requestOrLaunchSystemPhotoCamera() {
++        if (
++            checkSelfPermission(Manifest.permission.CAMERA) !=
++                PackageManager.PERMISSION_GRANTED
++        ) {
++            requestPermissions(
++                new String[] {Manifest.permission.CAMERA},
++                REQUEST_PHOTO_CAMERA_PERMISSION
++            );
++            return;
++        }
++        launchSystemCamera();
++    }
++
+     private void launchSystemCamera() {
++        if (
++            checkSelfPermission(Manifest.permission.CAMERA) !=
++                PackageManager.PERMISSION_GRANTED
++        ) {
++            showStatus(R.string.incident_capture_camera_permission_denied);
++            return;
++        }
+         if (
+             !captureAvailable || !mediaReviewAvailable || busy || audioActive() ||
+             pendingPhotoBytes != null ||
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NotebookActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NotebookActivity.java
+index 08ebc12..7dc0765 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NotebookActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NotebookActivity.java
+@@ -92,7 +92,10 @@ public final class NotebookActivity extends Activity {
+             .setTitle(R.string.delete_everything_title)
+             .setMessage(R.string.delete_everything_warning)
+             .setPositiveButton(R.string.delete_everything, (dialog, which) -> {
+-                if (IncidentMediaReviewSession.hasAnyActiveSession()) {
++                if (
++                    IncidentMediaReviewSession.hasCameraHandoff() ||
++                    IncidentMediaReviewSession.hasAnyActiveSession()
++                ) {
+                     showStatus(R.string.incident_media_review_delete_blocked);
+                     return;
+                 }
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/VisibleVideoCaptureActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/VisibleVideoCaptureActivity.java
+index 8b0d985..214e103 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/VisibleVideoCaptureActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/VisibleVideoCaptureActivity.java
+@@ -15,6 +15,8 @@ import android.hardware.camera2.CameraManager;
+ import android.hardware.camera2.CaptureRequest;
+ import android.hardware.camera2.params.StreamConfigurationMap;
+ import android.media.AudioAttributes;
++import android.media.AudioFormat;
++import android.media.AudioRecord;
+ import android.media.MediaPlayer;
+ import android.media.MediaRecorder;
+ import android.os.Bundle;
+@@ -111,6 +113,7 @@ public final class VisibleVideoCaptureActivity extends Activity {
+     private String noteId;
+     private String handoffToken;
+     private boolean includeAudio;
++    private boolean silentFallbackUsed;
+     private boolean resumed;
+     private boolean finishingFromAction;
+     private String savedAttachmentId;
+@@ -136,10 +139,21 @@ public final class VisibleVideoCaptureActivity extends Activity {
+     private String cameraId;
+     private Size videoSize;
+     private int sensorOrientation;
++    private int lensFacing = CameraCharacteristics.LENS_FACING_BACK;
+     private MediaRecorder recorder;
+     private MediaPlayer player;
+     private long recordingStartedAtElapsedMs;
+ 
++    private static final class AudioInputUnavailableException extends Exception {
++        AudioInputUnavailableException(Throwable cause) {
++            super(cause);
++        }
++
++        AudioInputUnavailableException() {
++            super();
++        }
++    }
++
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         LanguageController.apply(this);
+@@ -325,10 +339,12 @@ public final class VisibleVideoCaptureActivity extends Activity {
+     @Override
+     protected void onDestroy() {
+         mainHandler.removeCallbacks(timerTick);
+-        releasePlayer();
++        boolean playerReleased = releasePlayer();
+         closeCamera();
+-        releaseRecorder();
+-        if (state != State.FINISHED && state != State.SAVING) {
++        boolean recorderReleased = releaseRecorder();
++        if (!playerReleased || !recorderReleased) {
++            IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed();
++        } else if (state != State.FINISHED && state != State.SAVING) {
+             confirmTempDeletion();
+         }
+         ioExecutor.shutdown();
+@@ -416,6 +432,10 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         videoSize = chooseVideoSize(map.getOutputSizes(MediaRecorder.class));
+         Integer orientation = selected.get(CameraCharacteristics.SENSOR_ORIENTATION);
+         sensorOrientation = orientation == null ? 0 : orientation;
++        Integer selectedFacing = selected.get(CameraCharacteristics.LENS_FACING);
++        lensFacing = selectedFacing == null
++            ? CameraCharacteristics.LENS_FACING_BACK
++            : selectedFacing;
+     }
+ 
+     private static Size chooseVideoSize(Size[] choices) {
+@@ -499,7 +519,7 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         state = State.STARTING;
+         updateUi();
+         try {
+-            prepareRecorder();
++            prepareRecorderWithSilentFallback();
+             closeCaptureSession();
+             SurfaceTexture texture = preview.getSurfaceTexture();
+             if (texture == null || cameraDevice == null) {
+@@ -545,14 +565,94 @@ public final class VisibleVideoCaptureActivity extends Activity {
+                 mainHandler
+             );
+         } catch (Exception exception) {
+-            failAndDiscard();
++            if (state != State.CLEANUP_FAILED) failAndDiscard();
++        }
++    }
++
++    private void prepareRecorderWithSilentFallback() throws Exception {
++        if (!includeAudio) {
++            prepareRecorder(false);
++            return;
++        }
++        try {
++            verifyMicrophoneInputAvailable();
++            prepareRecorder(true);
++        } catch (AudioInputUnavailableException unavailable) {
++            if (silentFallbackUsed || !releaseRecorder()) {
++                enterCleanupFailure();
++                throw unavailable;
++            }
++            if (!confirmTempDeletion()) {
++                enterCleanupFailure();
++                throw unavailable;
++            }
++            silentFallbackUsed = true;
++            includeAudio = false;
++            soundState.setText(R.string.visible_video_sound_fallback);
++            prepareRecorder(false);
++        }
++    }
++
++    @SuppressLint("MissingPermission")
++    private void verifyMicrophoneInputAvailable() throws Exception {
++        int minimum = AudioRecord.getMinBufferSize(
++            44_100,
++            AudioFormat.CHANNEL_IN_MONO,
++            AudioFormat.ENCODING_PCM_16BIT
++        );
++        if (minimum <= 0) throw new AudioInputUnavailableException();
++        AudioRecord probe = null;
++        boolean unavailable = false;
++        RuntimeException releaseFailure = null;
++        try {
++            probe = new AudioRecord(
++                MediaRecorder.AudioSource.MIC,
++                44_100,
++                AudioFormat.CHANNEL_IN_MONO,
++                AudioFormat.ENCODING_PCM_16BIT,
++                Math.max(4_096, minimum)
++            );
++            if (probe.getState() != AudioRecord.STATE_INITIALIZED) {
++                unavailable = true;
++            } else {
++                probe.startRecording();
++                unavailable =
++                    probe.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING;
++            }
++        } catch (RuntimeException exception) {
++            unavailable = true;
++        } finally {
++            if (probe != null) {
++                try {
++                    if (
++                        probe.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING
++                    ) probe.stop();
++                } catch (RuntimeException exception) {
++                    unavailable = true;
++                }
++                try {
++                    probe.release();
++                } catch (RuntimeException exception) {
++                    releaseFailure = exception;
++                }
++            }
++        }
++        if (releaseFailure != null) {
++            throw new IOException("microphone probe release failed", releaseFailure);
+         }
++        if (unavailable) throw new AudioInputUnavailableException();
+     }
+ 
+-    private void prepareRecorder() throws Exception {
++    private void prepareRecorder(boolean withAudio) throws Exception {
+         File output = tempStore.prepareForCapture();
+         recorder = new MediaRecorder();
+-        if (includeAudio) recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
++        if (withAudio) {
++            try {
++                recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
++            } catch (RuntimeException exception) {
++                throw new AudioInputUnavailableException(exception);
++            }
++        }
+         recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+         recorder.setOutputFile(output.getAbsolutePath());
+@@ -562,11 +662,15 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         recorder.setVideoFrameRate(VIDEO_FRAME_RATE);
+         recorder.setVideoSize(videoSize.getWidth(), videoSize.getHeight());
+         recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+-        if (includeAudio) {
+-            recorder.setAudioEncodingBitRate(AUDIO_BIT_RATE);
+-            recorder.setAudioChannels(1);
+-            recorder.setAudioSamplingRate(44_100);
+-            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
++        if (withAudio) {
++            try {
++                recorder.setAudioEncodingBitRate(AUDIO_BIT_RATE);
++                recorder.setAudioChannels(1);
++                recorder.setAudioSamplingRate(44_100);
++                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
++            } catch (RuntimeException exception) {
++                throw new AudioInputUnavailableException(exception);
++            }
+         }
+         recorder.setOrientationHint(videoOrientationHint());
+         recorder.setOnInfoListener((ignored, what, extra) -> {
+@@ -580,6 +684,8 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         recorder.setOnErrorListener((ignored, what, extra) ->
+             mainHandler.post(() -> failAndDiscard())
+         );
++        // A generic prepare failure cannot be attributed solely to the
++        // microphone, so it must not trigger the silent fallback.
+         recorder.prepare();
+     }
+ 
+@@ -592,6 +698,10 @@ public final class VisibleVideoCaptureActivity extends Activity {
+             case Surface.ROTATION_270: degrees = 270; break;
+             default: degrees = 0;
+         }
++        if (lensFacing == CameraCharacteristics.LENS_FACING_FRONT) {
++            int mirrored = (sensorOrientation + degrees) % 360;
++            return (360 - mirrored) % 360;
++        }
+         return (sensorOrientation - degrees + 360) % 360;
+     }
+ 
+@@ -610,6 +720,8 @@ public final class VisibleVideoCaptureActivity extends Activity {
+             updateUi();
+             mainHandler.post(timerTick);
+         } catch (RuntimeException exception) {
++            // A generic start failure can also be camera, codec or storage
++            // related. Do not hide it by retrying a different recording.
+             failAndDiscard();
+         }
+     }
+@@ -629,7 +741,11 @@ public final class VisibleVideoCaptureActivity extends Activity {
+             stopped = false;
+         }
+         closeCamera();
+-        releaseRecorder();
++        boolean recorderReleased = releaseRecorder();
++        if (!recorderReleased) {
++            enterCleanupFailure();
++            return;
++        }
+         if (!stopped) {
+             failAndDiscard();
+             return;
+@@ -653,7 +769,10 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         if (!captureAuthorityActive()) return;
+         try {
+             File source = tempStore.requireReviewableCapture();
+-            releasePlayer();
++            if (!releasePlayer()) {
++                enterCleanupFailure();
++                return;
++            }
+             SurfaceTexture texture = preview.getSurfaceTexture();
+             if (texture == null) throw new IOException("review surface unavailable");
+             playbackSurface = new Surface(texture);
+@@ -667,7 +786,10 @@ public final class VisibleVideoCaptureActivity extends Activity {
+             player.setDataSource(source.getAbsolutePath());
+             player.setSurface(playbackSurface);
+             player.setOnCompletionListener(ignored -> {
+-                releasePlayer();
++                if (!releasePlayer()) {
++                    enterCleanupFailure();
++                    return;
++                }
+                 if (state == State.PLAYING) {
+                     state = State.REVIEW;
+                     stateText.setText(R.string.visible_video_review_finished);
+@@ -675,8 +797,11 @@ public final class VisibleVideoCaptureActivity extends Activity {
+                 }
+             });
+             player.setOnErrorListener((ignored, what, extra) -> {
+-                releasePlayer();
+-                failAndDiscard();
++                if (!releasePlayer()) {
++                    enterCleanupFailure();
++                } else {
++                    failAndDiscard();
++                }
+                 return true;
+             });
+             player.prepare();
+@@ -688,20 +813,27 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         }
+     }
+ 
+-    private void stopReviewPlayback(boolean forTeardown) {
+-        if (state != State.PLAYING && !forTeardown) return;
+-        releasePlayer();
++    private boolean stopReviewPlayback(boolean forTeardown) {
++        if (state != State.PLAYING && !forTeardown) return true;
++        if (!releasePlayer()) {
++            enterCleanupFailure();
++            return false;
++        }
+         if (!forTeardown && state != State.FINISHED) {
+             state = State.REVIEW;
+             stateText.setText(R.string.visible_video_review_stopped);
+             updateUiControls();
+         }
++        return true;
+     }
+ 
+     private void saveVideo() {
+         if (state != State.REVIEW) return;
+         if (!captureAuthorityActive()) return;
+-        releasePlayer();
++        if (!releasePlayer()) {
++            enterCleanupFailure();
++            return;
++        }
+         state = State.SAVING;
+         updateUi();
+         if (savedAttachmentId == null) {
+@@ -767,6 +899,13 @@ public final class VisibleVideoCaptureActivity extends Activity {
+ 
+     private void retrySavedCleanup() {
+         if (state != State.CLEANUP_FAILED || savedAttachmentId == null) return;
++        closeCamera();
++        boolean playerReleased = releasePlayer();
++        boolean recorderReleased = releaseRecorder();
++        if (!playerReleased || !recorderReleased) {
++            enterCleanupFailure();
++            return;
++        }
+         if (!tempStore.deleteConfirmed()) {
+             IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed();
+             stateText.setText(R.string.visible_video_cleanup_failed);
+@@ -784,7 +923,10 @@ public final class VisibleVideoCaptureActivity extends Activity {
+     private void retake() {
+         if (state != State.REVIEW) return;
+         if (!captureAuthorityActive()) return;
+-        releasePlayer();
++        if (!releasePlayer()) {
++            enterCleanupFailure();
++            return;
++        }
+         if (!confirmTempDeletion()) {
+             state = State.CLEANUP_FAILED;
+             stateText.setText(R.string.visible_video_cleanup_failed);
+@@ -805,17 +947,32 @@ public final class VisibleVideoCaptureActivity extends Activity {
+ 
+     private void discardAndFinish() {
+         if (state == State.FINISHED) return;
+-        finishingFromAction = true;
+         mainHandler.removeCallbacks(timerTick);
+-        stopReviewPlayback(true);
++        boolean playerReleased = stopReviewPlayback(true);
+         closeCamera();
+-        releaseRecorder();
+-        confirmTempDeletion();
++        boolean recorderReleased = releaseRecorder();
++        if (!playerReleased || !recorderReleased || !confirmTempDeletion()) {
++            enterCleanupFailure();
++            return;
++        }
++        finishingFromAction = true;
+         state = State.FINISHED;
+         setResult(RESULT_CANCELED);
+         finish();
+     }
+ 
++    private void enterCleanupFailure() {
++        mainHandler.removeCallbacks(timerTick);
++        closeCamera();
++        IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed();
++        finishingFromAction = false;
++        state = State.CLEANUP_FAILED;
++        if (stateText != null) {
++            stateText.setText(R.string.visible_video_cleanup_failed);
++            updateUiControls();
++        }
++    }
++
+     private boolean confirmTempDeletion() {
+         if (tempStore == null) return true;
+         boolean deleted = tempStore.deleteConfirmed();
+@@ -834,39 +991,50 @@ public final class VisibleVideoCaptureActivity extends Activity {
+         finish();
+     }
+ 
+-    private void releaseRecorder() {
++    private boolean releaseRecorder() {
+         if (recorder != null) {
+             try {
+                 recorder.reset();
+             } catch (RuntimeException ignored) {}
+             try {
+                 recorder.release();
+-            } catch (RuntimeException ignored) {}
++            } catch (RuntimeException ignored) {
++                return false;
++            }
+             recorder = null;
+         }
+         if (recorderSurface != null) {
+-            recorderSurface.release();
+-            recorderSurface = null;
++            try {
++                recorderSurface.release();
++                recorderSurface = null;
++            } catch (RuntimeException ignored) {
++                return false;
++            }
+         }
++        return true;
+     }
+ 
+-    private void releasePlayer() {
++    private boolean releasePlayer() {
+         if (player != null) {
+             try {
+                 if (player.isPlaying()) player.stop();
+             } catch (RuntimeException ignored) {}
+-            try {
+-                player.reset();
+-            } catch (RuntimeException ignored) {}
+             try {
+                 player.release();
+-            } catch (RuntimeException ignored) {}
++            } catch (RuntimeException ignored) {
++                return false;
++            }
+             player = null;
+         }
+         if (playbackSurface != null) {
+-            playbackSurface.release();
+-            playbackSurface = null;
++            try {
++                playbackSurface.release();
++                playbackSurface = null;
++            } catch (RuntimeException ignored) {
++                return false;
++            }
+         }
++        return true;
+     }
+ 
+     private void closeCaptureSession() {
+diff --git a/apps/android/src/main/res/values-hi/strings.xml b/apps/android/src/main/res/values-hi/strings.xml
+index 5e55025..b36ded9 100644
+--- a/apps/android/src/main/res/values-hi/strings.xml
++++ b/apps/android/src/main/res/values-hi/strings.xml
+@@ -505,6 +505,7 @@
+     <string name="incident_capture_photo_warning">फ़ोन का दिखाई देने वाला कैमरा ऐप खुलेगा। सेव करने से पहले उससे लौटी छोटी प्रीव्यू फ़ोटो जाँचें। कैमरा ऐप अपनी स्टोरेज व्यवस्था खुद नियंत्रित करता है। न्याय साथी कुछ अपलोड या अपने आप साझा नहीं करता।</string>
+     <string name="incident_capture_open_camera">कैमरा खोलें</string>
+     <string name="incident_capture_camera_unavailable">सिस्टम कैमरा उपलब्ध नहीं है। कोई फ़ोटो नहीं ली गई।</string>
++    <string name="incident_capture_camera_permission_denied">फ़ोटो के लिए कैमरा खोलने हेतु कैमरा अनुमति चाहिए। कोई फ़ोटो नहीं ली गई।</string>
+     <string name="incident_capture_photo_failed">कैमरे से लौटी प्रीव्यू सेव नहीं हो सकी। कोई नया आइटम नहीं जुड़ा।</string>
+     <string name="incident_capture_review_photo">फ़ोटो जाँचें — अभी सेव नहीं हुई</string>
+     <string name="incident_capture_photo_not_saved">इस प्रीव्यू को एन्क्रिप्ट करके घटना पैक में रखने के लिए फ़ोटो सेव करें चुनें, या फिर से लें अथवा रद्द करें।</string>
+@@ -550,6 +551,7 @@
+     <string name="visible_video_opening">कैमरा खुल रहा है…</string>
+     <string name="visible_video_sound_on">आवाज़ चालू — रिकॉर्डिंग के दौरान कैमरा और माइक्रोफ़ोन चालू रहेंगे।</string>
+     <string name="visible_video_sound_off">बिना आवाज़ का वीडियो — माइक्रोफ़ोन की अनुमति बंद है।</string>
++    <string name="visible_video_sound_fallback">माइक्रोफ़ोन उपलब्ध नहीं है — यह वीडियो बिना आवाज़ के रिकॉर्ड होगा।</string>
+     <string name="visible_video_start">रिकॉर्डिंग शुरू करें</string>
+     <string name="visible_video_stop">रिकॉर्डिंग रोकें</string>
+     <string name="visible_video_play">वीडियो चलाएँ</string>
+diff --git a/apps/android/src/main/res/values/strings.xml b/apps/android/src/main/res/values/strings.xml
+index 709ef04..342af7a 100644
+--- a/apps/android/src/main/res/values/strings.xml
++++ b/apps/android/src/main/res/values/strings.xml
+@@ -505,6 +505,7 @@
+     <string name="incident_capture_photo_warning">Your phone’s visible camera app will open. Review the returned preview-size photo before saving it. The camera app controls its own storage behavior. Nothing is uploaded or shared by Nyaya Saathi.</string>
+     <string name="incident_capture_open_camera">Open camera</string>
+     <string name="incident_capture_camera_unavailable">No system camera is available. No photo was taken.</string>
++    <string name="incident_capture_camera_permission_denied">Camera permission is needed to open the camera for a photo. No photo was taken.</string>
+     <string name="incident_capture_photo_failed">The returned camera preview could not be saved. No new item was added.</string>
+     <string name="incident_capture_review_photo">Review photo — nothing saved yet</string>
+     <string name="incident_capture_photo_not_saved">Choose Use photo to encrypt this preview in the incident pack, or retake or cancel it.</string>
+@@ -550,6 +551,7 @@
+     <string name="visible_video_opening">Opening the camera…</string>
+     <string name="visible_video_sound_on">Sound on — camera and microphone will be active while recording.</string>
+     <string name="visible_video_sound_off">Silent video — microphone permission is off.</string>
++    <string name="visible_video_sound_fallback">Microphone unavailable — this recording will be silent.</string>
+     <string name="visible_video_start">Start recording</string>
+     <string name="visible_video_stop">Stop recording</string>
+     <string name="visible_video_play">Play video</string>

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "package_name": "org.nyayasaathi.prototype.solod0",
+  "build_variant": "release",
+  "debuggable": false,
+  "signing_class": "demonstration-key-not-production",
+  "signing_certificate_sha256": "bb6f8da2f7ae10c4b34ad07755364b2fdaaf24195ff3e38a14a5f2cde61bf408",
+  "version_code": 82,
+  "version_name": "0.80.0-free-remote-demo",
+  "latest_artifact": "nyaya-saathi-collaborator-latest.apk",
+  "versioned_artifact": "nyaya-saathi-collaborator-v0.80.0.apk",
+  "size_bytes": 1283111,
+  "sha256": "7474e102e168a43f1206147bcdb5fd73f07ca5cc4e89c94b5fc5da5ea7cc0cdd",
+  "built_at_utc": "2026-11-08T08:11:06Z",
+  "distribution": "private-collaborator-evaluation"
+}

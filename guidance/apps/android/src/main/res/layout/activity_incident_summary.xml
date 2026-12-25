@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_summary_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/page_background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
+        <TextView style="@style/ScreenTitle" android:text="@string/incident_timeline_case_summary" />
+        <TextView style="@style/CautionText" android:text="@string/incident_summary_privacy_notice" />
+        <TextView android:id="@+id/incident_summary_status" style="@style/CautionText" android:accessibilityLiveRegion="assertive" android:visibility="gone" />
+        <TextView android:id="@+id/incident_summary_text" style="@style/BodyText" android:saveEnabled="false" android:textIsSelectable="true" />
+        <Button android:id="@+id/incident_summary_copy" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/incident_summary_copy" />
+        <Button android:id="@+id/incident_summary_share" style="@style/PrototypeButton" android:minHeight="56dp" android:text="@string/incident_summary_share" />
+        <Button android:id="@+id/incident_summary_back" style="@style/SecondaryButton" android:minHeight="56dp" android:text="@string/back_to_note" />
+    </LinearLayout>
+</ScrollView>

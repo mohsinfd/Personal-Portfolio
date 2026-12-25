@@ -1,0 +1,2406 @@
+{
+  "schema_version": 2,
+  "content_status": "OWNER_REVIEW_SANDBOX_OFFICIAL_SOURCES",
+  "verified_at": "2026-08-10T00:00:00Z",
+  "review_due_at": "2026-09-10T00:00:00Z",
+  "encounter_results": [
+    {
+      "scenario": "questioning",
+      "family": "questioning_station",
+      "title": {
+        "en": "Police want to question me",
+        "hi": "पुलिस मुझसे पूछताछ करना चाहती है"
+      },
+      "aliases": {
+        "en": [
+          "police questioning",
+          "police want to talk",
+          "am I free to leave",
+          "am I a witness",
+          "informal police call"
+        ],
+        "hi": [
+          "पुलिस पूछताछ",
+          "पुलिस बात करना चाहती है",
+          "क्या मैं जा सकता हूँ",
+          "क्या मैं गवाह हूँ",
+          "पुलिस का फोन"
+        ]
+      },
+      "say_this": {
+        "en": "Am I free to leave? If not, am I being called as a witness, complainant, suspect, or arrested?",
+        "hi": "क्या मैं जाने के लिए स्वतंत्र हूँ? यदि नहीं, तो क्या मुझे गवाह, शिकायतकर्ता, संदिग्ध के रूप में बुलाया गया है या गिरफ्तार किया गया है?"
+      },
+      "do_now": {
+        "en": "Ask for a written notice if attendance is required; tell a trusted person where you are.",
+        "hi": "उपस्थिति जरूरी हो तो लिखित नोटिस माँगें; किसी भरोसेमंद व्यक्ति को अपनी जगह बताएं।"
+      },
+      "avoid": {
+        "en": "Do not lie, flee, physically resist, or sign something you do not understand.",
+        "hi": "झूठ न बोलें, भागें नहीं, शारीरिक विरोध न करें और बिना समझे हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "Your duties and protections depend on your role, the alleged offence, and whether this is a notice or arrest.",
+        "hi": "आपके दायित्व और सुरक्षा आपकी भूमिका, कथित अपराध और यह नोटिस है या गिरफ्तारी—इन बातों पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_35",
+        "bnss_179"
+      ]
+    },
+    {
+      "scenario": "arrest",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Police say I am under arrest",
+        "hi": "पुलिस कहती है कि मुझे गिरफ्तार किया जा रहा है"
+      },
+      "aliases": {
+        "en": [
+          "arrested",
+          "being arrested",
+          "why arrest",
+          "grounds of arrest",
+          "bail right"
+        ],
+        "hi": [
+          "गिरफ्तारी",
+          "मुझे गिरफ्तार किया",
+          "गिरफ्तारी का कारण",
+          "मुझे क्यों पकड़ा",
+          "जमानत मिलेगी"
+        ]
+      },
+      "say_this": {
+        "en": "What offence or grounds am I being arrested for? Is this bailable?",
+        "hi": "कृपया बताइए कि किस अपराध और किस आधार पर मुझे गिरफ्तार किया गया है, और क्या मामला जमानती है।"
+      },
+      "do_now": {
+        "en": "Note the officer, station and time; cooperate physically.",
+        "hi": "अधिकारी का नाम, थाना और समय नोट करें; शारीरिक रूप से सहयोग करें।"
+      },
+      "avoid": {
+        "en": "Do not resist or argue the facts on the roadside.",
+        "hi": "रास्ते में विरोध न करें या तथ्यों पर बहस न करें।"
+      },
+      "know_limit": {
+        "en": "These steps concern arrest without a warrant; bail depends on the alleged offence.",
+        "hi": "यह बिना वारंट गिरफ्तारी से जुड़ा कार्ड है; जमानत कथित अपराध पर निर्भर करती है।"
+      },
+      "source_claim_ids": [
+        "bnss_47"
+      ]
+    },
+    {
+      "scenario": "traffic",
+      "family": "traffic",
+      "title": {
+        "en": "Traffic police stop my vehicle",
+        "hi": "ट्रैफिक पुलिस ने मेरा वाहन रोका है"
+      },
+      "aliases": {
+        "en": [
+          "traffic stop",
+          "police stop car",
+          "licence check",
+          "challan",
+          "vehicle documents police"
+        ],
+        "hi": [
+          "ट्रैफिक रोक",
+          "पुलिस ने गाड़ी रोकी",
+          "लाइसेंस जाँच",
+          "चालान",
+          "वाहन के दस्तावेज़"
+        ]
+      },
+      "say_this": {
+        "en": "What is the reason for the stop? Please identify yourself and give the challan or reference.",
+        "hi": "रोकने का कारण क्या है? कृपया अपनी पहचान और चालान या संदर्भ नंबर दीजिए।"
+      },
+      "do_now": {
+        "en": "Stop safely and provide documents required on demand; keep the reference.",
+        "hi": "सुरक्षित जगह रुकें और माँगे गए जरूरी दस्तावेज़ दें; संदर्भ नंबर सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not drive away, offer cash, or argue on the road.",
+        "hi": "वाहन लेकर न भागें, नकद की पेशकश न करें और सड़क पर बहस न करें।"
+      },
+      "know_limit": {
+        "en": "Document format and enforcement process can differ under rules and local practice.",
+        "hi": "दस्तावेज़ का रूप और कार्रवाई नियमों व स्थानीय प्रक्रिया के अनुसार अलग हो सकती है।"
+      },
+      "source_claim_ids": [
+        "mva_130_134"
+      ]
+    },
+    {
+      "scenario": "prepare",
+      "family": "preparation",
+      "title": {
+        "en": "Prepare before a police encounter",
+        "hi": "पुलिस से सामना होने से पहले तैयारी"
+      },
+      "aliases": {
+        "en": [
+          "prepare for police",
+          "before police encounter",
+          "emergency plan",
+          "legal aid number",
+          "trusted contact"
+        ],
+        "hi": [
+          "पुलिस के लिए तैयारी",
+          "पुलिस सामना से पहले",
+          "आपात योजना",
+          "कानूनी सहायता नंबर",
+          "भरोसेमंद संपर्क"
+        ]
+      },
+      "say_this": {
+        "en": "I will stay calm, ask what is required, and avoid physical resistance.",
+        "hi": "मैं शांत रहूँगा/रहूँगी, पूछूँगा/पूछूँगी कि क्या करना है और शारीरिक विरोध नहीं करूँगा/करूँगी।"
+      },
+      "do_now": {
+        "en": "Save a trusted contact, remember 112 for immediate danger and 15100 for legal-aid information, and review the arrest and reporting cards.",
+        "hi": "भरोसेमंद संपर्क सेव करें, तुरंत खतरे के लिए 112 और कानूनी सहायता की जानकारी के लिए 15100 याद रखें, और गिरफ्तारी व रिपोर्टिंग कार्ड देखें।"
+      },
+      "avoid": {
+        "en": "Do not wait for an emergency to check whether your phone, language, and contact actions work.",
+        "hi": "आपात स्थिति तक यह जाँचने का इंतज़ार न करें कि फोन, भाषा और संपर्क विकल्प काम करते हैं या नहीं।"
+      },
+      "know_limit": {
+        "en": "Preparation cannot predict the safest or legally correct response to every future situation.",
+        "hi": "तैयारी हर भविष्य की स्थिति में सबसे सुरक्षित या कानूनी रूप से सही जवाब तय नहीं कर सकती।"
+      },
+      "source_claim_ids": [
+        "bnss_35",
+        "nalsa_15100",
+        "erss_112"
+      ]
+    },
+    {
+      "scenario": "unknown",
+      "family": "emergency_support",
+      "title": {
+        "en": "I am not sure what is happening",
+        "hi": "मुझे समझ नहीं आ रहा कि क्या हो रहा है"
+      },
+      "aliases": {
+        "en": [
+          "not sure",
+          "unknown police situation",
+          "need general help",
+          "what should I do",
+          "confused police"
+        ],
+        "hi": [
+          "समझ नहीं आ रहा",
+          "पुलिस की अनजान स्थिति",
+          "सामान्य मदद",
+          "क्या करूँ",
+          "पुलिस के सामने उलझन"
+        ]
+      },
+      "say_this": {
+        "en": "I will cooperate. Please tell me clearly what you are asking me to do and whether I am free to leave.",
+        "hi": "मैं सहयोग करूँगा/करूँगी। कृपया साफ़ बताइए कि आप मुझसे क्या करने को कह रहे हैं और क्या मैं जा सकता/सकती हूँ।"
+      },
+      "do_now": {
+        "en": "Move to safety if you can without resisting. Call 112 for immediate danger or open 15100 for legal-aid information.",
+        "hi": "बिना विरोध किए संभव हो तो सुरक्षित जगह जाएँ। तुरंत खतरे में 112 या कानूनी सहायता की जानकारी के लिए 15100 खोलें।"
+      },
+      "avoid": {
+        "en": "Do not guess your status, physically resist, run away, delete information, or make a false statement.",
+        "hi": "अपनी स्थिति का अनुमान न लगाएँ, शारीरिक विरोध न करें, भागें नहीं, जानकारी न मिटाएँ और झूठा बयान न दें।"
+      },
+      "know_limit": {
+        "en": "The app did not identify a specific situation; urgent or complex facts need qualified help.",
+        "hi": "ऐप ने कोई खास स्थिति नहीं पहचानी; जरूरी या जटिल तथ्यों के लिए योग्य मदद लें।"
+      },
+      "source_claim_ids": [
+        "bnss_35",
+        "nalsa_15100",
+        "erss_112"
+      ]
+    },
+    {
+      "scenario": "fir",
+      "family": "fir_complaint",
+      "title": {
+        "en": "I need to report a cognizable crime",
+        "hi": "मुझे संज्ञेय अपराध की रिपोर्ट करनी है"
+      },
+      "aliases": {
+        "en": [
+          "file FIR",
+          "report crime",
+          "police complaint",
+          "cognizable complaint",
+          "register FIR"
+        ],
+        "hi": [
+          "FIR दर्ज करें",
+          "अपराध रिपोर्ट",
+          "पुलिस शिकायत",
+          "संज्ञेय अपराध",
+          "FIR की कॉपी"
+        ]
+      },
+      "say_this": {
+        "en": "Please write my information down and read it back to me.",
+        "hi": "कृपया मेरी सूचना लिखें और मुझे पढ़कर सुनाएँ।"
+      },
+      "do_now": {
+        "en": "Check it before signing and ask for your free copy.",
+        "hi": "जाँचकर ही हस्ताक्षर करें और निःशुल्क कॉपी माँगें।"
+      },
+      "avoid": {
+        "en": "Do not exaggerate or guess facts.",
+        "hi": "बढ़ा-चढ़ाकर या अनुमान से बात न बताएं।"
+      },
+      "know_limit": {
+        "en": "Whether an offence is cognizable depends on the alleged facts and law.",
+        "hi": "अपराध संज्ञेय है या नहीं, यह बताए गए तथ्यों और कानून पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "bnss_173"
+      ]
+    },
+    {
+      "scenario": "station",
+      "family": "questioning_station",
+      "title": {
+        "en": "Police ask me to come to the station",
+        "hi": "पुलिस ने मुझे थाने आने को कहा है"
+      },
+      "aliases": {
+        "en": [
+          "police notice",
+          "come to station",
+          "notice to appear",
+          "called by police",
+          "station summons"
+        ],
+        "hi": [
+          "पुलिस नोटिस",
+          "थाने बुलाया",
+          "हाजिरी का नोटिस",
+          "पुलिस ने बुलाया",
+          "थाना समन"
+        ]
+      },
+      "say_this": {
+        "en": "Is this a written notice? What case or reference is this about?",
+        "hi": "क्या यह लिखित नोटिस है? कृपया केस या संदर्भ नंबर बताइए।"
+      },
+      "do_now": {
+        "en": "Keep the notice and comply with it, or get lawyer advice promptly.",
+        "hi": "नोटिस सुरक्षित रखें; उसका पालन करें या तुरंत वकील की सलाह लें।"
+      },
+      "avoid": {
+        "en": "Do not ignore a valid notice.",
+        "hi": "वैध नोटिस को अनदेखा न करें।"
+      },
+      "know_limit": {
+        "en": "Arrest and notice rules depend on the alleged offence and compliance.",
+        "hi": "गिरफ्तारी या नोटिस के नियम कथित अपराध और पालन पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_35"
+      ]
+    },
+    {
+      "scenario": "search_person",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police want to search my body or bag",
+        "hi": "पुलिस शरीर या बैग की तलाशी चाहती है"
+      },
+      "aliases": {
+        "en": [
+          "body search police",
+          "bag search police",
+          "woman body search",
+          "personal search",
+          "police search belongings"
+        ],
+        "hi": [
+          "शरीर की तलाशी",
+          "बैग की तलाशी",
+          "महिला की तलाशी",
+          "व्यक्तिगत तलाशी",
+          "सामान की तलाशी"
+        ]
+      },
+      "say_this": {
+        "en": "Why am I being searched? Please give a list or receipt for anything taken.",
+        "hi": "मेरी तलाशी क्यों ली जा रही है? कृपया ली गई हर वस्तु की सूची या रसीद दीजिए।"
+      },
+      "do_now": {
+        "en": "If you are a woman, request a search by another woman with decency.",
+        "hi": "यदि आप महिला हैं, तो शालीनता के साथ किसी अन्य महिला से तलाशी का अनुरोध करें।"
+      },
+      "avoid": {
+        "en": "Do not physically resist or conceal items.",
+        "hi": "शारीरिक विरोध न करें और सामान न छिपाएँ।"
+      },
+      "know_limit": {
+        "en": "The precise search power depends on whether this is an arrest or investigation search.",
+        "hi": "तलाशी की सटीक शक्ति इस बात पर निर्भर है कि यह गिरफ्तारी या जांच की तलाशी है।"
+      },
+      "source_claim_ids": [
+        "bnss_49",
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "search_phone",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police want my phone or laptop",
+        "hi": "पुलिस मेरा फोन या लैपटॉप चाहती है"
+      },
+      "aliases": {
+        "en": [
+          "phone seized police",
+          "police take laptop",
+          "device search police",
+          "mobile seizure",
+          "police want password"
+        ],
+        "hi": [
+          "फोन जब्त",
+          "लैपटॉप जब्ती",
+          "डिवाइस की तलाशी",
+          "मोबाइल लिया",
+          "पुलिस पासवर्ड माँग रही है"
+        ]
+      },
+      "say_this": {
+        "en": "Is my device being seized? Please list its make, model and identifier on the receipt.",
+        "hi": "क्या मेरा डिवाइस जब्त किया जा रहा है? कृपया रसीद में मेक, मॉडल और पहचान नंबर लिखें।"
+      },
+      "do_now": {
+        "en": "Keep the receipt; do not delete or alter data. Get legal advice before deciding about passwords or access.",
+        "hi": "रसीद रखें; डेटा न मिटाएँ या बदलें। पासवर्ड या एक्सेस पर निर्णय से पहले कानूनी सलाह लें।"
+      },
+      "avoid": {
+        "en": "Do not physically resist or destroy data.",
+        "hi": "शारीरिक विरोध न करें और डेटा नष्ट न करें।"
+      },
+      "know_limit": {
+        "en": "Authority to seize or access device data depends on the investigation and facts.",
+        "hi": "डिवाइस जब्त करने या डेटा तक पहुँच की शक्ति जांच और तथ्यों पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "bnss_94",
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "search_vehicle",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police want to search my vehicle",
+        "hi": "पुलिस मेरे वाहन की तलाशी लेना चाहती है"
+      },
+      "aliases": {
+        "en": [
+          "vehicle search",
+          "police search car",
+          "car boot search",
+          "items seized from car",
+          "vehicle seizure list"
+        ],
+        "hi": [
+          "वाहन की तलाशी",
+          "पुलिस गाड़ी खोज रही है",
+          "कार की डिक्की",
+          "गाड़ी से सामान जब्त",
+          "वाहन जब्ती सूची"
+        ]
+      },
+      "say_this": {
+        "en": "Please tell me the purpose of the search and list every item taken from the vehicle.",
+        "hi": "कृपया तलाशी का उद्देश्य बताइए और वाहन से ली गई हर वस्तु की सूची दीजिए।"
+      },
+      "do_now": {
+        "en": "Note the vehicle, officer, place and time; ask for the signed search or seizure list.",
+        "hi": "वाहन, अधिकारी, जगह और समय नोट करें; हस्ताक्षरित तलाशी या जब्ती सूची माँगें।"
+      },
+      "avoid": {
+        "en": "Do not drive away, hide items, obstruct the search, or sign an inaccurate list.",
+        "hi": "वाहन लेकर न जाएँ, सामान न छिपाएँ, तलाशी में बाधा न डालें और गलत सूची पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "The authority and procedure depend on the investigation, location, and facts.",
+        "hi": "अधिकार और प्रक्रिया जांच, स्थान और तथ्यों पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "search_home",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police are searching my home",
+        "hi": "पुलिस मेरे घर की तलाशी ले रही है"
+      },
+      "aliases": {
+        "en": [
+          "house search police",
+          "police raid home",
+          "search warrant home",
+          "seizure list house",
+          "home searched"
+        ],
+        "hi": [
+          "घर की तलाशी",
+          "पुलिस ने घर छापा",
+          "तलाशी वारंट",
+          "घर की जब्ती सूची",
+          "घर खोजा जा रहा है"
+        ]
+      },
+      "say_this": {
+        "en": "What is the purpose of this search? May I or my representative remain present?",
+        "hi": "इस तलाशी का उद्देश्य क्या है? क्या मैं या मेरा प्रतिनिधि मौजूद रह सकता/सकती है?"
+      },
+      "do_now": {
+        "en": "Ask for a copy of the seizure list and note each item.",
+        "hi": "जब्ती सूची की कॉपी माँगें और हर वस्तु नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not hide items, obstruct, or sign an inaccurate list.",
+        "hi": "सामान न छिपाएँ, बाधा न डालें और गलत सूची पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "Search authority may arise with or without a warrant depending on the investigation; the statutory recording rule applies.",
+        "hi": "जांच के अनुसार तलाशी वारंट के साथ या बिना हो सकती है; वैधानिक रिकॉर्डिंग नियम लागू होता है।"
+      },
+      "source_claim_ids": [
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "protest",
+      "family": "protest_crowd",
+      "title": {
+        "en": "Police ask a crowd to disperse",
+        "hi": "पुलिस भीड़ को हटने को कह रही है"
+      },
+      "aliases": {
+        "en": [
+          "protest police order",
+          "crowd disperse",
+          "police at protest",
+          "unlawful assembly",
+          "leave crowd"
+        ],
+        "hi": [
+          "प्रदर्शन में पुलिस आदेश",
+          "भीड़ हटाओ",
+          "प्रदर्शन में पुलिस",
+          "सभा हटाना",
+          "भीड़ से शांतिपूर्वक हटना"
+        ]
+      },
+      "say_this": {
+        "en": "What direction or order is being given?",
+        "hi": "कौन-सा निर्देश या आदेश दिया जा रहा है?"
+      },
+      "do_now": {
+        "en": "Move away calmly if safe; keep distance from violence and help vulnerable companions leave.",
+        "hi": "सुरक्षित हो तो शांतिपूर्वक हटें; हिंसा से दूरी रखें और कमजोर साथियों को निकलने में मदद करें।"
+      },
+      "avoid": {
+        "en": "Do not obstruct officers, throw objects, or argue the legality on the spot.",
+        "hi": "अधिकारियों को बाधित न करें, वस्तुएँ न फेंकें और मौके पर कानूनी बहस न करें।"
+      },
+      "know_limit": {
+        "en": "Police powers depend on the assembly, order and public-order facts.",
+        "hi": "पुलिस की शक्ति सभा, आदेश और सार्वजनिक व्यवस्था के तथ्यों पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "bnss_148_151"
+      ]
+    },
+    {
+      "scenario": "arrest_memo_id",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Police are taking me away",
+        "hi": "पुलिस मुझे ले जा रही है"
+      },
+      "aliases": {
+        "en": [
+          "arrest memo",
+          "officer ID",
+          "police taking me",
+          "arrest witness",
+          "sign arrest paper"
+        ],
+        "hi": [
+          "गिरफ्तारी मेमो",
+          "अधिकारी की आईडी",
+          "पुलिस ले जा रही है",
+          "गिरफ्तारी गवाह",
+          "गिरफ्तारी कागज़"
+        ]
+      },
+      "say_this": {
+        "en": "Please give your name and show identification; may I see the arrest memorandum?",
+        "hi": "कृपया अपना नाम और पहचान बताइए; क्या मैं गिरफ्तारी मेमो देख सकता/सकती हूँ?"
+      },
+      "do_now": {
+        "en": "Ask a family or local witness to attest; read before countersigning.",
+        "hi": "परिवार या स्थानीय गवाह से मेमो पर गवाही करवाने को कहें; हस्ताक्षर से पहले पढ़ें।"
+      },
+      "avoid": {
+        "en": "Do not sign blank or inaccurate paperwork.",
+        "hi": "खाली या गलत कागज़ पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "Raise any concern calmly without obstructing the arrest.",
+        "hi": "अपनी आपत्ति शांतिपूर्वक दर्ज कराएँ; गिरफ्तारी में बाधा न डालें।"
+      },
+      "source_claim_ids": [
+        "bnss_36"
+      ]
+    },
+    {
+      "scenario": "arrest_contact",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Tell someone I have been arrested",
+        "hi": "किसी को मेरी गिरफ्तारी की सूचना दें"
+      },
+      "aliases": {
+        "en": [
+          "call family arrest",
+          "tell friend arrest",
+          "arrest contact",
+          "where held",
+          "police custody contact"
+        ],
+        "hi": [
+          "परिवार को गिरफ्तारी बताओ",
+          "दोस्त को सूचना",
+          "गिरफ्तारी संपर्क",
+          "कहाँ रखा है",
+          "हिरासत संपर्क"
+        ]
+      },
+      "say_this": {
+        "en": "Please inform [name and number] that I am arrested and where I am being held.",
+        "hi": "कृपया [नाम और नंबर] को बताइए कि मुझे गिरफ्तार किया गया है और मैं कहाँ रखा गया/रखी गई हूँ।"
+      },
+      "do_now": {
+        "en": "Repeat the request at the station and tell the Magistrate if it was not done.",
+        "hi": "थाने में अनुरोध दोहराएँ और नहीं किया गया हो तो मजिस्ट्रेट को बताएँ।"
+      },
+      "avoid": {
+        "en": "Do not rely only on a verbal promise.",
+        "hi": "केवल मौखिक वादे पर भरोसा न करें।"
+      },
+      "know_limit": {
+        "en": "Police must record who was informed; follow-up may still need a lawyer.",
+        "hi": "पुलिस को सूचना पाने वाले व्यक्ति का रिकॉर्ड रखना होता है; आगे वकील की जरूरत पड़ सकती है।"
+      },
+      "source_claim_ids": [
+        "bnss_48"
+      ]
+    },
+    {
+      "scenario": "arrest_24h",
+      "family": "arrest_detention",
+      "title": {
+        "en": "I am being held overnight",
+        "hi": "मुझे रात भर हिरासत में रखा गया है"
+      },
+      "aliases": {
+        "en": [
+          "held overnight",
+          "24 hours police custody",
+          "when magistrate",
+          "detained too long",
+          "police lockup"
+        ],
+        "hi": [
+          "रात भर हिरासत",
+          "24 घंटे पुलिस हिरासत",
+          "मजिस्ट्रेट कब",
+          "बहुत देर हिरासत",
+          "पुलिस लॉकअप"
+        ]
+      },
+      "say_this": {
+        "en": "When will I be produced before a Magistrate?",
+        "hi": "मुझे मजिस्ट्रेट के सामने कब पेश किया जाएगा?"
+      },
+      "do_now": {
+        "en": "Log the arrest time and seek a lawyer or legal aid.",
+        "hi": "गिरफ्तारी का समय नोट करें और वकील या कानूनी सहायता लें।"
+      },
+      "avoid": {
+        "en": "Do not assume police can hold you indefinitely.",
+        "hi": "यह न मानें कि पुलिस आपको अनिश्चित समय तक रख सकती है।"
+      },
+      "know_limit": {
+        "en": "A Magistrate can authorise further detention; travel time is excluded from the 24-hour rule.",
+        "hi": "मजिस्ट्रेट आगे की हिरासत अधिकृत कर सकते हैं; 24 घंटे में यात्रा समय शामिल नहीं होता।"
+      },
+      "source_claim_ids": [
+        "bnss_57_58"
+      ]
+    },
+    {
+      "scenario": "arrest_lawyer",
+      "family": "arrest_detention",
+      "title": {
+        "en": "I am questioned after arrest",
+        "hi": "गिरफ्तारी के बाद पूछताछ हो रही है"
+      },
+      "aliases": {
+        "en": [
+          "lawyer during interrogation",
+          "police questioning lawyer",
+          "arrested questioned",
+          "meet advocate",
+          "legal aid arrest"
+        ],
+        "hi": [
+          "पूछताछ में वकील",
+          "पुलिस पूछताछ वकील",
+          "गिरफ्तारी के बाद सवाल",
+          "वकील से मिलना",
+          "गिरफ्तारी कानूनी सहायता"
+        ]
+      },
+      "say_this": {
+        "en": "I want to meet my advocate during questioning.",
+        "hi": "मैं पूछताछ के दौरान अपने वकील से मिलना चाहता/चाहती हूँ।"
+      },
+      "do_now": {
+        "en": "Ask for legal aid if you have no lawyer; keep answers factual.",
+        "hi": "वकील न हो तो कानूनी सहायता माँगें; जवाब तथ्यात्मक रखें।"
+      },
+      "avoid": {
+        "en": "Do not guess, make false statements, or sign what you have not read.",
+        "hi": "अनुमान न लगाएँ, झूठा बयान न दें और बिना पढ़े हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "The law provides a meeting with an advocate, not their presence throughout questioning.",
+        "hi": "कानून वकील से मिलने की बात करता है, पूरी पूछताछ में लगातार मौजूद रहने की नहीं।"
+      },
+      "source_claim_ids": [
+        "bnss_38",
+        "nalsa_15100"
+      ]
+    },
+    {
+      "scenario": "arrest_search_receipt",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Police search me after arrest",
+        "hi": "गिरफ्तारी के बाद मेरी तलाशी हो रही है"
+      },
+      "aliases": {
+        "en": [
+          "search after arrest",
+          "seized my items",
+          "receipt seized property",
+          "police took belongings",
+          "arrest property list"
+        ],
+        "hi": [
+          "गिरफ्तारी के बाद तलाशी",
+          "सामान जब्त",
+          "जब्त सामान रसीद",
+          "पुलिस ने सामान लिया",
+          "गिरफ्तारी सामान सूची"
+        ]
+      },
+      "say_this": {
+        "en": "Please give me a receipt for every item taken.",
+        "hi": "कृपया ली गई हर वस्तु की रसीद दीजिए।"
+      },
+      "do_now": {
+        "en": "State any essential medicine or medical need; note each item.",
+        "hi": "जरूरी दवा या चिकित्सा जरूरत बताएँ और हर वस्तु नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not conceal items or physically resist a lawful search.",
+        "hi": "सामान न छिपाएँ और कानूनी तलाशी में शारीरिक विरोध न करें।"
+      },
+      "know_limit": {
+        "en": "The receipt rule applies when items are seized from an arrested person.",
+        "hi": "रसीद का नियम गिरफ्तार व्यक्ति से ली गई वस्तुओं पर लागू होता है।"
+      },
+      "source_claim_ids": [
+        "bnss_49"
+      ]
+    },
+    {
+      "scenario": "woman_arrest_night",
+      "family": "women_vulnerable",
+      "title": {
+        "en": "A woman is being arrested at night",
+        "hi": "रात में महिला की गिरफ्तारी हो रही है"
+      },
+      "aliases": {
+        "en": [
+          "woman arrest night",
+          "arrest after sunset",
+          "female arrested night",
+          "woman police officer",
+          "night arrest permission"
+        ],
+        "hi": [
+          "रात में महिला गिरफ्तारी",
+          "सूर्यास्त के बाद गिरफ्तारी",
+          "महिला को रात में पकड़ा",
+          "महिला पुलिस अधिकारी",
+          "रात गिरफ्तारी अनुमति"
+        ]
+      },
+      "say_this": {
+        "en": "Has a woman police officer obtained the Magistrate's prior permission?",
+        "hi": "क्या महिला पुलिस अधिकारी ने मजिस्ट्रेट की पूर्व अनुमति ली है?"
+      },
+      "do_now": {
+        "en": "Contact a trusted person or lawyer; note the time and officer.",
+        "hi": "भरोसेमंद व्यक्ति या वकील से संपर्क करें और समय व अधिकारी नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not physically resist.",
+        "hi": "शारीरिक विरोध न करें।"
+      },
+      "know_limit": {
+        "en": "Exceptional circumstances may permit an arrest at night with the specified prior permission.",
+        "hi": "अपवाद की स्थिति में निर्धारित पूर्व अनुमति के साथ रात में गिरफ्तारी हो सकती है।"
+      },
+      "source_claim_ids": [
+        "bnss_43"
+      ]
+    },
+    {
+      "scenario": "elderly_infirm_arrest",
+      "family": "women_vulnerable",
+      "title": {
+        "en": "Older or infirm person faces arrest for a minor offence",
+        "hi": "छोटे अपराध में बुज़ुर्ग या अस्वस्थ व्यक्ति की गिरफ्तारी"
+      },
+      "aliases": {
+        "en": [
+          "senior citizen arrest",
+          "infirm arrest",
+          "over 60 arrest",
+          "minor offence arrest",
+          "DSP permission arrest"
+        ],
+        "hi": [
+          "बुज़ुर्ग गिरफ्तारी",
+          "अस्वस्थ व्यक्ति गिरफ्तारी",
+          "60 से अधिक गिरफ्तारी",
+          "छोटा अपराध गिरफ्तारी",
+          "DSP अनुमति"
+        ]
+      },
+      "say_this": {
+        "en": "Has prior permission from an officer of Deputy Superintendent rank been obtained?",
+        "hi": "क्या उप पुलिस अधीक्षक स्तर के अधिकारी की पूर्व अनुमति ली गई है?"
+      },
+      "do_now": {
+        "en": "Show age or medical documentation and get urgent lawyer help.",
+        "hi": "उम्र या चिकित्सा प्रमाण दिखाएँ और तुरंत वकील की मदद लें।"
+      },
+      "avoid": {
+        "en": "Do not assume this applies to every alleged offence.",
+        "hi": "यह न मानें कि यह हर कथित अपराध में लागू है।"
+      },
+      "know_limit": {
+        "en": "This protection is limited to a person over 60 or infirm and an offence punishable below three years.",
+        "hi": "यह सुरक्षा 60 वर्ष से अधिक या अस्वस्थ व्यक्ति और तीन वर्ष से कम दंड वाले अपराध तक सीमित है।"
+      },
+      "source_claim_ids": [
+        "bnss_35"
+      ]
+    },
+    {
+      "scenario": "fir_any_station",
+      "family": "fir_complaint",
+      "title": {
+        "en": "The crime happened in another area",
+        "hi": "घटना दूसरे इलाके में हुई थी"
+      },
+      "aliases": {
+        "en": [
+          "zero FIR",
+          "crime elsewhere FIR",
+          "wrong police station",
+          "file FIR another city",
+          "jurisdiction FIR"
+        ],
+        "hi": [
+          "ज़ीरो FIR",
+          "दूसरे इलाके की FIR",
+          "गलत थाना",
+          "दूसरे शहर में FIR",
+          "क्षेत्राधिकार FIR"
+        ]
+      },
+      "say_this": {
+        "en": "Please record this information even though the incident happened elsewhere.",
+        "hi": "कृपया घटना कहीं और होने पर भी यह सूचना दर्ज करें।"
+      },
+      "do_now": {
+        "en": "Get a copy or reference number and preserve evidence.",
+        "hi": "कॉपी या संदर्भ नंबर लें और साक्ष्य सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not leave without a written record if you can safely obtain one.",
+        "hi": "सुरक्षित रूप से मिल सके तो लिखित रिकॉर्ड लिए बिना न जाएँ।"
+      },
+      "know_limit": {
+        "en": "Transfer and investigation handling may differ by police force.",
+        "hi": "ट्रांसफर और जांच की प्रक्रिया पुलिस बल के अनुसार अलग हो सकती है।"
+      },
+      "source_claim_ids": [
+        "bnss_173",
+        "mha_zero_fir"
+      ]
+    },
+    {
+      "scenario": "fir_electronic",
+      "family": "fir_complaint",
+      "title": {
+        "en": "Can I report a crime electronically?",
+        "hi": "क्या मैं अपराध की इलेक्ट्रॉनिक रिपोर्ट कर सकता/सकती हूँ?"
+      },
+      "aliases": {
+        "en": [
+          "online FIR",
+          "email police complaint",
+          "electronic complaint",
+          "report crime online",
+          "digital FIR"
+        ],
+        "hi": [
+          "ऑनलाइन FIR",
+          "ईमेल पुलिस शिकायत",
+          "इलेक्ट्रॉनिक शिकायत",
+          "ऑनलाइन अपराध रिपोर्ट",
+          "डिजिटल FIR"
+        ]
+      },
+      "say_this": {
+        "en": "Please acknowledge my electronic information.",
+        "hi": "कृपया मेरी इलेक्ट्रॉनिक सूचना की प्राप्ति की पुष्टि दें।"
+      },
+      "do_now": {
+        "en": "Sign the information within three days and save the acknowledgement.",
+        "hi": "तीन दिन के भीतर सूचना पर हस्ताक्षर करें और पावती सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not treat an unsigned electronic message as complete recording.",
+        "hi": "बिना हस्ताक्षर वाले इलेक्ट्रॉनिक संदेश को पूरी रिकॉर्डिंग न मानें।"
+      },
+      "know_limit": {
+        "en": "Available portals and workflows vary by police force.",
+        "hi": "उपलब्ध पोर्टल और प्रक्रिया पुलिस बल के अनुसार अलग हो सकती है।"
+      },
+      "source_claim_ids": [
+        "bnss_173"
+      ]
+    },
+    {
+      "scenario": "fir_refused",
+      "family": "fir_complaint",
+      "title": {
+        "en": "Police refuse to record my complaint",
+        "hi": "पुलिस मेरी शिकायत दर्ज करने से मना कर रही है"
+      },
+      "aliases": {
+        "en": [
+          "FIR refused",
+          "station refused complaint",
+          "SP complaint",
+          "police will not file FIR",
+          "refusal register FIR"
+        ],
+        "hi": [
+          "FIR से मना",
+          "थाने ने शिकायत नहीं ली",
+          "SP को शिकायत",
+          "पुलिस FIR नहीं लिख रही",
+          "FIR दर्ज करने से इनकार"
+        ]
+      },
+      "say_this": {
+        "en": "I will send the substance of my information in writing to the Superintendent of Police.",
+        "hi": "मैं अपनी सूचना का सार लिखित रूप से पुलिस अधीक्षक को भेजूँगा/भेजूँगी।"
+      },
+      "do_now": {
+        "en": "Keep a dated copy and proof of sending; get legal-aid help for next steps.",
+        "hi": "तारीख वाली कॉपी और भेजने का प्रमाण रखें; अगले कदम के लिए कानूनी सहायता लें।"
+      },
+      "avoid": {
+        "en": "Do not confront staff or invent details.",
+        "hi": "कर्मचारियों से टकराव न करें और बात न गढ़ें।"
+      },
+      "know_limit": {
+        "en": "This route concerns information that discloses a cognizable offence.",
+        "hi": "यह रास्ता ऐसी सूचना से जुड़ा है जो संज्ञेय अपराध बताती है।"
+      },
+      "source_claim_ids": [
+        "bnss_173"
+      ]
+    },
+    {
+      "scenario": "woman_sexual_offence_report",
+      "family": "women_vulnerable",
+      "title": {
+        "en": "A woman is reporting a sexual offence",
+        "hi": "महिला यौन अपराध की रिपोर्ट कर रही है"
+      },
+      "aliases": {
+        "en": [
+          "woman report rape",
+          "female officer FIR",
+          "sexual assault complaint",
+          "report sexual crime",
+          "woman police officer complaint"
+        ],
+        "hi": [
+          "महिला बलात्कार रिपोर्ट",
+          "महिला अधिकारी FIR",
+          "यौन हिंसा शिकायत",
+          "यौन अपराध रिपोर्ट",
+          "महिला पुलिस शिकायत"
+        ]
+      },
+      "say_this": {
+        "en": "I request that a woman police officer or woman officer record my information.",
+        "hi": "मैं अनुरोध करती हूँ कि मेरी सूचना महिला पुलिस अधिकारी या महिला अधिकारी दर्ज करें।"
+      },
+      "do_now": {
+        "en": "Take support if wanted, ask for the free copy, and seek medical care promptly.",
+        "hi": "चाहें तो सहायक व्यक्ति साथ लें, निःशुल्क कॉपी माँगें और जल्दी चिकित्सा सहायता लें।"
+      },
+      "avoid": {
+        "en": "Do not delay emergency medical care just to complete paperwork.",
+        "hi": "केवल कागज़ी कार्रवाई पूरी करने के लिए आपात चिकित्सा में देरी न करें।"
+      },
+      "know_limit": {
+        "en": "The special recording rule covers offences listed in the statutory proviso.",
+        "hi": "विशेष रिकॉर्डिंग नियम वैधानिक प्रावधान में सूचीबद्ध अपराधों पर लागू होता है।"
+      },
+      "source_claim_ids": [
+        "bnss_173"
+      ]
+    },
+    {
+      "scenario": "rape_medical_consent",
+      "family": "women_vulnerable",
+      "title": {
+        "en": "Police propose a medical examination after a rape report",
+        "hi": "यौन हिंसा की रिपोर्ट के बाद चिकित्सीय जांच का प्रस्ताव"
+      },
+      "aliases": {
+        "en": [
+          "rape medical exam",
+          "medical exam consent",
+          "sexual assault hospital",
+          "police medical examination",
+          "rape examination"
+        ],
+        "hi": [
+          "बलात्कार चिकित्सा जांच",
+          "मेडिकल जांच सहमति",
+          "यौन हिंसा अस्पताल",
+          "पुलिस मेडिकल जांच",
+          "बलात्कार जांच"
+        ]
+      },
+      "say_this": {
+        "en": "Please explain the examination and record my consent decision.",
+        "hi": "कृपया जांच समझाइए और मेरी सहमति के निर्णय को दर्ज करें।"
+      },
+      "do_now": {
+        "en": "Seek medical care quickly and take trusted support if wanted.",
+        "hi": "जल्दी चिकित्सा सहायता लें और चाहें तो भरोसेमंद व्यक्ति साथ लें।"
+      },
+      "avoid": {
+        "en": "Do not assume an examination can proceed without consent.",
+        "hi": "यह न मानें कि जांच सहमति के बिना हो सकती है।"
+      },
+      "know_limit": {
+        "en": "Questions about capacity or another person's consent are fact-specific.",
+        "hi": "क्षमता या किसी दूसरे व्यक्ति की सहमति से जुड़े प्रश्न तथ्य-विशिष्ट हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_184"
+      ]
+    },
+    {
+      "scenario": "station_witness_at_home",
+      "family": "questioning_station",
+      "title": {
+        "en": "A protected witness is called to the station",
+        "hi": "महिला, बच्चे, बुज़ुर्ग या दिव्यांग गवाह को थाने बुलाया गया है"
+      },
+      "aliases": {
+        "en": [
+          "woman witness station",
+          "elderly witness police",
+          "disabled witness police",
+          "witness home visit",
+          "police attendance witness"
+        ],
+        "hi": [
+          "महिला गवाह थाना",
+          "बुज़ुर्ग गवाह पुलिस",
+          "दिव्यांग गवाह",
+          "गवाह घर पर",
+          "पुलिस गवाह उपस्थिति"
+        ]
+      },
+      "say_this": {
+        "en": "Please send the written attendance request; I request attendance at my residence.",
+        "hi": "कृपया लिखित उपस्थिति अनुरोध भेजें; मैं अपने निवास पर उपस्थिति का अनुरोध करता/करती हूँ।"
+      },
+      "do_now": {
+        "en": "Keep the request and offer to cooperate there.",
+        "hi": "अनुरोध सुरक्षित रखें और वहीं सहयोग की पेशकश करें।"
+      },
+      "avoid": {
+        "en": "Do not ignore a lawful written request without advice.",
+        "hi": "सलाह के बिना वैध लिखित अनुरोध को अनदेखा न करें।"
+      },
+      "know_limit": {
+        "en": "This applies to a woman, male under 15 or over 60, disabled or acutely ill witness; a person may volunteer to attend the station.",
+        "hi": "यह महिला, 15 वर्ष से कम या 60 वर्ष से अधिक पुरुष, दिव्यांग या गंभीर रूप से बीमार गवाह पर लागू है; व्यक्ति स्वेच्छा से थाने जा सकता है।"
+      },
+      "source_claim_ids": [
+        "bnss_179"
+      ]
+    },
+    {
+      "scenario": "court_summons_received",
+      "family": "questioning_station",
+      "title": {
+        "en": "I received a court summons",
+        "hi": "मुझे अदालत का समन मिला है"
+      },
+      "aliases": {
+        "en": [
+          "court summons",
+          "summons received",
+          "court hearing notice",
+          "verify summons",
+          "court date"
+        ],
+        "hi": [
+          "अदालत का समन",
+          "समन मिला",
+          "कोर्ट सुनवाई नोटिस",
+          "समन सत्यापन",
+          "अदालत की तारीख"
+        ]
+      },
+      "say_this": {
+        "en": "Please confirm the court, case number, hearing date, and what I must bring.",
+        "hi": "कृपया अदालत, केस नंबर, सुनवाई की तारीख और मुझे क्या लाना है इसकी पुष्टि करें।"
+      },
+      "do_now": {
+        "en": "Keep the original, verify it through the court registry or official eCourts route, and seek advice promptly.",
+        "hi": "मूल समन सुरक्षित रखें, कोर्ट रजिस्ट्री या आधिकारिक eCourts माध्यम से सत्यापन करें और जल्दी सलाह लें।"
+      },
+      "avoid": {
+        "en": "Do not ignore or alter it, and do not assume a message or photo is a valid summons.",
+        "hi": "इसे अनदेखा या बदलें नहीं और किसी संदेश या फोटो को अपने-आप वैध समन न मानें।"
+      },
+      "know_limit": {
+        "en": "Service and consequences depend on the issuing court and applicable procedure.",
+        "hi": "तामील और परिणाम जारी करने वाली अदालत और लागू प्रक्रिया पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_63_71"
+      ]
+    },
+    {
+      "scenario": "summons_to_produce_document",
+      "family": "questioning_station",
+      "title": {
+        "en": "Police or court ask for a document or electronic record",
+        "hi": "पुलिस या अदालत दस्तावेज़ या इलेक्ट्रॉनिक रिकॉर्ड माँग रही है"
+      },
+      "aliases": {
+        "en": [
+          "produce document summons",
+          "police want records",
+          "court wants document",
+          "electronic record notice",
+          "document deadline"
+        ],
+        "hi": [
+          "दस्तावेज़ देने का समन",
+          "पुलिस रिकॉर्ड माँग रही",
+          "अदालत दस्तावेज़",
+          "इलेक्ट्रॉनिक रिकॉर्ड नोटिस",
+          "दस्तावेज़ समयसीमा"
+        ]
+      },
+      "say_this": {
+        "en": "Please identify the exact document or electronic record requested, the process used, and the deadline.",
+        "hi": "कृपया माँगे गए सटीक दस्तावेज़ या इलेक्ट्रॉनिक रिकॉर्ड, इस्तेमाल की गई प्रक्रिया और समयसीमा बताइए।"
+      },
+      "do_now": {
+        "en": "Preserve the original and make a private inventory; seek advice before producing sensitive material where possible.",
+        "hi": "मूल सामग्री सुरक्षित रखें और निजी सूची बनाएं; संवेदनशील सामग्री देने से पहले संभव हो तो सलाह लें।"
+      },
+      "avoid": {
+        "en": "Do not delete, alter, hide, or create material in response.",
+        "hi": "जवाब में सामग्री न मिटाएँ, न बदलें, न छिपाएँ और न बनाएं।"
+      },
+      "know_limit": {
+        "en": "A court or police officer may use statutory process to require production; scope and objections are fact-specific.",
+        "hi": "अदालत या पुलिस अधिकारी वैधानिक प्रक्रिया से सामग्री माँग सकते हैं; दायरा और आपत्ति तथ्य-विशिष्ट हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_94"
+      ]
+    },
+    {
+      "scenario": "personal_search_property_receipt",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police take property during a personal search",
+        "hi": "व्यक्तिगत तलाशी में पुलिस सामान ले रही है"
+      },
+      "aliases": {
+        "en": [
+          "personal search receipt",
+          "property taken from me",
+          "seized items list",
+          "police took wallet",
+          "IMEI receipt"
+        ],
+        "hi": [
+          "व्यक्तिगत तलाशी रसीद",
+          "मेरा सामान लिया",
+          "जब्त सामान सूची",
+          "पुलिस ने बटुआ लिया",
+          "IMEI रसीद"
+        ]
+      },
+      "say_this": {
+        "en": "Please list every item taken from me and give me the receipt.",
+        "hi": "कृपया मुझसे ली गई हर वस्तु की सूची बनाइए और रसीद दीजिए।"
+      },
+      "do_now": {
+        "en": "State the description, quantity, condition, and serial or IMEI numbers you know; keep the receipt.",
+        "hi": "विवरण, संख्या, स्थिति और ज्ञात सीरियल या IMEI नंबर बताएं; रसीद रखें।"
+      },
+      "avoid": {
+        "en": "Do not conceal items or sign an inaccurate list without noting the problem.",
+        "hi": "सामान न छिपाएँ और समस्या दर्ज कराए बिना गलत सूची पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "The receipt requirement applies to articles taken from an arrested person; other searches can follow different powers.",
+        "hi": "रसीद का नियम गिरफ्तार व्यक्ति से ली गई वस्तुओं पर लागू है; अन्य तलाशी अलग शक्तियों से हो सकती हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_49"
+      ]
+    },
+    {
+      "scenario": "home_search_witnesses_inventory",
+      "family": "search_seizure",
+      "title": {
+        "en": "Who should witness a home search?",
+        "hi": "घर की तलाशी में गवाह और सूची"
+      },
+      "aliases": {
+        "en": [
+          "home search witnesses",
+          "search inventory",
+          "occupier copy",
+          "signed seizure list",
+          "independent witness search"
+        ],
+        "hi": [
+          "घर तलाशी गवाह",
+          "तलाशी सूची",
+          "रहने वाले को कॉपी",
+          "हस्ताक्षरित जब्ती सूची",
+          "स्वतंत्र गवाह"
+        ]
+      },
+      "say_this": {
+        "en": "Please identify the search authority, have the search list made, and give the occupier a copy.",
+        "hi": "कृपया तलाशी का अधिकार बताइए, तलाशी सूची बनाइए और रहने वाले व्यक्ति को उसकी कॉपी दीजिए।"
+      },
+      "do_now": {
+        "en": "Stay calm, observe names and items, and ask an adult household member to track the list.",
+        "hi": "शांत रहें, नाम और वस्तुएँ नोट करें और घर के किसी वयस्क से सूची पर नज़र रखने को कहें।"
+      },
+      "avoid": {
+        "en": "Do not obstruct entry, hide items, or touch items identified for seizure.",
+        "hi": "प्रवेश में बाधा न डालें, सामान न छिपाएँ और जब्ती के लिए चिन्हित वस्तु न छुएँ।"
+      },
+      "know_limit": {
+        "en": "The procedure includes local witnesses, a signed list, and a copy to the occupier; the source of authority can differ.",
+        "hi": "प्रक्रिया में स्थानीय गवाह, हस्ताक्षरित सूची और रहने वाले को कॉपी शामिल है; अधिकार का स्रोत अलग हो सकता है।"
+      },
+      "source_claim_ids": [
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "search_audio_video_record",
+      "family": "search_seizure",
+      "title": {
+        "en": "Audio-video recording of a search and seizure",
+        "hi": "तलाशी और जब्ती की ऑडियो-वीडियो रिकॉर्डिंग"
+      },
+      "aliases": {
+        "en": [
+          "search video recording",
+          "record seizure",
+          "police search camera",
+          "videography search",
+          "audio video search"
+        ],
+        "hi": [
+          "तलाशी वीडियो रिकॉर्डिंग",
+          "जब्ती रिकॉर्डिंग",
+          "पुलिस तलाशी कैमरा",
+          "तलाशी वीडियोग्राफी",
+          "ऑडियो वीडियो तलाशी"
+        ]
+      },
+      "say_this": {
+        "en": "Please record that I request the search and seizure process be audio-video recorded where the law requires it.",
+        "hi": "कृपया दर्ज करें कि जहाँ कानून आवश्यक करता है, मैं तलाशी और जब्ती की ऑडियो-वीडियो रिकॉर्डिंग का अनुरोध करता/करती हूँ।"
+      },
+      "do_now": {
+        "en": "Note the time, place, officer names, and whether a search or seizure list was prepared.",
+        "hi": "समय, जगह, अधिकारियों के नाम और तलाशी या जब्ती सूची बनने की बात नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not interfere with official recording or create a confrontation over equipment.",
+        "hi": "आधिकारिक रिकॉर्डिंग में बाधा न डालें और उपकरण को लेकर टकराव न करें।"
+      },
+      "know_limit": {
+        "en": "The statutory recording requirement does not make it safe to obstruct the process.",
+        "hi": "वैधानिक रिकॉर्डिंग की आवश्यकता से प्रक्रिया रोकना सुरक्षित नहीं हो जाता।"
+      },
+      "source_claim_ids": [
+        "bnss_96_103_105_106_185"
+      ]
+    },
+    {
+      "scenario": "seized_property_or_device",
+      "family": "search_seizure",
+      "title": {
+        "en": "Police seize property or a device",
+        "hi": "पुलिस ने सामान या डिवाइस जब्त किया है"
+      },
+      "aliases": {
+        "en": [
+          "seized property",
+          "device seizure",
+          "seizure authority",
+          "property receipt",
+          "return seized item"
+        ],
+        "hi": [
+          "पुलिस ने सामान जब्त किया",
+          "डिवाइस जब्ती",
+          "जब्ती अधिकार",
+          "सामान रसीद",
+          "जब्त वस्तु वापसी"
+        ]
+      },
+      "say_this": {
+        "en": "Please identify the authority for seizure, list each item and identifier, and give me the seizure record.",
+        "hi": "कृपया जब्ती का अधिकार बताइए, हर वस्तु और पहचान नंबर की सूची बनाइए और जब्ती रिकॉर्ड दीजिए।"
+      },
+      "do_now": {
+        "en": "Record make, model, serial or IMEI, ownership, and visible condition; preserve data.",
+        "hi": "मेक, मॉडल, सीरियल या IMEI, मालिक और दिखने वाली स्थिति नोट करें; डेटा सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not delete, remotely wipe, damage, transfer, or conceal the item or data.",
+        "hi": "वस्तु या डेटा को न मिटाएँ, रिमोट वाइप, नुकसान, ट्रांसफर या छिपाएँ नहीं।"
+      },
+      "know_limit": {
+        "en": "Seizure powers and procedure are fact-specific; this card does not decide whether to provide a password.",
+        "hi": "जब्ती की शक्ति और प्रक्रिया तथ्य-विशिष्ट है; यह कार्ड पासवर्ड देने का निर्णय नहीं करता।"
+      },
+      "source_claim_ids": [
+        "bnss_94",
+        "bnss_96_103_105_106_185",
+        "bnss_503"
+      ]
+    },
+    {
+      "scenario": "arrest_memo_copy",
+      "family": "arrest_detention",
+      "title": {
+        "en": "I want the arrest memorandum recorded properly",
+        "hi": "मैं गिरफ्तारी मेमो सही तरह दर्ज करवाना चाहता/चाहती हूँ"
+      },
+      "aliases": {
+        "en": [
+          "arrest memo copy",
+          "arrest memorandum witness",
+          "memo details",
+          "arrest paperwork",
+          "copy arrest memo"
+        ],
+        "hi": [
+          "गिरफ्तारी मेमो कॉपी",
+          "गिरफ्तारी मेमो गवाह",
+          "मेमो विवरण",
+          "गिरफ्तारी दस्तावेज़ कॉपी",
+          "मेमो की कॉपी"
+        ]
+      },
+      "say_this": {
+        "en": "Please prepare the arrest memorandum, record the witness details, and may I have a copy?",
+        "hi": "कृपया गिरफ्तारी मेमो बनाइए, गवाह का विवरण दर्ज कीजिए और बताइए कि क्या मुझे उसकी कॉपी मिल सकती है?"
+      },
+      "do_now": {
+        "en": "Note officer names, time, location, and memo details; ask a trusted person to keep a copy.",
+        "hi": "अधिकारियों के नाम, समय, जगह और मेमो का विवरण नोट करें; भरोसेमंद व्यक्ति को कॉपी रखने को कहें।"
+      },
+      "avoid": {
+        "en": "Do not refuse or physically resist solely because paperwork is incomplete.",
+        "hi": "केवल कागज़ी कार्रवाई अधूरी होने पर शारीरिक विरोध न करें।"
+      },
+      "know_limit": {
+        "en": "A dispute about compliance does not itself make it safe to resist.",
+        "hi": "पालन पर विवाद होने से विरोध करना सुरक्षित नहीं हो जाता।"
+      },
+      "source_claim_ids": [
+        "bnss_36"
+      ]
+    },
+    {
+      "scenario": "arrest_family_or_friend_notice",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Choose the person police should inform",
+        "hi": "पुलिस किस व्यक्ति को सूचना दे"
+      },
+      "aliases": {
+        "en": [
+          "nominate arrest contact",
+          "relative informed",
+          "friend arrest notice",
+          "arrest location contact",
+          "station information family"
+        ],
+        "hi": [
+          "गिरफ्तारी संपर्क नामित",
+          "रिश्तेदार को सूचना",
+          "दोस्त गिरफ्तारी सूचना",
+          "गिरफ्तारी जगह संपर्क",
+          "परिवार थाना जानकारी"
+        ]
+      },
+      "say_this": {
+        "en": "Please record the relative or friend I want informed and tell them where I am being taken.",
+        "hi": "कृपया उस रिश्तेदार या दोस्त का नाम दर्ज करें जिसे मैं सूचना देना चाहता/चाहती हूँ और उन्हें बताएं कि मुझे कहाँ ले जाया जा रहा है।"
+      },
+      "do_now": {
+        "en": "Give one reliable number and ask that person to note station, time, and officer details.",
+        "hi": "एक भरोसेमंद नंबर दें और उस व्यक्ति से थाना, समय और अधिकारी का विवरण नोट करने को कहें।"
+      },
+      "avoid": {
+        "en": "Do not rely only on a verbal promise; preserve details yourself if possible.",
+        "hi": "केवल मौखिक आश्वासन पर निर्भर न रहें; संभव हो तो विवरण स्वयं सुरक्षित रखें।"
+      },
+      "know_limit": {
+        "en": "The notification follows the statutory process and may still require follow-up.",
+        "hi": "सूचना वैधानिक प्रक्रिया के अनुसार होती है और आगे कार्रवाई की जरूरत पड़ सकती है।"
+      },
+      "source_claim_ids": [
+        "bnss_48"
+      ]
+    },
+    {
+      "scenario": "arrest_health_medical_exam",
+      "family": "arrest_detention",
+      "title": {
+        "en": "I need health care or an injury recorded after arrest",
+        "hi": "गिरफ्तारी के बाद स्वास्थ्य देखभाल या चोट का रिकॉर्ड चाहिए"
+      },
+      "aliases": {
+        "en": [
+          "injured in custody",
+          "medical help arrest",
+          "medicine in custody",
+          "health condition arrest",
+          "medical examination arrested"
+        ],
+        "hi": [
+          "हिरासत में चोट",
+          "गिरफ्तारी चिकित्सा मदद",
+          "हिरासत में दवा",
+          "गिरफ्तारी स्वास्थ्य स्थिति",
+          "गिरफ्तार चिकित्सा जांच"
+        ]
+      },
+      "say_this": {
+        "en": "I need my health condition or injuries recorded and medical attention. Please note this request.",
+        "hi": "मुझे अपनी स्वास्थ्य स्थिति या चोटों का रिकॉर्ड और चिकित्सा सहायता चाहिए। कृपया मेरा अनुरोध दर्ज करें।"
+      },
+      "do_now": {
+        "en": "State injuries, medication, disability needs, pregnancy, or urgent care clearly.",
+        "hi": "चोट, दवा, दिव्यांगता की जरूरत, गर्भावस्था या तुरंत इलाज की बात साफ़ कहें।"
+      },
+      "avoid": {
+        "en": "Do not exaggerate or conceal a serious condition.",
+        "hi": "गंभीर स्थिति को बढ़ा-चढ़ाकर न बताएं और न छिपाएं।"
+      },
+      "know_limit": {
+        "en": "The exact examination and care depend on the circumstances and clinical assessment.",
+        "hi": "सटीक जांच और देखभाल परिस्थितियों और चिकित्सीय आकलन पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "bnss_51_53_56"
+      ]
+    },
+    {
+      "scenario": "arrest_production_before_magistrate",
+      "family": "arrest_detention",
+      "title": {
+        "en": "When will I go before a Magistrate?",
+        "hi": "मुझे मजिस्ट्रेट के सामने कब पेश किया जाएगा?"
+      },
+      "aliases": {
+        "en": [
+          "magistrate after arrest",
+          "24 hour production",
+          "police custody time",
+          "court after arrest",
+          "held without magistrate"
+        ],
+        "hi": [
+          "गिरफ्तारी के बाद मजिस्ट्रेट",
+          "24 घंटे पेशी",
+          "पुलिस हिरासत समय",
+          "गिरफ्तारी के बाद अदालत",
+          "मजिस्ट्रेट बिना हिरासत"
+        ]
+      },
+      "say_this": {
+        "en": "Please tell me the police station and when I will be produced before the Magistrate.",
+        "hi": "कृपया थाना और यह बताइए कि मुझे मजिस्ट्रेट के सामने कब पेश किया जाएगा।"
+      },
+      "do_now": {
+        "en": "Ask family or a lawyer to track the station and court details immediately.",
+        "hi": "परिवार या वकील से तुरंत थाना और अदालत का विवरण पता करने को कहें।"
+      },
+      "avoid": {
+        "en": "Do not sign a statement you do not understand merely to speed things up.",
+        "hi": "जल्दी खत्म करने के लिए बिना समझे बयान पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "Further detention may be authorised by a Magistrate; travel time is excluded from the ordinary 24-hour calculation.",
+        "hi": "आगे की हिरासत मजिस्ट्रेट अधिकृत कर सकते हैं; सामान्य 24 घंटे की गणना में यात्रा समय शामिल नहीं है।"
+      },
+      "source_claim_ids": [
+        "bnss_57_58"
+      ]
+    },
+    {
+      "scenario": "arrest_bailable_offence_information",
+      "family": "arrest_detention",
+      "title": {
+        "en": "Ask whether the alleged offence is bailable",
+        "hi": "पूछें कि कथित अपराध जमानती है या नहीं"
+      },
+      "aliases": {
+        "en": [
+          "bailable offence",
+          "bail information",
+          "surety arrest",
+          "right to bail",
+          "grounds and bail"
+        ],
+        "hi": [
+          "जमानती अपराध",
+          "जमानत जानकारी",
+          "जमानतदार गिरफ्तारी",
+          "जमानत का अधिकार",
+          "कारण और जमानत"
+        ]
+      },
+      "say_this": {
+        "en": "Please tell me the grounds of arrest and whether this is bailable, and record that I asked.",
+        "hi": "कृपया गिरफ्तारी का आधार और यह बताइए कि मामला जमानती है या नहीं, और मेरा पूछना दर्ज करें।"
+      },
+      "do_now": {
+        "en": "Share the case number, sections, station, and arrest time with a lawyer or legal-aid contact.",
+        "hi": "केस नंबर, धाराएँ, थाना और गिरफ्तारी का समय वकील या कानूनी सहायता संपर्क को भेजें।"
+      },
+      "avoid": {
+        "en": "Do not promise money or accept a bond or condition you do not understand.",
+        "hi": "बिना समझे पैसे का वादा, मुचलका या शर्त स्वीकार न करें।"
+      },
+      "know_limit": {
+        "en": "This card does not predict whether bail will be granted in a particular case.",
+        "hi": "यह कार्ड किसी खास मामले में जमानत मिलने का परिणाम नहीं बताता।"
+      },
+      "source_claim_ids": [
+        "bnss_47"
+      ]
+    },
+    {
+      "scenario": "police_notice_to_appear",
+      "family": "questioning_station",
+      "title": {
+        "en": "I received a police notice to appear",
+        "hi": "मुझे पुलिस के सामने उपस्थित होने का नोटिस मिला है"
+      },
+      "aliases": {
+        "en": [
+          "written police notice",
+          "appearance notice",
+          "FIR number notice",
+          "police appointment",
+          "respond to police notice"
+        ],
+        "hi": [
+          "लिखित पुलिस नोटिस",
+          "उपस्थिति नोटिस",
+          "FIR नंबर नोटिस",
+          "पुलिस बुलावा",
+          "पुलिस नोटिस जवाब"
+        ]
+      },
+      "say_this": {
+        "en": "Please give the notice in writing with the case number, date, time, place, and officer contact.",
+        "hi": "कृपया केस नंबर, तारीख, समय, जगह और अधिकारी के संपर्क के साथ लिखित नोटिस दीजिए।"
+      },
+      "do_now": {
+        "en": "Save a copy, check the details, and get legal help before responding if possible.",
+        "hi": "कॉपी रखें, विवरण जाँचें और संभव हो तो जवाब देने से पहले कानूनी मदद लें।"
+      },
+      "avoid": {
+        "en": "Do not ignore a genuine notice or fabricate an excuse.",
+        "hi": "असली नोटिस को अनदेखा न करें और झूठा बहाना न बनाएं।"
+      },
+      "know_limit": {
+        "en": "The notice route applies in specified situations and depends on the alleged offence and facts.",
+        "hi": "नोटिस की प्रक्रिया निर्दिष्ट स्थितियों में लागू होती है और कथित अपराध व तथ्यों पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "bnss_35"
+      ]
+    },
+    {
+      "scenario": "non_cognizable_ncr_entry",
+      "family": "fir_complaint",
+      "title": {
+        "en": "Police say my complaint is non-cognizable",
+        "hi": "पुलिस कहती है कि मेरी शिकायत असंज्ञेय है"
+      },
+      "aliases": {
+        "en": [
+          "non cognizable complaint",
+          "NCR entry",
+          "CSR complaint",
+          "magistrate referral",
+          "no FIR non cognizable"
+        ],
+        "hi": [
+          "असंज्ञेय शिकायत",
+          "NCR प्रविष्टि",
+          "CSR शिकायत",
+          "मजिस्ट्रेट भेजना",
+          "असंज्ञेय FIR नहीं"
+        ]
+      },
+      "say_this": {
+        "en": "Please enter my information and tell me the Magistrate route and reference number.",
+        "hi": "कृपया मेरी सूचना दर्ज करें और मजिस्ट्रेट की प्रक्रिया व संदर्भ नंबर बताएं।"
+      },
+      "do_now": {
+        "en": "Ask for the local diary, NCR, or CSR-style reference and keep copies of your complaint and evidence.",
+        "hi": "स्थानीय डायरी, NCR या CSR जैसा संदर्भ नंबर पूछें और शिकायत व साक्ष्य की कॉपी रखें।"
+      },
+      "avoid": {
+        "en": "Do not assume every complaint must result in an FIR.",
+        "hi": "यह न मानें कि हर शिकायत पर FIR ही दर्ज होगी।"
+      },
+      "know_limit": {
+        "en": "Local labels vary; the statutory route includes recording the information and referring the informant to the Magistrate.",
+        "hi": "स्थानीय नाम अलग होते हैं; वैधानिक रास्ते में सूचना दर्ज करना और सूचनाकर्ता को मजिस्ट्रेट के पास भेजना शामिल है।"
+      },
+      "source_claim_ids": [
+        "bnss_174"
+      ]
+    },
+    {
+      "scenario": "traffic_stop_documents_challan",
+      "family": "traffic",
+      "title": {
+        "en": "Traffic documents and challan details",
+        "hi": "ट्रैफिक दस्तावेज़ और चालान का विवरण"
+      },
+      "aliases": {
+        "en": [
+          "traffic challan details",
+          "show driving licence",
+          "officer identity traffic",
+          "e challan",
+          "traffic document retained"
+        ],
+        "hi": [
+          "ट्रैफिक चालान विवरण",
+          "ड्राइविंग लाइसेंस दिखाना",
+          "ट्रैफिक अधिकारी पहचान",
+          "ई चालान",
+          "दस्तावेज़ रखा गया"
+        ]
+      },
+      "say_this": {
+        "en": "Please show the alleged violation, officer identity, and challan or reference details. I will provide documents as required.",
+        "hi": "कृपया कथित उल्लंघन, अधिकारी की पहचान और चालान या संदर्भ विवरण दिखाइए। मैं आवश्यक दस्तावेज़ दूँगा/दूँगी।"
+      },
+      "do_now": {
+        "en": "Save the e-challan or reference, vehicle number, time, place, and any document retained.",
+        "hi": "ई-चालान या संदर्भ, वाहन नंबर, समय, जगह और रखे गए दस्तावेज़ नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not offer cash without an official receipt or argue while traffic is moving.",
+        "hi": "आधिकारिक रसीद के बिना नकद न दें और चलते ट्रैफिक में बहस न करें।"
+      },
+      "know_limit": {
+        "en": "The exact document form and enforcement process can vary.",
+        "hi": "दस्तावेज़ का सटीक रूप और कार्रवाई की प्रक्रिया अलग हो सकती है।"
+      },
+      "source_claim_ids": [
+        "mva_130_134"
+      ]
+    },
+    {
+      "scenario": "traffic_towing_or_vehicle_detention",
+      "family": "traffic",
+      "title": {
+        "en": "My vehicle is being detained or towed",
+        "hi": "मेरा वाहन रोका या टो किया जा रहा है"
+      },
+      "aliases": {
+        "en": [
+          "vehicle towed",
+          "car detained",
+          "bike seized traffic",
+          "tow receipt",
+          "release vehicle"
+        ],
+        "hi": [
+          "वाहन टो",
+          "गाड़ी रोकी",
+          "बाइक जब्त ट्रैफिक",
+          "टो रसीद",
+          "वाहन छुड़ाना"
+        ]
+      },
+      "say_this": {
+        "en": "Please state the reason and authority, and give me the vehicle receipt and release process.",
+        "hi": "कृपया कारण और अधिकार बताइए तथा वाहन की रसीद और छुड़ाने की प्रक्रिया दीजिए।"
+      },
+      "do_now": {
+        "en": "Safely photograph the condition and contents, then note the tow operator, destination, reference, and officer.",
+        "hi": "सुरक्षित तरीके से वाहन की स्थिति और सामान की फोटो लें, फिर टो ऑपरेटर, गंतव्य, संदर्भ और अधिकारी नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not block the tow, drive away, or remove property without permission.",
+        "hi": "टो को न रोकें, वाहन लेकर न जाएँ और अनुमति बिना सामान न हटाएँ।"
+      },
+      "know_limit": {
+        "en": "Detention and release procedures depend on the reason and local process.",
+        "hi": "वाहन रोकने और छुड़ाने की प्रक्रिया कारण और स्थानीय प्रक्रिया पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "mva_207"
+      ]
+    },
+    {
+      "scenario": "woman_arrest_or_search",
+      "family": "women_vulnerable",
+      "title": {
+        "en": "A woman is being arrested or searched",
+        "hi": "महिला की गिरफ्तारी या तलाशी हो रही है"
+      },
+      "aliases": {
+        "en": [
+          "woman searched",
+          "female arrest safeguards",
+          "woman officer search",
+          "pregnant woman arrest",
+          "woman custody"
+        ],
+        "hi": [
+          "महिला तलाशी",
+          "महिला गिरफ्तारी सुरक्षा",
+          "महिला अधिकारी तलाशी",
+          "गर्भवती महिला गिरफ्तारी",
+          "महिला हिरासत"
+        ]
+      },
+      "say_this": {
+        "en": "Please record the time and grounds. If a personal search is being conducted, please have another woman conduct it with decency.",
+        "hi": "कृपया समय और कारण दर्ज कीजिए। यदि व्यक्तिगत तलाशी हो रही है, तो कृपया किसी अन्य महिला से शालीनता के साथ तलाशी कराइए।"
+      },
+      "do_now": {
+        "en": "Ask for legal aid, state health or pregnancy needs, and have family note the station and arrest details.",
+        "hi": "कानूनी सहायता माँगें, स्वास्थ्य या गर्भावस्था की जरूरत बताएँ और परिवार से थाना व गिरफ्तारी विवरण नोट करने को कहें।"
+      },
+      "avoid": {
+        "en": "Do not physically resist; state concerns calmly and ask that they be recorded.",
+        "hi": "शारीरिक विरोध न करें; अपनी बात शांतिपूर्वक कहें और दर्ज करने को कहें।"
+      },
+      "know_limit": {
+        "en": "Safeguards differ between arrest and search and depend on the circumstances.",
+        "hi": "गिरफ्तारी और तलाशी की सुरक्षा अलग है और परिस्थितियों पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "bnss_43",
+        "bnss_49"
+      ]
+    },
+    {
+      "scenario": "child_apprehended",
+      "family": "children",
+      "title": {
+        "en": "Police take a child under 18",
+        "hi": "पुलिस 18 वर्ष से कम बच्चे को ले जा रही है"
+      },
+      "aliases": {
+        "en": [
+          "child arrested",
+          "minor detained",
+          "juvenile police",
+          "child police station",
+          "juvenile justice board"
+        ],
+        "hi": [
+          "बच्चा गिरफ्तार",
+          "नाबालिग हिरासत",
+          "किशोर पुलिस",
+          "बच्चा पुलिस स्टेशन",
+          "किशोर न्याय बोर्ड"
+        ]
+      },
+      "say_this": {
+        "en": "Please involve the Child Welfare Police Officer or Special Juvenile Police Unit.",
+        "hi": "कृपया बाल कल्याण पुलिस अधिकारी या विशेष किशोर पुलिस इकाई को बुलाइए।"
+      },
+      "do_now": {
+        "en": "Give proof or a good-faith indication of age, contact a guardian, ask when the child will go before the Board, and seek legal aid.",
+        "hi": "उम्र का प्रमाण या सही जानकारी दें, अभिभावक से संपर्क करें, पूछें कि बच्चे को बोर्ड के सामने कब पेश किया जाएगा और कानूनी सहायता लें।"
+      },
+      "avoid": {
+        "en": "Do not assume adult police-lockup procedures apply to a child.",
+        "hi": "यह न मानें कि वयस्क पुलिस लॉकअप की प्रक्रिया बच्चे पर लागू होती है।"
+      },
+      "know_limit": {
+        "en": "The exact pathway depends on age, allegation, and the child's legal status.",
+        "hi": "सटीक प्रक्रिया उम्र, आरोप और बच्चे की कानूनी स्थिति पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "jj_10_13_107"
+      ]
+    },
+    {
+      "scenario": "caste_or_vulnerability_legal_aid",
+      "family": "emergency_support",
+      "title": {
+        "en": "I need legal aid because of vulnerability or custody",
+        "hi": "असुरक्षा या हिरासत के कारण मुझे कानूनी सहायता चाहिए"
+      },
+      "aliases": {
+        "en": [
+          "free legal aid",
+          "SC ST legal aid",
+          "woman legal aid",
+          "custody lawyer",
+          "DLSA help"
+        ],
+        "hi": [
+          "निःशुल्क कानूनी सहायता",
+          "SC ST कानूनी सहायता",
+          "महिला कानूनी सहायता",
+          "हिरासत वकील",
+          "DLSA मदद"
+        ]
+      },
+      "say_this": {
+        "en": "I want this vulnerability or custody concern recorded, and I want to contact legal aid.",
+        "hi": "मैं चाहता/चाहती हूँ कि मेरी असुरक्षा या हिरासत संबंधी चिंता दर्ज हो और मुझे कानूनी सहायता से संपर्क करना है।"
+      },
+      "do_now": {
+        "en": "State accurate facts, preserve records, and contact the DLSA, SLSA, legal-aid desk, or 15100.",
+        "hi": "सही तथ्य बताएँ, रिकॉर्ड सुरक्षित रखें और DLSA, SLSA, कानूनी सहायता डेस्क या 15100 से संपर्क करें।"
+      },
+      "avoid": {
+        "en": "Do not guess statutory sections or pressure anyone to make a false allegation.",
+        "hi": "कानूनी धाराएँ अनुमान से न बताएं और किसी पर झूठा आरोप लगाने का दबाव न डालें।"
+      },
+      "know_limit": {
+        "en": "Eligibility and the legal classification depend on the person and actual facts.",
+        "hi": "पात्रता और कानूनी वर्गीकरण व्यक्ति और वास्तविक तथ्यों पर निर्भर है।"
+      },
+      "source_claim_ids": [
+        "nalsa_15100"
+      ]
+    },
+    {
+      "scenario": "language_disability_access",
+      "family": "accessibility",
+      "title": {
+        "en": "I need language or disability access",
+        "hi": "मुझे भाषा या दिव्यांगता संबंधी सहायता चाहिए"
+      },
+      "aliases": {
+        "en": [
+          "need interpreter",
+          "do not understand language",
+          "disability police access",
+          "cannot read document",
+          "communication support"
+        ],
+        "hi": [
+          "दुभाषिया चाहिए",
+          "भाषा नहीं समझता",
+          "दिव्यांग पुलिस सहायता",
+          "दस्तावेज़ नहीं पढ़ सकता",
+          "संवाद सहायता"
+        ]
+      },
+      "say_this": {
+        "en": "I do not understand this language or process. Please record my language and access need and let me understand before I sign.",
+        "hi": "मैं यह भाषा या प्रक्रिया नहीं समझता/समझती। कृपया मेरी भाषा और सुलभता की जरूरत दर्ज करें और हस्ताक्षर से पहले मुझे समझने दें।"
+      },
+      "do_now": {
+        "en": "Ask for a language you understand, a support person where permitted, and a copy of any document.",
+        "hi": "समझ आने वाली भाषा, अनुमति हो तो सहायक व्यक्ति और हर दस्तावेज़ की कॉपी माँगें।"
+      },
+      "avoid": {
+        "en": "Do not say you understood if you did not, or sign a blank or incomplete page.",
+        "hi": "न समझने पर समझने का दावा न करें और खाली या अधूरे पन्ने पर हस्ताक्षर न करें।"
+      },
+      "know_limit": {
+        "en": "This is an access request, not a promise that a specific interpreter or accommodation is immediately available.",
+        "hi": "यह सुलभता का अनुरोध है, किसी खास दुभाषिए या सुविधा के तुरंत मिलने की गारंटी नहीं।"
+      },
+      "source_claim_ids": [
+        "rpwd_2016"
+      ]
+    },
+    {
+      "scenario": "crowd_dispersal_public_order",
+      "family": "protest_crowd",
+      "title": {
+        "en": "I need a safe route out of a crowd",
+        "hi": "मुझे भीड़ से सुरक्षित निकलना है"
+      },
+      "aliases": {
+        "en": [
+          "crowd exit",
+          "police dispersal",
+          "leave protest safely",
+          "public order crowd",
+          "blocked crowd route"
+        ],
+        "hi": [
+          "भीड़ से निकलना",
+          "पुलिस भीड़ हटाना",
+          "प्रदर्शन से सुरक्षित निकलना",
+          "सार्वजनिक व्यवस्था भीड़",
+          "भीड़ का रास्ता बंद"
+        ]
+      },
+      "say_this": {
+        "en": "I will move away safely. Please tell me the direction and a safe route out.",
+        "hi": "मैं सुरक्षित तरीके से हट जाऊँगा/जाऊँगी। कृपया निर्देश और बाहर निकलने का सुरक्षित रास्ता बताइए।"
+      },
+      "do_now": {
+        "en": "Move away, keep hands visible, help children or disabled people leave, and note details later from safety.",
+        "hi": "हट जाएँ, हाथ दिखाई दें, बच्चों या दिव्यांग लोगों को निकलने में मदद करें और बाद में सुरक्षित जगह से विवरण नोट करें।"
+      },
+      "avoid": {
+        "en": "Do not argue in the crowd, throw objects, push police lines, or block safety instructions.",
+        "hi": "भीड़ में बहस न करें, वस्तुएँ न फेंकें, पुलिस लाइन को न धकेलें और सुरक्षा निर्देश न रोकें।"
+      },
+      "know_limit": {
+        "en": "Dispersal and force powers depend on the order, assembly, and facts; this card prioritises immediate safety.",
+        "hi": "भीड़ हटाने और बल की शक्ति आदेश, सभा और तथ्यों पर निर्भर है; यह कार्ड तुरंत सुरक्षा को प्राथमिकता देता है।"
+      },
+      "source_claim_ids": [
+        "bnss_148_151"
+      ]
+    },
+    {
+      "scenario": "missing_child_or_person",
+      "family": "children",
+      "title": {
+        "en": "A child is missing",
+        "hi": "एक बच्चा लापता है"
+      },
+      "aliases": {
+        "en": [
+          "missing child",
+          "child not found",
+          "report missing child",
+          "no 24 hour wait",
+          "missing child FIR"
+        ],
+        "hi": [
+          "लापता बच्चा",
+          "बच्चा नहीं मिल रहा",
+          "गुमशुदा बच्चा रिपोर्ट",
+          "24 घंटे इंतज़ार नहीं",
+          "लापता बच्चा FIR"
+        ]
+      },
+      "say_this": {
+        "en": "This is a missing-child report. Please record the details immediately and give me the reference or FIR number.",
+        "hi": "यह गुमशुदा बच्चे की रिपोर्ट है। कृपया विवरण तुरंत दर्ज करें और संदर्भ या FIR नंबर दें।"
+      },
+      "do_now": {
+        "en": "Give a recent photo, clothing, last-seen time and place, device details, medical needs, and likely contacts.",
+        "hi": "हाल की फोटो, कपड़े, आखिरी बार दिखने का समय और जगह, डिवाइस विवरण, चिकित्सा जरूरत और संभावित संपर्क दें।"
+      },
+      "avoid": {
+        "en": "Do not wait 24 hours to report a missing child or publish sensitive details if that creates risk.",
+        "hi": "लापता बच्चे की रिपोर्ट के लिए 24 घंटे इंतज़ार न करें और जोखिम हो तो संवेदनशील विवरण सार्वजनिक न करें।"
+      },
+      "know_limit": {
+        "en": "The mandatory-FIR advisory concerns missing children; adult missing-person procedures can differ.",
+        "hi": "अनिवार्य FIR की एडवाइजरी लापता बच्चों से जुड़ी है; वयस्क गुमशुदगी की प्रक्रिया अलग हो सकती है।"
+      },
+      "source_claim_ids": [
+        "mha_missing_child"
+      ]
+    },
+    {
+      "scenario": "domestic_violence_immediate_support",
+      "family": "emergency_support",
+      "title": {
+        "en": "I need immediate support for domestic violence",
+        "hi": "मुझे घरेलू हिंसा में तुरंत सहायता चाहिए"
+      },
+      "aliases": {
+        "en": [
+          "domestic violence help",
+          "unsafe at home",
+          "protection officer",
+          "shelter help",
+          "partner violence"
+        ],
+        "hi": [
+          "घरेलू हिंसा मदद",
+          "घर में असुरक्षित",
+          "संरक्षण अधिकारी",
+          "आश्रय मदद",
+          "साथी की हिंसा"
+        ]
+      },
+      "say_this": {
+        "en": "I need immediate safety, medical help, and information about a Protection Officer, shelter, or service provider. Please record my request.",
+        "hi": "मुझे तुरंत सुरक्षा, चिकित्सा सहायता और संरक्षण अधिकारी, आश्रय या सेवा प्रदाता की जानकारी चाहिए। कृपया मेरा अनुरोध दर्ज करें।"
+      },
+      "do_now": {
+        "en": "If in immediate danger call 112; move to safety if possible and preserve messages, photos, and medical papers.",
+        "hi": "तुरंत खतरे में 112 पर कॉल करें; संभव हो तो सुरक्षित जगह जाएँ और संदेश, फोटो व मेडिकल कागज़ सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not take a confrontation risk merely to collect evidence.",
+        "hi": "केवल सबूत लेने के लिए टकराव या खतरा न उठाएँ।"
+      },
+      "know_limit": {
+        "en": "Actual emergency response and available services depend on location and safety conditions.",
+        "hi": "वास्तविक आपात प्रतिक्रिया और उपलब्ध सेवाएँ स्थान और सुरक्षा की स्थिति पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "pwdva_5_9",
+        "erss_112"
+      ]
+    },
+    {
+      "scenario": "cyber_financial_fraud",
+      "family": "emergency_support",
+      "title": {
+        "en": "Money lost to online fraud",
+        "hi": "ऑनलाइन पैसे की ठगी हुई है"
+      },
+      "aliases": {
+        "en": [
+          "cyber fraud money",
+          "UPI fraud",
+          "online scam money",
+          "call 1930",
+          "bank scam"
+        ],
+        "hi": [
+          "साइबर ठगी",
+          "UPI धोखा",
+          "ऑनलाइन पैसे गए",
+          "1930 पर कॉल",
+          "बैंक घोटाला"
+        ]
+      },
+      "say_this": {
+        "en": "I want to report a financial cyber fraud immediately.",
+        "hi": "मैं तुरंत साइबर वित्तीय धोखाधड़ी की रिपोर्ट करना चाहता/चाहती हूँ।"
+      },
+      "do_now": {
+        "en": "Call 1930; report at cybercrime.gov.in; save transaction IDs, screenshots, numbers, and bank alerts.",
+        "hi": "1930 पर कॉल करें; cybercrime.gov.in पर रिपोर्ट करें; ट्रांजैक्शन ID, स्क्रीनशॉट, नंबर और बैंक अलर्ट सुरक्षित रखें।"
+      },
+      "avoid": {
+        "en": "Do not pay recovery agents or share OTP, PIN, password, CVV, or remote-access codes.",
+        "hi": "रिकवरी एजेंट को पैसे न दें और OTP, PIN, पासवर्ड, CVV या रिमोट-एक्सेस कोड साझा न करें।"
+      },
+      "know_limit": {
+        "en": "Reporting quickly does not guarantee recovery.",
+        "hi": "जल्दी रिपोर्ट करने से रकम वापसी की गारंटी नहीं होती।"
+      },
+      "source_claim_ids": [
+        "i4c_1930"
+      ]
+    },
+    {
+      "scenario": "child_sexual_harm_report",
+      "family": "children",
+      "title": {
+        "en": "A child reports sexual harm",
+        "hi": "बच्चे ने यौन हिंसा की बात बताई है"
+      },
+      "aliases": {
+        "en": [
+          "child sexual abuse report",
+          "POCSO report",
+          "child harm police",
+          "report child abuse",
+          "special juvenile police"
+        ],
+        "hi": [
+          "बच्चे के साथ यौन हिंसा",
+          "POCSO रिपोर्ट",
+          "बच्चा नुकसान पुलिस",
+          "बाल शोषण रिपोर्ट",
+          "विशेष किशोर पुलिस"
+        ]
+      },
+      "say_this": {
+        "en": "Please make a written entry and tell me its number in words the child can understand.",
+        "hi": "कृपया लिखित प्रविष्टि करें और उसका नंबर बच्चे को समझ आने वाली भाषा में बताएं।"
+      },
+      "do_now": {
+        "en": "Seek immediate safety and medical support; keep the child with a safe support person.",
+        "hi": "तुरंत सुरक्षा और चिकित्सा सहायता लें; बच्चे को सुरक्षित सहायक व्यक्ति के साथ रखें।"
+      },
+      "avoid": {
+        "en": "Do not repeatedly question the child or publish identifying details.",
+        "hi": "बच्चे से बार-बार पूछताछ न करें और पहचान संबंधी विवरण प्रकाशित न करें।"
+      },
+      "know_limit": {
+        "en": "Reporting, confidentiality, medical, and protection steps depend on the child's circumstances and specialist process.",
+        "hi": "रिपोर्टिंग, गोपनीयता, चिकित्सा और सुरक्षा कदम बच्चे की स्थिति और विशेषज्ञ प्रक्रिया पर निर्भर हैं।"
+      },
+      "source_claim_ids": [
+        "pocso_19",
+        "jj_10_13_107"
+      ]
+    },
+    {
+      "scenario": "legal_aid_15100",
+      "family": "emergency_support",
+      "title": {
+        "en": "Contact free legal-aid services",
+        "hi": "निःशुल्क कानूनी सहायता से संपर्क करें"
+      },
+      "aliases": {
+        "en": [
+          "legal aid",
+          "free lawyer",
+          "call 15100",
+          "DLSA",
+          "NALSA helpline"
+        ],
+        "hi": [
+          "कानूनी सहायता",
+          "निःशुल्क वकील",
+          "15100 कॉल",
+          "DLSA",
+          "NALSA हेल्पलाइन"
+        ]
+      },
+      "say_this": {
+        "en": "I want information about legal-aid eligibility and help available for this situation.",
+        "hi": "मुझे इस स्थिति में कानूनी सहायता की पात्रता और उपलब्ध मदद की जानकारी चाहिए।"
+      },
+      "do_now": {
+        "en": "Call 15100 or contact the District or State Legal Services Authority; keep your case or station details ready.",
+        "hi": "15100 पर कॉल करें या जिला/राज्य कानूनी सेवा प्राधिकरण से संपर्क करें; केस या थाने का विवरण तैयार रखें।"
+      },
+      "avoid": {
+        "en": "Do not assume a call guarantees immediate representation, a particular lawyer, or a result.",
+        "hi": "यह न मानें कि कॉल से तुरंत प्रतिनिधित्व, खास वकील या परिणाम की गारंटी मिलती है।"
+      },
+      "know_limit": {
+        "en": "Eligibility and service availability apply; the app does not operate the helpline.",
+        "hi": "पात्रता और सेवा की उपलब्धता लागू होती है; ऐप हेल्पलाइन नहीं चलाता।"
+      },
+      "source_claim_ids": [
+        "nalsa_15100"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "bnss_35",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 35",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_36",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 36",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_38",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 38",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_43",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 43",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_47",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 47",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_48",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 48",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_49",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 49",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_51_53_56",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "sections 51, 53 and 56",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_57_58",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "sections 57 and 58",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_63_71",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "sections 63 to 71",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_94",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 94",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_96_103_105_106_185",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "sections 96, 103, 105, 106 and 185",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_148_151",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "sections 148 to 151",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_173",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 173",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_174",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 174",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_179",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 179",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_184",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 184",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "bnss_503",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/20099/1/eng.pdf",
+      "provision": "section 503",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "mva_130_134",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Motor Vehicles Act, 1988",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/9460/1/a1988-59.pdf",
+      "provision": "sections 130 and 132 to 134",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "mva_207",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Motor Vehicles Act, 1988",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/9460/1/a1988-59.pdf",
+      "provision": "section 207",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "jj_10_13_107",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Juvenile Justice (Care and Protection of Children) Act, 2015",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/15947/1/juveni_le_just_ice_%28care_and_protect_ion_of_chi_ldren%29_act_%2C_2015.pdf",
+      "provision": "sections 10, 12, 13 and 107",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "pocso_19",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Protection of Children from Sexual Offences Act, 2012",
+      "official_url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_13_14_00005_201232_1517807323686&orderno=19",
+      "provision": "section 19",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "mha_zero_fir",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Ministry of Home Affairs national advisory",
+      "official_url": "https://www.mha.gov.in/sites/default/files/2023-03/AdvisoryCompulsoryRegistrationFIRs_141015_3%5B1%5D%5B1%5D.pdf",
+      "provision": "Registration of FIR irrespective of territorial jurisdiction and Zero FIR",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "mha_missing_child",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Ministry of Home Affairs child-safety advisory",
+      "official_url": "https://www.mha.gov.in/sites/default/files/2022-09/CSAdviMissingChild-170713_1%5B1%5D.pdf",
+      "provision": "Mandatory registration of FIR in a missing-child case",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "nalsa_15100",
+      "scenario": "owner_review_sandbox",
+      "source_title": "National Legal Services Authority",
+      "official_url": "https://nalsa.gov.in/faqs/",
+      "provision": "free legal aid and national helpline 15100",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "i4c_1930",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Indian Cyber Crime Coordination Centre",
+      "official_url": "https://www.cybercrime.gov.in/",
+      "provision": "National Cyber Crime Reporting Portal and helpline 1930",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "pwdva_5_9",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Protection of Women from Domestic Violence Act, 2005",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/14741/1/domestic_voilence_act.pdf",
+      "provision": "sections 5 to 9",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "rpwd_2016",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Rights of Persons with Disabilities Act, 2016",
+      "official_url": "https://www.indiacode.nic.in/bitstream/123456789/15939/1/the_rights_of_persons_with_disabilities_act%2C_2016.pdf",
+      "provision": "accessibility and equal-protection framework",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    },
+    {
+      "claim_id": "erss_112",
+      "scenario": "owner_review_sandbox",
+      "source_title": "Emergency Response Support System",
+      "official_url": "https://112.gov.in/",
+      "provision": "national emergency number 112",
+      "content_verified_at": "2026-08-10T00:00:00Z"
+    }
+  ]
+}

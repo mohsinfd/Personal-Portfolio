@@ -1,0 +1,13 @@
+<resources>
+    <string name="station_demo_title">Stay with me · demo</string>
+    <string name="station_demo_eyebrow">STATION VISIT · TWO-PERSON DEMONSTRATION</string>
+    <string name="station_demo_intro">Try a station visit with fictional information. Your chosen supporter can acknowledge a browser invitation. Selected notes and short voice clips can be encrypted and saved to the demo computer, then recovered in another browser.</string>
+    <string name="station_demo_connection">Requires the station-support service running on your computer and the USB demo connection. This is a local demonstration; it does not provide public cloud preservation, emergency dispatch or a staffed advocate. Leaving clears the open page; use the recovery card to read confirmed saved material.</string>
+    <string name="station_demo_open">Open connected demonstration</string>
+    <string name="station_demo_remote_heading">Or connect through a free temporary link</string>
+    <string name="station_demo_remote_explanation">Run the free demo launcher on your laptop, then paste its private owner-start link here. No USB is needed. The laptop must stay awake and online. Cloudflare carries the connection; encrypted records remain on the laptop. This is a fictional demonstration, not independent cloud backup.</string>
+    <string name="station_demo_remote_address">Private HTTPS demo-start link from the laptop</string>
+    <string name="station_demo_remote_confirm">I will use fictional information through this temporary Cloudflare connection.</string>
+    <string name="station_demo_remote_open">Open temporary demonstration</string>
+    <string name="station_demo_remote_invalid">Confirm fictional use and paste the exact HTTPS trycloudflare.com owner-start link generated on your laptop.</string>
+</resources>

@@ -1,0 +1,2997 @@
+diff --git a/tools/adr/verify-adrs.mjs b/tools/adr/verify-adrs.mjs
+index 7a45e18..baf1b34 100644
+--- a/tools/adr/verify-adrs.mjs
++++ b/tools/adr/verify-adrs.mjs
+@@ -135,6 +135,8 @@ const PRIVATE_DEMO_SUCCESSOR_CONTEXTS = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+   "agent/consolidated-main-verifier-compatibility",
+   "agent/consolidated-main-verifier-compatibility-followup",
+   "main",
+@@ -146,6 +148,8 @@ const FOREGROUND_CAPTURE_ADR_CONTEXTS = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+   "agent/consolidated-main-verifier-compatibility",
+   "agent/consolidated-main-verifier-compatibility-followup",
+   "main",
+diff --git a/tools/compliance/verify-compliance.mjs b/tools/compliance/verify-compliance.mjs
+index a149c90..b4bb3db 100644
+--- a/tools/compliance/verify-compliance.mjs
++++ b/tools/compliance/verify-compliance.mjs
+@@ -479,6 +479,10 @@ function validatePrototypeActivityCompatibility() {
+     "feature/saved-incident-media-review-v1",
+     "simulated/saved-incident-media-review-v1-main",
+   ]);
++  const visibleVideoCaptureReviewBranches = new Set([
++    "feature/visible-video-capture-review-v1",
++    "simulated/visible-video-capture-review-v1-main",
++  ]);
+   const branches = new Set([
+     implementationBranch,
+     evidenceBranch,
+@@ -487,6 +491,7 @@ function validatePrototypeActivityCompatibility() {
+     simulatedMain,
+     ...visibleAudioBranches,
+     ...savedMediaReviewBranches,
++    ...visibleVideoCaptureReviewBranches,
+   ]);
+   const currentBranch = localGit(["branch", "--show-current"]).trim();
+   const lane = readJson("compliance/prototype-lane.yaml");
+@@ -556,7 +561,8 @@ function validatePrototypeActivityCompatibility() {
+   if (
+     currentBranch !== "main" &&
+     !visibleAudioBranches.has(currentBranch) &&
+-    !savedMediaReviewBranches.has(currentBranch)
++    !savedMediaReviewBranches.has(currentBranch) &&
++    !visibleVideoCaptureReviewBranches.has(currentBranch)
+   ) {
+     const policy = readJson("qa/governance/prototype-policy.json");
+     const authorization = policy.activity_authorizations.find(
+@@ -583,6 +589,22 @@ function validatePrototypeActivityCompatibility() {
+       audit(!path.startsWith("docs/spec/"), `specification is unchanged: ${path}`);
+       audit(!path.startsWith(".github/workflows/"), `workflow is absent: ${path}`);
+     }
++  } else if (visibleVideoCaptureReviewBranches.has(currentBranch)) {
++    const focused = spawnSync(
++      process.execPath,
++      [join(root, "tools/prototype/verify-visible-video-capture-review-v1.mjs")],
++      {
++        cwd: root,
++        encoding: "utf8",
++        windowsHide: true,
++        maxBuffer: 32 * 1024 * 1024,
++      },
++    );
++    audit(focused.status === 0, "exact visible-video successor verifier passes");
++    audit(
++      focused.stdout.includes("PASS Visible Video Capture & Review v1:"),
++      "visible-video successor verifier reports its exact PASS identity",
++    );
+   } else if (savedMediaReviewBranches.has(currentBranch)) {
+     const focused = spawnSync(
+       process.execPath,
+diff --git a/tools/fnd/verify-fnd001.mjs b/tools/fnd/verify-fnd001.mjs
+index fd240c7..6ffd3fd 100644
+--- a/tools/fnd/verify-fnd001.mjs
++++ b/tools/fnd/verify-fnd001.mjs
+@@ -68,6 +68,8 @@ const prototypeGovernanceBranches = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const manifestHash =
+   "c9606fb3d0b413d1ff9c256a56725244ba2471ab87e88b05e21d70e3fd466e53";
+@@ -1122,6 +1124,17 @@ const savedMediaReviewOnMain =
+   json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
+   json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
+   json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
++const visibleVideoCaptureReviewOnMain =
++  currentBranch === "main" &&
++  text("apps/android/build.gradle.kts").includes("versionCode = 23") &&
++  text("apps/android/build.gradle.kts").includes(
++    'versionName = "0.21.0-visible-video-capture-review"',
++  ) &&
++  json("docs/product/use-case-coverage-source.json").schema_version === 2 &&
++  json("docs/product/use-case-coverage-source.json").cards.length === 108 &&
++  json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
++  json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
++  json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
+ const coverageAssetOnMain =
+   coverageExpansionOnMain ||
+   incidentActionHubOnMain ||
+@@ -1132,7 +1145,8 @@ const coverageAssetOnMain =
+   incidentEvidencePackOnMain ||
+   foregroundCaptureOnMain ||
+   visibleAudioContinuityOnMain ||
+-  savedMediaReviewOnMain;
++  savedMediaReviewOnMain ||
++  visibleVideoCaptureReviewOnMain;
+ const clean = git(["status", "--porcelain"]).trim() === "";
+ const mainSynchronized =
+   currentBranch === "main" &&
+diff --git a/tools/fnd/verify-fnd002.mjs b/tools/fnd/verify-fnd002.mjs
+index 23bcec3..e7d5aff 100644
+--- a/tools/fnd/verify-fnd002.mjs
++++ b/tools/fnd/verify-fnd002.mjs
+@@ -123,6 +123,59 @@ const SAVED_MEDIA_REVIEW_PATHS = new Set([
+   "tools/qa/verify-requirements.mjs",
+   "tools/wave0/verify-wave0.mjs",
+ ]);
++const VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCHES = new Set([
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
++]);
++const VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS = new Set([
++  "apps/android/build.gradle.kts",
++  "apps/android/src/main/AndroidManifest.xml",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentAttachment.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackActivity.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentPackExporter.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentMediaReviewSession.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentVideoCaptureTempStore.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/NotebookActivity.java",
++  "apps/android/src/main/java/org/nyayasaathi/prototype/solod0/VisibleVideoCaptureActivity.java",
++  "apps/android/src/main/res/layout/activity_incident_pack.xml",
++  "apps/android/src/main/res/layout/activity_visible_video_capture.xml",
++  "apps/android/src/main/res/values-hi/strings.xml",
++  "apps/android/src/main/res/values/strings.xml",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
++  "tools/adr/verify-adrs.mjs",
++  "tools/compliance/verify-compliance.mjs",
++  "tools/fnd/verify-fnd001.mjs",
++  "tools/fnd/verify-fnd002.mjs",
++  "tools/prototype/run-whole-apk-emulator-regression.mjs",
++  "tools/prototype/verify-core-interaction-coverage-v1.mjs",
++  "tools/prototype/verify-coverage-expansion-v1.mjs",
++  "tools/prototype/verify-demo-act-001.mjs",
++  "tools/prototype/verify-emergency-contact-alert-v1.mjs",
++  "tools/prototype/verify-encounter-mode-v1.mjs",
++  "tools/prototype/verify-expanded-rapid-routes-v1.mjs",
++  "tools/prototype/verify-foreground-incident-capture-v1.mjs",
++  "tools/prototype/verify-guidance-library-500-v1.mjs",
++  "tools/prototype/verify-incident-action-hub-v1.mjs",
++  "tools/prototype/verify-incident-evidence-pack-v1.mjs",
++  "tools/prototype/verify-official-legal-aid-finder-v1.mjs",
++  "tools/prototype/verify-offline-voice-query-lab-v1.mjs",
++  "tools/prototype/verify-private-demo-lane.mjs",
++  "tools/prototype/verify-private-incident-notebook-v1.mjs",
++  "tools/prototype/verify-proto-act-001.mjs",
++  "tools/prototype/verify-quick-access-stress-ux-v1.mjs",
++  "tools/prototype/verify-rapid-situation-navigator-v1.mjs",
++  "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-solo-d0-lane.mjs",
++  "tools/prototype/verify-universal-situation-finder-v1.mjs",
++  "tools/prototype/verify-use-case-coverage-scale-v1.mjs",
++  "tools/prototype/verify-visible-audio-continuity-v1.mjs",
++  "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
++  "tools/qa/verify-requirements.mjs",
++  "tools/wave0/verify-wave0.mjs",
++]);
+ let checks = 0;
+ const check = (condition, message) => {
+   checks += 1;
+@@ -395,6 +448,70 @@ function savedMediaReviewSuccessorFixtureSuite() {
+   return cases.length;
+ }
+ 
++function validateVisibleVideoCaptureReviewSuccessor(
++  { branch, clean, originMainAncestor, changed },
++  assert = check,
++) {
++  assert(
++    VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCHES.has(branch),
++    "visible-video successor branch is exact",
++  );
++  assert(clean, "visible-video successor worktree is clean");
++  assert(originMainAncestor, "visible-video successor descends from origin/main");
++  assert(
++    changed.length === VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS.size,
++    "visible-video successor path count is exact",
++  );
++  assert(new Set(changed).size === changed.length, "visible-video successor paths are unique");
++  for (const path of changed) {
++    assert(
++      VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS.has(path),
++      `visible-video successor path is exact: ${path}`,
++    );
++  }
++  for (const path of VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS) {
++    assert(changed.includes(path), `visible-video successor path is present: ${path}`);
++  }
++}
++
++function visibleVideoCaptureReviewSuccessorFixtureSuite() {
++  const canonical = {
++    branch: "feature/visible-video-capture-review-v1",
++    clean: true,
++    originMainAncestor: true,
++    changed: [...VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS],
++  };
++  const cases = [
++    ["arbitrary successor branch", { ...canonical, branch: "feature/arbitrary-video" }],
++    ["dirty successor worktree", { ...canonical, clean: false }],
++    ["successor without origin/main ancestry", { ...canonical, originMainAncestor: false }],
++    ["missing successor path", { ...canonical, changed: canonical.changed.slice(1) }],
++    ["extra successor path", { ...canonical, changed: [...canonical.changed, "apps/android/src/main/java/Unexpected.java"] }],
++    ["mutated successor path", { ...canonical, changed: canonical.changed.map((path) => path === "tools/fnd/verify-fnd002.mjs" ? "tools/fnd/verify-fnd002.mjsx" : path) }],
++  ];
++  validateVisibleVideoCaptureReviewSuccessor(canonical, (condition, message) => {
++    if (!condition) throw new Error(message);
++  });
++  validateVisibleVideoCaptureReviewSuccessor(
++    { ...canonical, branch: "simulated/visible-video-capture-review-v1-main" },
++    (condition, message) => {
++      if (!condition) throw new Error(message);
++    },
++  );
++  for (const [name, fixture] of cases) {
++    let rejected = false;
++    try {
++      validateVisibleVideoCaptureReviewSuccessor(fixture, (condition, message) => {
++        if (!condition) throw new Error(message);
++      });
++    } catch {
++      rejected = true;
++    }
++    check(rejected, `visible-video successor fixture rejects ${name}`);
++  }
++  return cases.length;
++}
++
+ function negativeSuite() {
+   const names = [
+     "wrong branch", "invalid lifecycle state", "dirty worktree", "stale starting commit",
+@@ -448,6 +565,8 @@ try {
+   const originMain = git("rev-parse", "origin/main");
+   const visibleAudioSuccessor = visibleAudioSuccessorBranches.has(currentBranch);
+   const savedMediaReviewSuccessor = SAVED_MEDIA_REVIEW_BRANCHES.has(currentBranch);
++  const visibleVideoCaptureReviewSuccessor =
++    VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCHES.has(currentBranch);
+   const state = json("compliance/build-state.yaml");
+   const record = state.work_packets["FND-002"];
+   check(Boolean(record), "FND-002 lifecycle exists");
+@@ -463,7 +582,11 @@ try {
+     if (finalMain) {
+       check(currentBranch === "main", "final verification runs on main");
+       check(head === originMain, "final main equals origin/main");
+-    } else if (visibleAudioSuccessor || savedMediaReviewSuccessor) {
++    } else if (
++      visibleAudioSuccessor ||
++      savedMediaReviewSuccessor ||
++      visibleVideoCaptureReviewSuccessor
++    ) {
+       check(
+         commandPasses("git", "-C", root, "merge-base", "--is-ancestor", "origin/main", "HEAD"),
+         "exact product successor descends from origin/main",
+@@ -481,7 +604,14 @@ try {
+   const changed = git("diff", "--name-only", "origin/main...HEAD")
+     .split(/\r?\n/u)
+     .filter(Boolean);
+-  if (savedMediaReviewSuccessor) {
++  if (visibleVideoCaptureReviewSuccessor) {
++    validateVisibleVideoCaptureReviewSuccessor({
++      branch: currentBranch,
++      clean: status === "",
++      originMainAncestor: commandPasses("git", "-C", root, "merge-base", "--is-ancestor", "origin/main", "HEAD"),
++      changed,
++    });
++  } else if (savedMediaReviewSuccessor) {
+     validateSavedMediaReviewSuccessor({
+       branch: currentBranch,
+       clean: status === "",
+@@ -721,7 +851,8 @@ try {
+ 
+   const successorNegative =
+     visibleAudioSuccessorFixtureSuite() +
+-    savedMediaReviewSuccessorFixtureSuite();
++    savedMediaReviewSuccessorFixtureSuite() +
++    visibleVideoCaptureReviewSuccessorFixtureSuite();
+   const negative = negativeSuite() + successorNegative;
+   const report = {
+     schema_version: "1.0.0",
+diff --git a/tools/prototype/run-whole-apk-emulator-regression.mjs b/tools/prototype/run-whole-apk-emulator-regression.mjs
+index 8650c48..35727f2 100644
+--- a/tools/prototype/run-whole-apk-emulator-regression.mjs
++++ b/tools/prototype/run-whole-apk-emulator-regression.mjs
+@@ -27,6 +27,7 @@ const REQUIRED_JOURNEYS = Object.freeze([
+   "foreground_incident_capture",
+   "visible_audio_continuity",
+   "saved_incident_media_review",
++  "visible_video_capture_review",
+   "trusted_alert_manual",
+   "legal_aid",
+   "audio_permission_denial",
+@@ -37,8 +38,8 @@ const REQUIRED_JOURNEYS = Object.freeze([
+   "delete_everything",
+   "uninstall_removes_data",
+ ]);
+-if (REQUIRED_JOURNEYS.length !== 19 || new Set(REQUIRED_JOURNEYS).size !== 19) {
+-  throw new Error("whole-APK required journey declaration must contain exactly 19 unique names");
++if (REQUIRED_JOURNEYS.length !== 20 || new Set(REQUIRED_JOURNEYS).size !== 20) {
++  throw new Error("whole-APK required journey declaration must contain exactly 20 unique names");
+ }
+ 
+ function parseArgs(argv) {
+@@ -115,6 +116,8 @@ const skipped = [
+   "physical-device English/Hindi speech recognition and microphone quality",
+   "physical-device audibility, volume and speaker, earpiece, headset or Bluetooth routing",
+   "physical-device and OEM system-camera behavior, returned-preview quality and camera UI",
++  "physical-device camera framing, microphone/video quality and OEM camera/codec behavior",
++  "visible-video sound-track runtime: the designated synthetic-camera AVD has audioInput=no; optional sound remains statically verified and requires a physical-device check",
+   "Hindi keyboard entry",
+   "OEM dialler, SMS and share-sheet rendering",
+   "TalkBack focus order, one-handed stress timing and lock-screen access",
+@@ -608,6 +611,10 @@ function checkPermissionDenied() {
+   checkPermissionState("android.permission.RECORD_AUDIO", false);
+ }
+ 
++function checkCameraPermissionDenied() {
++  checkPermissionState("android.permission.CAMERA", false);
++}
++
+ function visibleAudioServiceDump() {
+   return shell(["dumpsys", "activity", "services", PACKAGE]).stdout;
+ }
+@@ -695,6 +702,43 @@ function activeCaptureTemp() {
+   return { line: `${bytes} ${relative}`, bytes };
+ }
+ 
++function visibleVideoCaptureTemp() {
++  const relative = "no_backup/visible-video-capture-temp.mp4";
++  const siblings = shell(
++    ["run-as", PACKAGE, "find", "no_backup", "-maxdepth", "1", "-type", "f", "-name", "visible-video-capture-*"],
++    { allowFailure: true },
++  );
++  const names = siblings.stdout.split(/\r?\n/gu).map((name) => name.trim()).filter(Boolean);
++  if (names.length === 0) return null;
++  assertUi(
++    JSON.stringify(names) === JSON.stringify([relative]),
++    `visible video created a nonexact temp path: ${names.join(",")}`,
++  );
++  const status = shell(
++    ["run-as", PACKAGE, "stat", "-c", "%s", relative],
++    { allowFailure: true },
++  );
++  assertUi(status.status === 0, "visible video temp listing and stat disagree");
++  const bytes = Number(status.stdout.trim());
++  assertUi(
++    Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= 15 * 1024 * 1024,
++    "visible video temp size is invalid",
++  );
++  return { relative, bytes };
++}
++
++function waitForVisibleVideoTemp(expectedPresent, timeout = 12_000) {
++  const deadline = Date.now() + timeout;
++  while (Date.now() < deadline) {
++    const value = visibleVideoCaptureTemp();
++    if (Boolean(value) === expectedPresent) return value;
++    sleep(200);
++  }
++  throw new Error(
++    `visible video temp did not become ${expectedPresent ? "present" : "absent"}`,
++  );
++}
++
+ function waitForDisplayRotation(expected, timeout = 8_000) {
+   const deadline = Date.now() + timeout;
+   while (Date.now() < deadline) {
+@@ -743,7 +787,7 @@ function mediaReviewPlaintextNames() {
+     .filter((name) => name.startsWith("incident-pack-review-"));
+   for (const name of candidates) {
+     assertUi(
+-      /^incident-pack-review-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.m4a(?:\.pending)?$/u.test(name),
++      /^incident-pack-review-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:m4a|mp4)(?:\.pending)?$/u.test(name),
+       `unexpected media-review cache file: ${name}`,
+     );
+   }
+@@ -860,12 +904,14 @@ try {
+   adb(["install", "-t", apkPath], { timeout: 120_000 });
+   installed = true;
+   const packageDump = shell(["dumpsys", "package", PACKAGE]).stdout;
+-  assertUi(packageDump.includes("versionCode=22"), "installed versionCode is not 22");
+-  assertUi(packageDump.includes("versionName=0.20.0-saved-incident-media-review"), "installed versionName is not exact");
++  assertUi(packageDump.includes("versionCode=23"), "installed versionCode is not 23");
++  assertUi(packageDump.includes("versionName=0.21.0-visible-video-capture-review"), "installed versionName is not exact");
+   const requested = [...packageDump.matchAll(/android\.permission\.[A-Z_]+/gu)].map((match) => match[0]);
+-  const dangerousForbidden = ["INTERNET", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA", "READ_CONTACTS", "SEND_SMS", "CALL_PHONE"];
++  assertUi(requested.includes("android.permission.CAMERA"), "CAMERA permission is missing");
++  const dangerousForbidden = ["INTERNET", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "FOREGROUND_SERVICE_CAMERA", "READ_CONTACTS", "SEND_SMS", "CALL_PHONE"];
+   for (const permission of dangerousForbidden) assertUi(!requested.includes(`android.permission.${permission}`), `forbidden permission requested: ${permission}`);
+   checkPermissionDenied();
++  checkCameraPermissionDenied();
+   checkPermissionState("android.permission.POST_NOTIFICATIONS", false);
+   adb(["logcat", "-c"]);
+ 
+@@ -1793,6 +1839,304 @@ try {
+     // SAVED_MEDIA_REVIEW_CASE:EXPLICIT_AUDIO_PHOTO_REVIEW_END
+   });
+ 
++  await journey("visible_video_capture_review", async () => {
++    const remoteExport = "/sdcard/Download/nyaya-saathi-incident-pack.zip";
++    const remoteMutated = "/data/local/tmp/nyaya-saathi-video-mutated.enc";
++    const localExport = path.join(evidenceDirectory, "visible-video-incident-pack.zip");
++    const localOriginal = path.join(evidenceDirectory, "visible-video-original.enc");
++    const localMutated = path.join(evidenceDirectory, "visible-video-mutated.enc");
++    shell(["rm", "-f", remoteExport, remoteMutated]);
++    shell(["pm", "revoke", PACKAGE, "android.permission.CAMERA"], { allowFailure: true });
++    shell(["pm", "revoke", PACKAGE, "android.permission.RECORD_AUDIO"], { allowFailure: true });
++    for (const permission of ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]) {
++      shell(["pm", "clear-permission-flags", PACKAGE, permission, "user-set"], { allowFailure: true });
++      shell(["pm", "clear-permission-flags", PACKAGE, permission, "user-fixed"], { allowFailure: true });
++    }
++
++    startMain();
++    tapId("prepare_before_button");
++    tapId("choose_delhi");
++    tapId("questioning_option");
++    tapId("action_option_one");
++    tapId("start_private_note_button", { scroll: true, timeout: 30_000 });
++    setText("note_station_area", "Synthetic Video Station");
++    setText("note_events", "Synthetic visible video regression");
++    tapStableId("save_private_note_button");
++    tapId("open_incident_pack_button", { scroll: true });
++    waitForId("incident_pack_screen_root", { timeout: 10_000 });
++    assertUi(incidentPackBlobCount() === 0, "new visible-video pack was not empty");
++    assertUi(visibleVideoCaptureTemp() === null, "video temp existed before a capture action");
++
++    // VISIBLE_VIDEO_CASE:DISCLOSURE_CANCEL_BEGIN
++    tapId("incident_capture_record_video_button", { scroll: true });
++    dialogButton("negative");
++    waitForTextWithScroll("No video was saved", 8_000);
++    assertUi(incidentPackBlobCount() === 0, "cancelled video disclosure created an item");
++    assertUi(visibleVideoCaptureTemp() === null, "cancelled disclosure created plaintext");
++    // VISIBLE_VIDEO_CASE:DISCLOSURE_CANCEL_END
++
++    // VISIBLE_VIDEO_CASE:CAMERA_DENIAL_BEGIN
++    tapId("incident_capture_record_video_button", { scroll: true });
++    dialogButton("positive");
++    for (let prompt = 0; prompt < 2; prompt += 1) {
++      const deadline = Date.now() + 10_000;
++      let handled = false;
++      while (Date.now() < deadline) {
++        const nodes = dumpUi().nodes;
++        if (nodes.some((node) => (node.text ?? "").includes("Camera permission is off"))) {
++          handled = true;
++          break;
++        }
++        const deny =
++          nodeForId(nodes, "permission_deny_button") ??
++          nodeForText(nodes, "Don’t allow") ??
++          nodeForText(nodes, "Don't allow");
++        if (deny) {
++          tapNode(deny, { settle: 500 });
++          handled = true;
++          break;
++        }
++        sleep(200);
++      }
++      assertUi(handled, "camera-denial permission flow did not resolve");
++      if (dumpUi().xml.includes("Camera permission is off")) break;
++    }
++    waitForTextWithScroll("Camera permission is off", 10_000);
++    checkCameraPermissionDenied();
++    assertUi(incidentPackBlobCount() === 0, "camera denial created an encrypted item");
++    assertUi(visibleVideoCaptureTemp() === null, "camera denial created plaintext");
++    // VISIBLE_VIDEO_CASE:CAMERA_DENIAL_END
++
++    const openSilentRecorder = () => {
++      shell(["pm", "grant", PACKAGE, "android.permission.CAMERA"]);
++      shell(["pm", "revoke", PACKAGE, "android.permission.RECORD_AUDIO"], { allowFailure: true });
++      tapId("incident_capture_record_video_button", { scroll: true });
++      dialogButton("positive");
++      const deadline = Date.now() + 20_000;
++      while (Date.now() < deadline) {
++        const nodes = dumpUi().nodes;
++        if (nodeForId(nodes, "visible_video_capture_root")) return;
++        const deny =
++          nodeForId(nodes, "permission_deny_button") ??
++          nodeForText(nodes, "Don’t allow") ??
++          nodeForText(nodes, "Don't allow");
++        if (deny) tapNode(deny, { settle: 500 });
++        else sleep(250);
++      }
++      throw new Error("silent visible-video recorder did not open");
++    };
++
++    // VISIBLE_VIDEO_CASE:SILENT_CAPTURE_BEGIN
++    openSilentRecorder();
++    waitForText("Camera ready", 20_000);
++    assertUi(uiText("visible_video_sound_state").includes("Silent video"), "microphone denial was not labelled as silent video");
++    assertUi(visibleVideoCaptureTemp() === null, "camera preview created plaintext before Start");
++    assertUi(incidentPackBlobCount() === 0, "camera preview created an encrypted item");
++    tapId("visible_video_start_button");
++    waitForText("Recording silent video", 12_000);
++    const firstTemp = waitForVisibleVideoTemp(true, 12_000);
++    assertUi(firstTemp.bytes > 0, "visible video temp did not receive an MP4 header");
++    sleep(2_000);
++    const grownTemp = visibleVideoCaptureTemp();
++    assertUi(
++      grownTemp && grownTemp.bytes >= firstTemp.bytes && grownTemp.bytes <= 15 * 1024 * 1024,
++      "visible video temp did not remain within its growing hard bound",
++    );
++    assertUi(incidentPackBlobCount() === 0, "recording created an item before Stop and Use video");
++    // VISIBLE_VIDEO_CASE:SILENT_CAPTURE_END
++
++    // VISIBLE_VIDEO_CASE:FOREGROUND_LIFECYCLE_CLEANUP_BEGIN
++    shell(["input", "keyevent", "KEYCODE_HOME"]);
++    waitForVisibleVideoTemp(false, 10_000);
++    assertUi(incidentPackBlobCount() === 0, "Home saved an unfinished visible video");
++    startMain();
++    tapId("open_notebook_button");
++    tapId("notebook_note_button", { scroll: true });
++    tapId("open_incident_pack_button", { scroll: true });
++    waitForId("incident_pack_screen_root", { timeout: 10_000 });
++    assertUi(visibleVideoCaptureTemp() === null, "incident-pack re-entry found abandoned video plaintext");
++    // VISIBLE_VIDEO_CASE:FOREGROUND_LIFECYCLE_CLEANUP_END
++
++    // VISIBLE_VIDEO_CASE:HINDI_CONTROLS_BEGIN
++    scrollToTop();
++    tapId("incident_pack_language_button");
++    waitForId("incident_pack_screen_root", { timeout: 10_000 });
++    openSilentRecorder();
++    waitForId("visible_video_capture_root", { timeout: 20_000 });
++    assertUi(/[\u0900-\u097f]/u.test(dumpUi().xml), "visible-video controls did not switch to Hindi");
++    tapId("visible_video_discard_button", { scroll: true });
++    waitForId("incident_pack_screen_root", { timeout: 10_000 });
++    assertUi(visibleVideoCaptureTemp() === null, "Hindi Discard left video plaintext");
++    scrollToTop();
++    tapId("incident_pack_language_button");
++    waitForText("Incident pack", 10_000);
++    // VISIBLE_VIDEO_CASE:HINDI_CONTROLS_END
++
++    // VISIBLE_VIDEO_CASE:EXPLICIT_REVIEW_AND_SAVE_BEGIN
++    const beforeVideo = new Set(incidentPackBlobNames());
++    openSilentRecorder();
++    waitForText("Camera ready", 20_000);
++    tapId("visible_video_start_button");
++    waitForText("Recording silent video", 12_000);
++    sleep(3_000);
++    assertUi(incidentPackBlobCount() === 0, "visible recording saved before Stop");
++    tapId("visible_video_stop_button");
++    waitForText("Video stopped. Nothing is saved yet", 20_000);
++    const stoppedTemp = waitForVisibleVideoTemp(true, 8_000);
++    assertUi(stoppedTemp.bytes > 8 && stoppedTemp.bytes <= 15 * 1024 * 1024, "stopped MP4 size is invalid");
++    const stoppedVideoBytes = adb(
++      ["exec-out", "run-as", PACKAGE, "cat", stoppedTemp.relative],
++      { encoding: null, timeout: 30_000 },
++    ).stdout;
++    assertUi(
++      Buffer.isBuffer(stoppedVideoBytes) &&
++        stoppedVideoBytes.length === stoppedTemp.bytes &&
++        stoppedVideoBytes.subarray(4, 8).toString("ascii") === "ftyp",
++      "stopped capture is not the exact bounded MP4 plaintext",
++    );
++    const stoppedVideoSha256 = sha256(stoppedVideoBytes);
++    assertUi(incidentPackBlobCount() === 0, "Stop saved video without Use video");
++    tapId("visible_video_play_button");
++    waitForText("Playing the stopped video", 10_000);
++    tapId("visible_video_stop_review_button");
++    waitForText("Playback stopped. Nothing is saved yet", 10_000);
++    assertUi(visibleVideoCaptureTemp() !== null, "review Stop removed the unsaved video before a choice");
++    tapId("visible_video_use_button");
++    waitForTextWithScroll("Video encrypted and saved", 20_000);
++    waitForVisibleVideoTemp(false, 10_000);
++    const afterVideo = incidentPackBlobNames();
++    const videoBlobNames = afterVideo.filter((name) => !beforeVideo.has(name));
++    assertUi(videoBlobNames.length === 1, "Use video did not create exactly one encrypted item");
++    // VISIBLE_VIDEO_CASE:EXPLICIT_REVIEW_AND_SAVE_END
++
++    // VISIBLE_VIDEO_CASE:SAVED_PLAYBACK_EXPORT_DELETE_BEGIN
++    startMain();
++    tapId("open_notebook_button");
++    tapId("notebook_note_button", { scroll: true });
++    tapId("open_incident_pack_button", { scroll: true });
++    waitForTextWithScroll("Foreground video recording", 15_000);
++    const reviewBaseline = new Set(appPrivateFileNames());
++    tapText("Play saved video", { scroll: true });
++    waitForTextWithScroll("Ready. Nothing is playing", 15_000);
++    const readyFiles = waitForMediaReviewPlaintextCount(1);
++    assertUi(readyFiles[0].endsWith(".mp4"), "saved-video review did not use the exact final MP4 cache suffix");
++    assertReviewPrivateFileDelta(reviewBaseline, readyFiles, "saved-video ready state");
++    assertUi(!dumpUi().xml.includes("Playing saved video"), "saved video autoplayed after opening");
++    tapId("incident_media_review_video_play_button");
++    waitForTextWithScroll("Playing saved video", 10_000);
++    tapId("incident_media_review_video_stop_button");
++    waitForTextWithScroll("Playback stopped. Temporary copy removed", 10_000);
++    waitForMediaReviewPlaintextCount(0);
++    assertReviewPrivateFileDelta(reviewBaseline, [], "saved-video explicit Stop cleanup");
++
++    scrollToTop();
++    tapText("Play saved video", { scroll: true });
++    waitForTextWithScroll("Ready. Nothing is playing", 15_000);
++    tapId("incident_media_review_video_play_button");
++    waitForTextWithScroll("Playing saved video", 10_000);
++    shell(["input", "keyevent", "KEYCODE_HOME"]);
++    waitForMediaReviewPlaintextCount(0);
++    assertReviewPrivateFileDelta(reviewBaseline, [], "saved-video Home cleanup");
++
++    resumeMain();
++    tapId("open_notebook_button");
++    tapId("notebook_note_button", { scroll: true });
++    tapId("open_incident_pack_button", { scroll: true });
++    tapId("incident_pack_export_button", { scroll: true });
++    dialogButton("positive");
++    sleep(800);
++    openDownloadsRoot();
++    tapVisibleText("Save", 8_000);
++    if (maybeTapVisibleText("Replace", 1_500)) sleep(500);
++    waitForTextWithScroll("exported to the destination", 20_000);
++    adb(["pull", remoteExport, localExport], { timeout: 30_000 });
++    const entries = readZipEntries(readFileSync(localExport));
++    const manifest = JSON.parse(entries.get("manifest.json").toString("utf8"));
++    assertUi(manifest.authenticity_or_admissibility_claim === false, "video export makes an evidence claim");
++    assertUi(manifest.attachments.length === 1, "video export attachment count is not exact");
++    const video = manifest.attachments[0];
++    assertUi(
++      video.kind === "foreground_video_capture" &&
++        video.mime_type === "video/mp4" &&
++        video.capture_provenance === "APP_FOREGROUND_VIDEO_OWNER_STARTED",
++      "video export kind, MIME or provenance is not exact",
++    );
++    assertUi(entries.has(video.zip_entry), "video export MP4 entry is missing");
++    const videoBytes = entries.get(video.zip_entry);
++    assertUi(
++      videoBytes.length === video.byte_count &&
++        videoBytes.length <= 15 * 1024 * 1024 &&
++        videoBytes.subarray(4, 8).toString("ascii") === "ftyp" &&
++        video.sha256 === sha256(videoBytes) &&
++        video.sha256 === stoppedVideoSha256,
++      "exported video bytes, MP4 signature, bound or checksum is invalid",
++    );
++
++    // VISIBLE_VIDEO_CASE:TAMPER_MISSING_FAIL_CLOSED_BEGIN
++    const videoRelative = `no_backup/incident-pack-v1/${videoBlobNames[0]}`;
++    const originalVideo = adb(
++      ["exec-out", "run-as", PACKAGE, "cat", videoRelative],
++      { encoding: null, timeout: 30_000 },
++    ).stdout;
++    assertUi(Buffer.isBuffer(originalVideo) && originalVideo.length > 32, "video ciphertext could not be read");
++    writeFileSync(localOriginal, originalVideo);
++    const mutatedVideo = Buffer.from(originalVideo);
++    mutatedVideo[mutatedVideo.length - 1] ^= 0x01;
++    writeFileSync(localMutated, mutatedVideo);
++    try {
++      adb(["push", localMutated, remoteMutated], { timeout: 30_000 });
++      shell(["chmod", "0644", remoteMutated]);
++      shell(["run-as", PACKAGE, "cp", remoteMutated, videoRelative]);
++      scrollToTop();
++      tapText("Play saved video", { scroll: true });
++      waitForTextWithScroll("could not be opened", 15_000);
++      assertUi(mediaReviewPlaintextNames().length === 0, "tampered video left plaintext review data");
++      assertReviewPrivateFileDelta(reviewBaseline, [], "tampered-video cleanup");
++    } finally {
++      adb(["push", localOriginal, remoteMutated], { timeout: 30_000 });
++      shell(["chmod", "0644", remoteMutated]);
++      shell(["run-as", PACKAGE, "cp", remoteMutated, videoRelative]);
++    }
++
++    let videoMovedAside = false;
++    try {
++      shell(["run-as", PACKAGE, "mv", videoRelative, `${videoRelative}.missing`]);
++      videoMovedAside = true;
++      scrollToTop();
++      tapText("Play saved video", { scroll: true });
++      waitForTextWithScroll("could not be opened", 15_000);
++      assertUi(mediaReviewPlaintextNames().length === 0, "missing video left plaintext review data");
++      assertReviewPrivateFileDelta(
++        reviewBaseline,
++        [],
++        "missing-video cleanup",
++        [`./${videoRelative}.missing`],
++      );
++    } finally {
++      if (videoMovedAside) {
++        shell(["run-as", PACKAGE, "mv", `${videoRelative}.missing`, videoRelative]);
++      }
++    }
++    // VISIBLE_VIDEO_CASE:TAMPER_MISSING_FAIL_CLOSED_END
++
++    tapId("incident_pack_item_remove", { occurrence: 0, scroll: true });
++    dialogButton("positive");
++    waitForTextWithScroll("copy removed", 15_000);
++    assertUi(incidentPackBlobCount() === 0, "deleting the video left its encrypted blob");
++    assertUi(visibleVideoCaptureTemp() === null, "deleting the video created capture plaintext");
++    assertUi(mediaReviewPlaintextNames().length === 0, "deleting the video left review plaintext");
++    capture("visible_video_capture_review");
++    tapId("incident_pack_back_button", { scroll: true });
++    scrollToTop();
++    tapId("delete_private_note_button", { scroll: true });
++    dialogButton("positive");
++    startMain();
++    tapId("open_notebook_button");
++    waitForId("notebook_empty", { timeout: 10_000 });
++    shell(["rm", "-f", remoteExport, remoteMutated]);
++    // VISIBLE_VIDEO_CASE:SAVED_PLAYBACK_EXPORT_DELETE_END
++  });
++
+   await journey("trusted_alert_manual", async () => {
+     startMain();
+     tapId("manage_contacts_button");
+@@ -1985,7 +2329,7 @@ try {
+       if (uninstall.status !== 0) throw new Error("failure cleanup could not uninstall disposable app data");
+       installed = false;
+     }
+-    shell(["rm", "-f", "/sdcard/Download/nyaya-saathi-synthetic-incident.txt", "/sdcard/Download/nyaya-saathi-incident-pack.zip", "/sdcard/Download/nyaya-saathi-review-metadata.txt", "/data/local/tmp/nyaya-saathi-incident-tampered.enc", "/data/local/tmp/nyaya-saathi-review-mutated.enc"], { allowFailure: true });
++    shell(["rm", "-f", "/sdcard/Download/nyaya-saathi-synthetic-incident.txt", "/sdcard/Download/nyaya-saathi-incident-pack.zip", "/sdcard/Download/nyaya-saathi-review-metadata.txt", "/data/local/tmp/nyaya-saathi-incident-tampered.enc", "/data/local/tmp/nyaya-saathi-review-mutated.enc", "/data/local/tmp/nyaya-saathi-video-mutated.enc"], { allowFailure: true });
+     shell(["ip", "link", "set", "eth0", "up"], { allowFailure: true });
+     shell(["svc", "wifi", "enable"], { allowFailure: true });
+     shell(["svc", "data", "enable"], { allowFailure: true });
+diff --git a/tools/prototype/verify-core-interaction-coverage-v1.mjs b/tools/prototype/verify-core-interaction-coverage-v1.mjs
+index 7162a43..3eda706 100644
+--- a/tools/prototype/verify-core-interaction-coverage-v1.mjs
++++ b/tools/prototype/verify-core-interaction-coverage-v1.mjs
+@@ -12,6 +12,18 @@ const HINDI_PATH = "apps/android/src/main/res/values-hi/strings.xml";
+ const MAIN_LAYOUT = "apps/android/src/main/res/layout/activity_main.xml";
+ const RESULT_LAYOUT = "apps/android/src/main/res/layout/activity_destination.xml";
+ const currentBuild = read("apps/android/build.gradle.kts");
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-coverage-expansion-v1.mjs b/tools/prototype/verify-coverage-expansion-v1.mjs
+index f4dd97d..a541662 100644
+--- a/tools/prototype/verify-coverage-expansion-v1.mjs
++++ b/tools/prototype/verify-coverage-expansion-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-demo-act-001.mjs b/tools/prototype/verify-demo-act-001.mjs
+index 98129a8..bf1b03e 100644
+--- a/tools/prototype/verify-demo-act-001.mjs
++++ b/tools/prototype/verify-demo-act-001.mjs
+@@ -13,6 +13,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-emergency-contact-alert-v1.mjs b/tools/prototype/verify-emergency-contact-alert-v1.mjs
+index ea904b7..b2d4ce9 100644
+--- a/tools/prototype/verify-emergency-contact-alert-v1.mjs
++++ b/tools/prototype/verify-emergency-contact-alert-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-encounter-mode-v1.mjs b/tools/prototype/verify-encounter-mode-v1.mjs
+index bf3565e..9d75df4 100644
+--- a/tools/prototype/verify-encounter-mode-v1.mjs
++++ b/tools/prototype/verify-encounter-mode-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-expanded-rapid-routes-v1.mjs b/tools/prototype/verify-expanded-rapid-routes-v1.mjs
+index cfd9160..75b0fab 100644
+--- a/tools/prototype/verify-expanded-rapid-routes-v1.mjs
++++ b/tools/prototype/verify-expanded-rapid-routes-v1.mjs
+@@ -10,6 +10,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-foreground-incident-capture-v1.mjs b/tools/prototype/verify-foreground-incident-capture-v1.mjs
+index f4d3942..771546f 100644
+--- a/tools/prototype/verify-foreground-incident-capture-v1.mjs
++++ b/tools/prototype/verify-foreground-incident-capture-v1.mjs
+@@ -5,6 +5,18 @@ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-guidance-library-500-v1.mjs b/tools/prototype/verify-guidance-library-500-v1.mjs
+index fcbaa77..df341d6 100644
+--- a/tools/prototype/verify-guidance-library-500-v1.mjs
++++ b/tools/prototype/verify-guidance-library-500-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-incident-action-hub-v1.mjs b/tools/prototype/verify-incident-action-hub-v1.mjs
+index 7b1003c..044ce87 100644
+--- a/tools/prototype/verify-incident-action-hub-v1.mjs
++++ b/tools/prototype/verify-incident-action-hub-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-incident-evidence-pack-v1.mjs b/tools/prototype/verify-incident-evidence-pack-v1.mjs
+index bedf91a..d4707c0 100644
+--- a/tools/prototype/verify-incident-evidence-pack-v1.mjs
++++ b/tools/prototype/verify-incident-evidence-pack-v1.mjs
+@@ -6,6 +6,18 @@ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-official-legal-aid-finder-v1.mjs b/tools/prototype/verify-official-legal-aid-finder-v1.mjs
+index ba30d99..a5daf88 100644
+--- a/tools/prototype/verify-official-legal-aid-finder-v1.mjs
++++ b/tools/prototype/verify-official-legal-aid-finder-v1.mjs
+@@ -6,6 +6,18 @@ import { fileURLToPath } from "node:url";
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+ const JAVA_ROOT = "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-offline-voice-query-lab-v1.mjs b/tools/prototype/verify-offline-voice-query-lab-v1.mjs
+index 95ef024..aec0c39 100644
+--- a/tools/prototype/verify-offline-voice-query-lab-v1.mjs
++++ b/tools/prototype/verify-offline-voice-query-lab-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-private-demo-lane.mjs b/tools/prototype/verify-private-demo-lane.mjs
+index 4aafff7..6a52602 100644
+--- a/tools/prototype/verify-private-demo-lane.mjs
++++ b/tools/prototype/verify-private-demo-lane.mjs
+@@ -80,12 +80,16 @@ const PRIVATE_NOTEBOOK_BRANCHES = Object.freeze([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const VISIBLE_AUDIO_CONTINUITY_BRANCHES = new Set([
+   "feature/visible-audio-continuity-v1",
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "apps/android/build.gradle.kts",
+@@ -107,6 +111,7 @@ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "docs/product/FOREGROUND_INCIDENT_CAPTURE_V1.md",
+   "docs/product/VISIBLE_AUDIO_CONTINUITY_V1.md",
+   "docs/product/SAVED_INCIDENT_MEDIA_REVIEW_V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
+   "docs/product/use-case-catalogue-v1.json",
+   "docs/product/use-case-coverage-source.json",
+   "tools/product/generate-use-case-coverage.mjs",
+@@ -130,9 +135,11 @@ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "tools/prototype/verify-foreground-incident-capture-v1.mjs",
+   "tools/prototype/verify-visible-audio-continuity-v1.mjs",
+   "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
+   "tools/prototype/run-whole-apk-emulator-regression.mjs",
+   "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
+   "compliance/approvals/VISIBLE-LOCAL-AUDIO-LAB-001.md",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
+   "tools/prototype/verify-proto-act-001.mjs",
+   "tools/prototype/verify-solo-d0-lane.mjs",
+   "tools/wave0/verify-wave0.mjs",
+@@ -168,6 +175,8 @@ const AUDIO_LAB_BRANCHES = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const AUDIO_LAB_ADDITIONAL_PATHS = Object.freeze([
+   "qa/evidence/VISIBLE-LOCAL-AUDIO-LAB-001/adr-successor-hashes.json",
+diff --git a/tools/prototype/verify-private-incident-notebook-v1.mjs b/tools/prototype/verify-private-incident-notebook-v1.mjs
+index d841b69..5e97abd 100644
+--- a/tools/prototype/verify-private-incident-notebook-v1.mjs
++++ b/tools/prototype/verify-private-incident-notebook-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-proto-act-001.mjs b/tools/prototype/verify-proto-act-001.mjs
+index b8c57ec..e141b66 100644
+--- a/tools/prototype/verify-proto-act-001.mjs
++++ b/tools/prototype/verify-proto-act-001.mjs
+@@ -104,8 +104,16 @@ const SAVED_MEDIA_REVIEW_BRANCH =
+   "feature/saved-incident-media-review-v1";
+ const SAVED_MEDIA_REVIEW_SIMULATED_MAIN =
+   "simulated/saved-incident-media-review-v1-main";
++const VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH =
++  "feature/visible-video-capture-review-v1";
++const VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN =
++  "simulated/visible-video-capture-review-v1-main";
+ VISIBLE_AUDIO_CONTINUITY_BRANCHES.add(SAVED_MEDIA_REVIEW_BRANCH);
+ VISIBLE_AUDIO_CONTINUITY_BRANCHES.add(SAVED_MEDIA_REVIEW_SIMULATED_MAIN);
++VISIBLE_AUDIO_CONTINUITY_BRANCHES.add(VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH);
++VISIBLE_AUDIO_CONTINUITY_BRANCHES.add(
++  VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN,
++);
+ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "apps/android/build.gradle.kts",
+   "apps/android/src/main/AndroidManifest.xml",
+@@ -126,6 +134,7 @@ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "docs/product/FOREGROUND_INCIDENT_CAPTURE_V1.md",
+   "docs/product/VISIBLE_AUDIO_CONTINUITY_V1.md",
+   "docs/product/SAVED_INCIDENT_MEDIA_REVIEW_V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
+   "docs/product/use-case-catalogue-v1.json",
+   "docs/product/use-case-coverage-source.json",
+   "tools/product/generate-use-case-coverage.mjs",
+@@ -149,9 +158,11 @@ const PRIVATE_NOTEBOOK_PATHS = Object.freeze([
+   "tools/prototype/verify-foreground-incident-capture-v1.mjs",
+   "tools/prototype/verify-visible-audio-continuity-v1.mjs",
+   "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
+   "tools/prototype/run-whole-apk-emulator-regression.mjs",
+   "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
+   "compliance/approvals/VISIBLE-LOCAL-AUDIO-LAB-001.md",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
+   "tools/prototype/verify-proto-act-001.mjs",
+   "tools/prototype/verify-solo-d0-lane.mjs",
+   "tools/wave0/verify-wave0.mjs",
+@@ -423,6 +434,8 @@ function expectedEnablementStates(branch, isMain, simulated, activityCount) {
+     branch === VISIBLE_AUDIO_CONTINUITY_SIMULATED_MAIN ||
+     branch === SAVED_MEDIA_REVIEW_BRANCH ||
+     branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN ||
++    branch === VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH ||
++    branch === VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN ||
+     ACTIVITY_BRANCHES.includes(branch) ||
+     branch === REPAIR_BRANCH ||
+     isMain ||
+@@ -813,7 +826,9 @@ function validateActivityRecord(state, context) {
+     context.branch === VISIBLE_AUDIO_CONTINUITY_BRANCH ||
+     context.branch === VISIBLE_AUDIO_CONTINUITY_SIMULATED_MAIN ||
+     context.branch === SAVED_MEDIA_REVIEW_BRANCH ||
+-    context.branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN
++    context.branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN ||
++    context.branch === VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH ||
++    context.branch === VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN
+   ) {
+     check(
+       ["in_progress", "done_evidenced", "blocked"].includes(record.status),
+@@ -862,7 +877,8 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+       build.includes('versionName = "0.17.0-incident-evidence-pack"') ||
+       build.includes('versionName = "0.18.0-foreground-incident-capture"') ||
+       build.includes('versionName = "0.19.0-visible-audio-continuity"') ||
+-      build.includes('versionName = "0.20.0-saved-incident-media-review"'));
++      build.includes('versionName = "0.20.0-saved-incident-media-review"') ||
++      build.includes('versionName = "0.21.0-visible-video-capture-review"'));
+   check(!files.includes("apps/android/.gitkeep"), "activity retained .gitkeep");
+   const allowed = (file) =>
+     file === "apps/android/build.gradle.kts" ||
+@@ -898,7 +914,11 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+     path.join(ROOT, "apps/android/src/main/AndroidManifest.xml"),
+     "utf8",
+   );
++  const visibleVideoCaptureReview =
++    privateDemoActive &&
++    build.includes('versionName = "0.21.0-visible-video-capture-review"');
+   const savedMediaReview =
++    visibleVideoCaptureReview ||
+     privateDemoActive &&
+     build.includes('versionName = "0.20.0-saved-incident-media-review"');
+   const visibleAudioContinuity =
+@@ -955,7 +975,14 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+     (privateDemoActive && build.includes('versionName = "0.6.0-audio-lab"'));
+   const permissions = [...manifest.matchAll(/<uses-permission\b/gu)];
+   check(
+-    visibleAudioContinuity
++    visibleVideoCaptureReview
++      ? permissions.length === 5 &&
++        manifest.includes('android.permission.CAMERA') &&
++        manifest.includes('android.permission.RECORD_AUDIO') &&
++        manifest.includes('android.permission.POST_NOTIFICATIONS') &&
++        manifest.includes('android.permission.FOREGROUND_SERVICE"') &&
++        manifest.includes('android.permission.FOREGROUND_SERVICE_MICROPHONE')
++      : visibleAudioContinuity
+       ? permissions.length === 4 &&
+         manifest.includes('android.permission.RECORD_AUDIO') &&
+         manifest.includes('android.permission.POST_NOTIFICATIONS') &&
+@@ -973,6 +1000,7 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+         manifest.includes('android:name=".ForegroundAudioCaptureService"') &&
+         manifest.includes('android:exported="false"') &&
+         manifest.includes('android:foregroundServiceType="microphone"') &&
++        !manifest.includes('android:foregroundServiceType="camera"') &&
+         !/<(?:receiver|provider)\b/gu.test(manifest)
+       : !/<(?:service|receiver|provider)\b/gu.test(manifest)) &&
+       !/android:scheme=|android:host=/gu.test(manifest),
+@@ -1013,6 +1041,7 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+       'versionName = "0.18.0-foreground-incident-capture"',
+       'versionName = "0.19.0-visible-audio-continuity"',
+       'versionName = "0.20.0-saved-incident-media-review"',
++      'versionName = "0.21.0-visible-video-capture-review"',
+     ].some((version) =>
+       fs
+         .readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8")
+@@ -1021,7 +1050,9 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+   check(!/\b(?:androidx|kotlin|compose|material3?|okhttp|retrofit|room|hilt)\b/iu.test(allText), "prohibited application dependency");
+   check(!/\b(?:URL|HttpURLConnection|Socket|WebView|ConnectivityManager)\b/gu.test(allText), "network-capable API");
+   check(
+-    foregroundCapture
++    visibleVideoCaptureReview
++      ? !/\b(?:LocationManager|SmsManager|TelephonyManager)\b/gu.test(javaText)
++      : foregroundCapture
+       ? !/\b(?:Camera|CameraManager|CameraDevice|CameraCaptureSession|ImageReader|AudioRecord|LocationManager|SmsManager|TelephonyManager)\b/gu.test(javaText)
+       : audioLab
+       ? !/\b(?:Camera|AudioRecord|LocationManager|SmsManager|TelephonyManager)\b/gu.test(allText)
+@@ -1136,7 +1167,9 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+     'buildToolsVersion = "36.0.0"',
+     "minSdk = 26",
+     "targetSdk = 36",
+-    savedMediaReview
++    visibleVideoCaptureReview
++      ? "versionCode = 23"
++      : savedMediaReview
+       ? "versionCode = 22"
+       : visibleAudioContinuity
+       ? "versionCode = 21"
+@@ -1178,7 +1211,9 @@ function validateAndroidSource(activityState, privateDemoActive = false) {
+         ? "versionCode = 2"
+         : "versionCode = 1",
+     privateDemoActive
+-      ? savedMediaReview
++      ? visibleVideoCaptureReview
++        ? 'versionName = "0.21.0-visible-video-capture-review"'
++        : savedMediaReview
+         ? 'versionName = "0.20.0-saved-incident-media-review"'
+         : visibleAudioContinuity
+         ? 'versionName = "0.19.0-visible-audio-continuity"'
+@@ -1280,6 +1315,8 @@ function validateRepository(context, requireClean) {
+       branch === VISIBLE_AUDIO_CONTINUITY_SIMULATED_MAIN ||
+       branch === SAVED_MEDIA_REVIEW_BRANCH ||
+       branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN ||
++      branch === VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH ||
++      branch === VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN ||
+       ACTIVITY_BRANCHES.includes(branch) ||
+       branch === REPAIR_BRANCH,
+     `arbitrary branch: ${branch}`,
+@@ -1346,7 +1383,9 @@ function validateRepository(context, requireClean) {
+           branch === VISIBLE_AUDIO_CONTINUITY_BRANCH ||
+           branch === VISIBLE_AUDIO_CONTINUITY_SIMULATED_MAIN ||
+           branch === SAVED_MEDIA_REVIEW_BRANCH ||
+-          branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN
++          branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN ||
++          branch === VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCH ||
++          branch === VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN
+         ? [
+             ...PRIVATE_NOTEBOOK_PATHS,
+             ...AUDIO_LAB_ADDITIONAL_PATHS,
+@@ -1481,7 +1520,8 @@ function contextFromGit() {
+       branch === INCIDENT_EVIDENCE_PACK_SIMULATED_MAIN ||
+       branch === FOREGROUND_CAPTURE_SIMULATED_MAIN ||
+       branch === VISIBLE_AUDIO_CONTINUITY_SIMULATED_MAIN ||
+-      branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN,
++      branch === SAVED_MEDIA_REVIEW_SIMULATED_MAIN ||
++      branch === VISIBLE_VIDEO_CAPTURE_REVIEW_SIMULATED_MAIN,
+   };
+ }
+ 
+diff --git a/tools/prototype/verify-quick-access-stress-ux-v1.mjs b/tools/prototype/verify-quick-access-stress-ux-v1.mjs
+index 0d721c5..df1af56 100644
+--- a/tools/prototype/verify-quick-access-stress-ux-v1.mjs
++++ b/tools/prototype/verify-quick-access-stress-ux-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-rapid-situation-navigator-v1.mjs b/tools/prototype/verify-rapid-situation-navigator-v1.mjs
+index b2d9a0a..ab245de 100644
+--- a/tools/prototype/verify-rapid-situation-navigator-v1.mjs
++++ b/tools/prototype/verify-rapid-situation-navigator-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-saved-incident-media-review-v1.mjs b/tools/prototype/verify-saved-incident-media-review-v1.mjs
+index 0e37348..c92322f 100644
+--- a/tools/prototype/verify-saved-incident-media-review-v1.mjs
++++ b/tools/prototype/verify-saved-incident-media-review-v1.mjs
+@@ -1,9 +1,25 @@
+-import { spawnSync } from "node:child_process";
++import { execFileSync, spawnSync } from "node:child_process";
+ import { readFileSync } from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const currentBuild = readFileSync(
++  path.join(ROOT, "apps/android/build.gradle.kts"),
++  "utf8",
++);
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ const BASE_REF = "0bb2995f7fc8053e3e61b6768f8b171f15faf710";
+ const VERSION_NAME = "0.20.0-saved-incident-media-review";
+ const FEATURE_BRANCH = "feature/saved-incident-media-review-v1";
+diff --git a/tools/prototype/verify-solo-d0-lane.mjs b/tools/prototype/verify-solo-d0-lane.mjs
+index 78e3e8d..f3b6d65 100644
+--- a/tools/prototype/verify-solo-d0-lane.mjs
++++ b/tools/prototype/verify-solo-d0-lane.mjs
+@@ -151,12 +151,16 @@ const PRIVATE_NOTEBOOK_BRANCHES = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const VISIBLE_AUDIO_CONTINUITY_BRANCHES = new Set([
+   "feature/visible-audio-continuity-v1",
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const PRIVATE_NOTEBOOK_PATHS = [
+   "apps/android/build.gradle.kts",
+@@ -178,6 +182,7 @@ const PRIVATE_NOTEBOOK_PATHS = [
+   "docs/product/FOREGROUND_INCIDENT_CAPTURE_V1.md",
+   "docs/product/VISIBLE_AUDIO_CONTINUITY_V1.md",
+   "docs/product/SAVED_INCIDENT_MEDIA_REVIEW_V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
+   "docs/product/use-case-catalogue-v1.json",
+   "docs/product/use-case-coverage-source.json",
+   "tools/product/generate-use-case-coverage.mjs",
+@@ -201,9 +206,11 @@ const PRIVATE_NOTEBOOK_PATHS = [
+   "tools/prototype/verify-foreground-incident-capture-v1.mjs",
+   "tools/prototype/verify-visible-audio-continuity-v1.mjs",
+   "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
+   "tools/prototype/run-whole-apk-emulator-regression.mjs",
+   "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
+   "compliance/approvals/VISIBLE-LOCAL-AUDIO-LAB-001.md",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
+   "tools/prototype/verify-proto-act-001.mjs",
+   "tools/prototype/verify-solo-d0-lane.mjs",
+   "tools/wave0/verify-wave0.mjs",
+@@ -239,6 +246,8 @@ const AUDIO_LAB_BRANCHES = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const AUDIO_LAB_ADDITIONAL_PATHS = [
+   "qa/evidence/VISIBLE-LOCAL-AUDIO-LAB-001/adr-successor-hashes.json",
+@@ -934,12 +943,24 @@ function validateLive({ requireClean, hosted, requireActive }) {
+     json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
+     json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
+     json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
++  const visibleVideoCaptureReviewOnMain =
++    currentBranch === "main" &&
++    text("apps/android/build.gradle.kts").includes("versionCode = 23") &&
++    text("apps/android/build.gradle.kts").includes(
++      'versionName = "0.21.0-visible-video-capture-review"',
++    ) &&
++    json("docs/product/use-case-coverage-source.json").schema_version === 2 &&
++    json("docs/product/use-case-coverage-source.json").cards.length === 108 &&
++    json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
++    json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
++    json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
+   const coverageAssetOnMain =
+     guidanceLibrary500OnMain ||
+     incidentEvidencePackOnMain ||
+     foregroundCaptureOnMain ||
+     visibleAudioContinuityOnMain ||
+     savedMediaReviewOnMain ||
++    visibleVideoCaptureReviewOnMain ||
+     (currentBranch === "main" &&
+     ((text("apps/android/build.gradle.kts").includes("versionCode = 13") &&
+       text("apps/android/build.gradle.kts").includes(
+diff --git a/tools/prototype/verify-universal-situation-finder-v1.mjs b/tools/prototype/verify-universal-situation-finder-v1.mjs
+index 364a44d..d88b846 100644
+--- a/tools/prototype/verify-universal-situation-finder-v1.mjs
++++ b/tools/prototype/verify-universal-situation-finder-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-use-case-coverage-scale-v1.mjs b/tools/prototype/verify-use-case-coverage-scale-v1.mjs
+index 44591a1..a1ab5f7 100644
+--- a/tools/prototype/verify-use-case-coverage-scale-v1.mjs
++++ b/tools/prototype/verify-use-case-coverage-scale-v1.mjs
+@@ -6,6 +6,18 @@ import { fileURLToPath } from "node:url";
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+ const currentBuild = readFileSync(path.join(ROOT, "apps/android/build.gradle.kts"), "utf8");
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-visible-audio-continuity-v1.mjs b/tools/prototype/verify-visible-audio-continuity-v1.mjs
+index 8714a0b..2cc0c6c 100644
+--- a/tools/prototype/verify-visible-audio-continuity-v1.mjs
++++ b/tools/prototype/verify-visible-audio-continuity-v1.mjs
+@@ -8,6 +8,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-visible-local-audio-lab-v1.mjs b/tools/prototype/verify-visible-local-audio-lab-v1.mjs
+index 773b555..92c5767 100644
+--- a/tools/prototype/verify-visible-local-audio-lab-v1.mjs
++++ b/tools/prototype/verify-visible-local-audio-lab-v1.mjs
+@@ -9,6 +9,18 @@ const currentBuild = readFileSync(
+   path.join(ROOT, "apps/android/build.gradle.kts"),
+   "utf8",
+ );
++if (
++  currentBuild.includes('versionName = "0.21.0-visible-video-capture-review"') &&
++  process.env.NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY !== "1"
++) {
++  process.stdout.write(execFileSync(
++    process.execPath,
++    [path.join(ROOT, "tools/prototype/verify-visible-video-capture-review-v1.mjs"), ...process.argv.slice(2)],
++    { cwd: ROOT, encoding: "utf8", env: process.env },
++  ));
++  process.exit(0);
++}
++
+ if (
+   currentBuild.includes('versionName = "0.20.0-saved-incident-media-review"') &&
+   process.env.NYAYA_VERIFY_SAVED_MEDIA_REVIEW_BASE_ONLY !== "1"
+diff --git a/tools/prototype/verify-visible-video-capture-review-v1.mjs b/tools/prototype/verify-visible-video-capture-review-v1.mjs
+new file mode 100644
+index 0000000..7153420
+--- /dev/null
++++ b/tools/prototype/verify-visible-video-capture-review-v1.mjs
+@@ -0,0 +1,1390 @@
++import { spawnSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
++const BASE_REF = "d2b94b121eda1dac6fcac7751d5a2e6e060121e4";
++const VERSION_NAME = "0.21.0-visible-video-capture-review";
++const FEATURE_BRANCH = "feature/visible-video-capture-review-v1";
++const SIMULATED_MAIN_BRANCH = "simulated/visible-video-capture-review-v1-main";
++const RECURSION_GUARD = "NYAYA_VERIFY_VISIBLE_VIDEO_CAPTURE_REVIEW_BASE_ONLY";
++const JAVA_ROOT = "apps/android/src/main/java/org/nyayasaathi/prototype/solod0";
++const FOCUSED_VERIFIER = "tools/prototype/verify-visible-video-capture-review-v1.mjs";
++
++const WRAPPERS = Object.freeze([
++  "tools/prototype/verify-core-interaction-coverage-v1.mjs",
++  "tools/prototype/verify-coverage-expansion-v1.mjs",
++  "tools/prototype/verify-demo-act-001.mjs",
++  "tools/prototype/verify-emergency-contact-alert-v1.mjs",
++  "tools/prototype/verify-encounter-mode-v1.mjs",
++  "tools/prototype/verify-expanded-rapid-routes-v1.mjs",
++  "tools/prototype/verify-foreground-incident-capture-v1.mjs",
++  "tools/prototype/verify-guidance-library-500-v1.mjs",
++  "tools/prototype/verify-incident-action-hub-v1.mjs",
++  "tools/prototype/verify-incident-evidence-pack-v1.mjs",
++  "tools/prototype/verify-official-legal-aid-finder-v1.mjs",
++  "tools/prototype/verify-offline-voice-query-lab-v1.mjs",
++  "tools/prototype/verify-private-incident-notebook-v1.mjs",
++  "tools/prototype/verify-quick-access-stress-ux-v1.mjs",
++  "tools/prototype/verify-rapid-situation-navigator-v1.mjs",
++  "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-universal-situation-finder-v1.mjs",
++  "tools/prototype/verify-use-case-coverage-scale-v1.mjs",
++  "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
++  "tools/prototype/verify-visible-audio-continuity-v1.mjs",
++]);
++
++const LIFECYCLE = Object.freeze({
++  adr: "tools/adr/verify-adrs.mjs",
++  compliance: "tools/compliance/verify-compliance.mjs",
++  fnd001: "tools/fnd/verify-fnd001.mjs",
++  fnd002: "tools/fnd/verify-fnd002.mjs",
++  privateDemo: "tools/prototype/verify-private-demo-lane.mjs",
++  proto: "tools/prototype/verify-proto-act-001.mjs",
++  requirements: "tools/qa/verify-requirements.mjs",
++  soloD0: "tools/prototype/verify-solo-d0-lane.mjs",
++  wave0: "tools/wave0/verify-wave0.mjs",
++});
++
++const SLICE_PATHS = Object.freeze([
++  "apps/android/build.gradle.kts",
++  "apps/android/src/main/AndroidManifest.xml",
++  `${JAVA_ROOT}/EncryptedIncidentAttachmentStore.java`,
++  `${JAVA_ROOT}/IncidentAttachment.java`,
++  `${JAVA_ROOT}/IncidentPackActivity.java`,
++  `${JAVA_ROOT}/IncidentPackExporter.java`,
++  `${JAVA_ROOT}/IncidentMediaReviewSession.java`,
++  `${JAVA_ROOT}/IncidentVideoCaptureTempStore.java`,
++  `${JAVA_ROOT}/NotebookActivity.java`,
++  `${JAVA_ROOT}/VisibleVideoCaptureActivity.java`,
++  "apps/android/src/main/res/layout/activity_incident_pack.xml",
++  "apps/android/src/main/res/layout/activity_visible_video_capture.xml",
++  "apps/android/src/main/res/values-hi/strings.xml",
++  "apps/android/src/main/res/values/strings.xml",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
++  "tools/prototype/run-whole-apk-emulator-regression.mjs",
++  FOCUSED_VERIFIER,
++]);
++
++const ALLOWED_PATHS = Object.freeze(
++  [...SLICE_PATHS, ...WRAPPERS, ...Object.values(LIFECYCLE)].sort(),
++);
++if (ALLOWED_PATHS.length !== 47 || new Set(ALLOWED_PATHS).size !== 47) {
++  throw new Error("visible-video changed-path contract must contain exactly 47 unique paths");
++}
++const PRESERVED = Object.freeze([
++  ".github/workflows",
++  "apps/android/src/main/assets/coverage-scale-cards.json",
++  "apps/android/src/main/assets/private-demo-content.json",
++  "build.gradle.kts",
++  "docs/product/use-case-catalogue-v1.json",
++  "docs/product/use-case-coverage-source.json",
++  "gradle.properties",
++  "settings.gradle.kts",
++]);
++const EXACT_PERMISSIONS = Object.freeze([
++  "android.permission.CAMERA",
++  "android.permission.FOREGROUND_SERVICE",
++  "android.permission.FOREGROUND_SERVICE_MICROPHONE",
++  "android.permission.POST_NOTIFICATIONS",
++  "android.permission.RECORD_AUDIO",
++]);
++const JOURNEYS = Object.freeze([
++  "launch_english",
++  "finder_generated_card",
++  "finder_safe_fallback",
++  "coverage_explorer_tail_card",
++  "prepare_and_rapid_routes",
++  "notebook_persistence",
++  "incident_evidence_pack",
++  "foreground_incident_capture",
++  "visible_audio_continuity",
++  "saved_incident_media_review",
++  "visible_video_capture_review",
++  "trusted_alert_manual",
++  "legal_aid",
++  "audio_permission_denial",
++  "voice_typed_fallback",
++  "emergency_dialer",
++  "hindi_surfaces",
++  "large_text_and_rotation",
++  "delete_everything",
++  "uninstall_removes_data",
++]);
++
++let assertions = 0;
++let positiveCases = 0;
++let negativeCases = 0;
++let mutationCases = 0;
++
++function check(condition, message) {
++  assertions += 1;
++  if (!condition) throw new Error(message);
++}
++
++function git(args, settings = {}) {
++  const result = spawnSync("git", args, {
++    cwd: ROOT,
++    encoding: "utf8",
++    windowsHide: true,
++    ...settings,
++  });
++  if (result.status !== 0) throw new Error(result.stderr.trim() || `git ${args.join(" ")} failed`);
++  return result.stdout.trim();
++}
++
++function gitSucceeds(args) {
++  return spawnSync("git", args, { cwd: ROOT, windowsHide: true }).status === 0;
++}
++
++function read(relative) {
++  return readFileSync(path.join(ROOT, relative), "utf8");
++}
++
++function baseRead(relative) {
++  return git(["show", `${BASE_REF}:${relative}`]);
++}
++
++function changedPaths() {
++  const tracked = git(["diff", "--name-only", BASE_REF, "--"])
++    .split(/\r?\n/u).filter(Boolean);
++  const untracked = git(["ls-files", "--others", "--exclude-standard"])
++    .split(/\r?\n/u).filter(Boolean);
++  return [...new Set([...tracked, ...untracked])].sort();
++}
++
++function declaredJourneys(source) {
++  const start = source.indexOf("const REQUIRED_JOURNEYS = Object.freeze([");
++  const end = source.indexOf("]);", start);
++  if (start < 0 || end < 0) return [];
++  return [...source.slice(start, end).matchAll(/^\s+"([a-z0-9_]+)",$/gmu)]
++    .map((match) => match[1]);
++}
++
++function executedJourneys(source) {
++  return [...source.matchAll(/await journey\("([a-z0-9_]+)"/gu)]
++    .map((match) => match[1]);
++}
++
++function stringNames(source) {
++  return new Set(
++    [...source.matchAll(/<string\s+name="([a-z0-9_]+)"/gu)]
++      .map((match) => match[1]),
++  );
++}
++
++function stringValue(source, name) {
++  const escaped = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
++  return source.match(
++    new RegExp(`<string\\s+name="${escaped}">([\\s\\S]*?)<\\/string>`, "u"),
++  )?.[1] ?? "";
++}
++
++function xmlElementById(source, id) {
++  const escaped = id.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
++  return source.match(
++    new RegExp(`<[A-Za-z0-9.]+\\b[^>]*android:id="@\\+id/${escaped}"[^>]*>`, "u"),
++  )?.[0] ?? "";
++}
++
++function model() {
++  return {
++    branch: git(["branch", "--show-current"]),
++    head: git(["rev-parse", "HEAD"]),
++    originMain: git(["rev-parse", "origin/main"]),
++    baseAncestor: gitSucceeds(["merge-base", "--is-ancestor", BASE_REF, "HEAD"]),
++    changed: changedPaths(),
++    preservedUnchanged: gitSucceeds(["diff", "--quiet", BASE_REF, "--", ...PRESERVED]),
++    build: read("apps/android/build.gradle.kts"),
++    baseBuild: baseRead("apps/android/build.gradle.kts"),
++    manifest: read("apps/android/src/main/AndroidManifest.xml"),
++    baseManifest: baseRead("apps/android/src/main/AndroidManifest.xml"),
++    attachment: read(`${JAVA_ROOT}/IncidentAttachment.java`),
++    store: read(`${JAVA_ROOT}/EncryptedIncidentAttachmentStore.java`),
++    service: read(`${JAVA_ROOT}/ForegroundAudioCaptureService.java`),
++    session: read(`${JAVA_ROOT}/IncidentMediaReviewSession.java`),
++    activity: read(`${JAVA_ROOT}/IncidentPackActivity.java`),
++    exporter: read(`${JAVA_ROOT}/IncidentPackExporter.java`),
++    captureTemp: read(`${JAVA_ROOT}/IncidentVideoCaptureTempStore.java`),
++    captureActivity: read(`${JAVA_ROOT}/VisibleVideoCaptureActivity.java`),
++    editor: read(`${JAVA_ROOT}/NoteEditorActivity.java`),
++    notebook: read(`${JAVA_ROOT}/NotebookActivity.java`),
++    activityLayout: read("apps/android/src/main/res/layout/activity_incident_pack.xml"),
++    captureLayout: read("apps/android/src/main/res/layout/activity_visible_video_capture.xml"),
++    rowLayout: read("apps/android/src/main/res/layout/item_incident_attachment.xml"),
++    english: read("apps/android/src/main/res/values/strings.xml"),
++    hindi: read("apps/android/src/main/res/values-hi/strings.xml"),
++    approval: read("compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md"),
++    product: read("docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md"),
++    runner: read("tools/prototype/run-whole-apk-emulator-regression.mjs"),
++    wrappers: Object.fromEntries(WRAPPERS.map((relative) => [relative, read(relative)])),
++    lifecycle: Object.fromEntries(
++      Object.entries(LIFECYCLE).map(([name, relative]) => [name, read(relative)]),
++    ),
++  };
++}
++
++function clone(value) {
++  return JSON.parse(JSON.stringify(value));
++}
++
++function requireTokens(source, label, tokens) {
++  for (const token of tokens) check(source.includes(token), `${label} missing: ${token}`);
++}
++
++function rejectTokens(source, label, tokens) {
++  for (const token of tokens) check(!source.includes(token), `${label} introduced: ${token}`);
++}
++
++function expectedBuild(baseBuild) {
++  return `${baseBuild}\n`
++    .replace("versionCode = 22", "versionCode = 23")
++    .replace(
++      'versionName = "0.20.0-saved-incident-media-review"',
++      `versionName = "${VERSION_NAME}"`,
++    )
++    .trimEnd();
++}
++
++function validate(value) {
++  check(
++    [FEATURE_BRANCH, SIMULATED_MAIN_BRANCH, "main"].includes(value.branch),
++    `arbitrary branch: ${value.branch}`,
++  );
++  check(value.baseAncestor, "candidate does not descend from the consolidated predecessor");
++  if (value.branch === "main") check(value.head === value.originMain, "main is not synchronized");
++  check(JSON.stringify(value.changed) === JSON.stringify(ALLOWED_PATHS), "changed-path set is not exact");
++  for (const relative of value.changed) {
++    check(!relative.startsWith("docs/spec/"), `immutable specification changed: ${relative}`);
++    check(!relative.startsWith(".github/workflows/"), `workflow changed: ${relative}`);
++    check(
++      !relative.startsWith("compliance/") ||
++        relative === "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
++      `compliance state changed: ${relative}`,
++    );
++  }
++  check(value.preservedUnchanged, "preserved predecessor content changed");
++
++  check(value.build.trimEnd() === expectedBuild(value.baseBuild), "build change is not version-only");
++  requireTokens(value.build, "build", [
++    "versionCode = 23",
++    `versionName = "${VERSION_NAME}"`,
++    "compileSdk = 36",
++    "targetSdk = 36",
++    "minSdk = 26",
++    "no_production_variant_or_release_task",
++  ]);
++  check(!/\bdependencies\s*\{/u.test(value.build), "dependency block introduced");
++
++  const permissions = [...value.manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/gu)]
++    .map((match) => match[1]).sort();
++  check(JSON.stringify(permissions) === JSON.stringify(EXACT_PERMISSIONS), "permission set is not exact");
++  const basePermissions = [...value.baseManifest.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/gu)]
++    .map((match) => match[1]).sort();
++  check(
++    JSON.stringify(basePermissions) === JSON.stringify(EXACT_PERMISSIONS.filter((name) => name !== "android.permission.CAMERA")),
++    "predecessor permission inventory changed",
++  );
++  check(
++    (value.manifest.match(/<uses-permission\s+android:name="android\.permission\.CAMERA"\s*\/>/gu) ?? []).length === 1,
++    "CAMERA is not the one exact new permission",
++  );
++  const cameraFeatures = value.manifest.match(/<uses-feature\b[^>]*android:name="android\.hardware\.camera\.any"[^>]*\/>/gu) ?? [];
++  check(cameraFeatures.length === 1, "optional camera feature declaration is not exact");
++  requireTokens(cameraFeatures[0] ?? "", "camera feature", [
++    'android:name="android.hardware.camera.any"',
++    'android:required="false"',
++  ]);
++  const videoActivities = value.manifest.match(/<activity\b[^>]*android:name="\.VisibleVideoCaptureActivity"[^>]*\/>/gu) ?? [];
++  check(videoActivities.length === 1, "visible video Activity declaration is not exact");
++  requireTokens(videoActivities[0] ?? "", "visible video Activity", [
++    'android:name=".VisibleVideoCaptureActivity"',
++    'android:exported="false"',
++  ]);
++  check(
++    (videoActivities[0]?.match(/android:exported=/gu) ?? []).length === 1 &&
++      !videoActivities[0]?.includes('android:exported="true"'),
++    "visible video Activity export boundary is not exact",
++  );
++  rejectTokens(videoActivities[0] ?? "", "visible video Activity", [
++    "android:permission=",
++    "android:process=",
++    "android:noHistory=",
++    "android:excludeFromRecents=",
++  ]);
++  const withoutVideoManifestAdditions = value.manifest
++    .replace(/\s*<uses-permission\s+android:name="android\.permission\.CAMERA"\s*\/>/u, "")
++    .replace(/\s*<uses-feature\b[^>]*android:name="android\.hardware\.camera\.any"[^>]*\/>/u, "")
++    .replace(/\s*<activity\b[^>]*android:name="\.VisibleVideoCaptureActivity"[^>]*\/>/u, "");
++  check(
++    withoutVideoManifestAdditions.replace(/>\s+</gu, "><").trim() ===
++      value.baseManifest.replace(/>\s+</gu, "><").trim(),
++    "manifest changed beyond the exact camera permission, optional feature and unexported Activity",
++  );
++  const services = [...value.manifest.matchAll(/<service\b[\s\S]*?\/>/gu)].map((match) => match[0]);
++  check(services.length === 1, "manifest service count changed");
++  requireTokens(services[0] ?? "", "service declaration", [
++    'android:name=".ForegroundAudioCaptureService"',
++    'android:exported="false"',
++    'android:foregroundServiceType="microphone"',
++    'android:stopWithTask="false"',
++  ]);
++  requireTokens(value.manifest, "manifest privacy", [
++    'android:allowBackup="false"',
++    'android:usesCleartextTraffic="false"',
++  ]);
++  rejectTokens(value.manifest, "manifest component", [
++    "android.permission.FOREGROUND_SERVICE_CAMERA",
++    'android:foregroundServiceType="camera"',
++    "<receiver",
++    "<provider",
++    "android:scheme=",
++    "android:host=",
++  ]);
++
++  requireTokens(value.attachment, "review eligibility", [
++    'static final String KIND_FOREGROUND_VIDEO_CAPTURE = "foreground_video_capture"',
++    "boolean isReviewableAudio()",
++    "KIND_AUDIO_LAB_COPY.equals(kind)",
++    "KIND_FOREGROUND_AUDIO_CAPTURE.equals(kind)",
++    '"audio/mp4".equals(mimeType)',
++    "boolean isReviewablePhoto()",
++    "KIND_FOREGROUND_PHOTO_CAPTURE.equals(kind)",
++    '"image/jpeg".equals(mimeType)',
++    "boolean isReviewableVideo()",
++    "KIND_FOREGROUND_VIDEO_CAPTURE.equals(kind)",
++    '"video/mp4".equals(mimeType)',
++    "boolean isReviewableMedia()",
++  ]);
++  const audioEligibility = value.attachment.slice(
++    value.attachment.indexOf("boolean isReviewableAudio()"),
++    value.attachment.indexOf("boolean isReviewablePhoto()"),
++  );
++  const photoEligibility = value.attachment.slice(
++    value.attachment.indexOf("boolean isReviewablePhoto()"),
++    value.attachment.indexOf("boolean isReviewableVideo()"),
++  );
++  const videoEligibility = value.attachment.slice(
++    value.attachment.indexOf("boolean isReviewableVideo()"),
++    value.attachment.indexOf("boolean isReviewableMedia()"),
++  );
++  requireTokens(audioEligibility, "audio eligibility", [
++    "KIND_AUDIO_LAB_COPY.equals(kind)",
++    "KIND_FOREGROUND_AUDIO_CAPTURE.equals(kind)",
++    '"audio/mp4".equals(mimeType)',
++  ]);
++  requireTokens(photoEligibility, "photo eligibility", [
++    "KIND_FOREGROUND_PHOTO_CAPTURE.equals(kind)",
++    '"image/jpeg".equals(mimeType)',
++  ]);
++  requireTokens(videoEligibility, "video eligibility", [
++    "KIND_FOREGROUND_VIDEO_CAPTURE.equals(kind)",
++    '"video/mp4".equals(mimeType)',
++  ]);
++  check(!audioEligibility.includes("KIND_PICKED_FILE"), "picked file became reviewable audio");
++  check(!photoEligibility.includes("KIND_PICKED_FILE"), "picked file became reviewable photo");
++  check(!videoEligibility.includes("KIND_PICKED_FILE"), "picked file became reviewable video");
++  requireTokens(value.attachment, "exact video schema projection", [
++    "KIND_FOREGROUND_VIDEO_CAPTURE.equals(value)",
++    "KIND_FOREGROUND_VIDEO_CAPTURE.equals(kind)",
++    'case "video/mp4": return ".mp4"',
++  ]);
++  requireTokens(value.attachment, "unchanged attachment schema", [
++    'value.put("id", id)',
++    'value.put("note_id", noteId)',
++    'value.put("kind", kind)',
++    'value.put("display_name", displayName)',
++    'value.put("mime_type", mimeType)',
++    'value.put("added_at_epoch_ms", addedAtEpochMs)',
++    'value.put("byte_count", byteCount)',
++    'value.put("sha256", sha256)',
++  ]);
++
++  requireTokens(value.session, "process-wide session", [
++    "private static final Object LOCK",
++    "activeSessionId",
++    "activeNoteId",
++    "activeAttachmentId",
++    "activeCameraHandoffId",
++    "cleanupFailed",
++    "playerReleaseFailed",
++    "private static String activeSessionId;",
++    "private static String activeNoteId;",
++    "private static String activeAttachmentId;",
++    "private static String activeCameraHandoffId;",
++    "private static boolean cleanupFailed;",
++    "private static boolean videoCaptureTempCleanupFailed;",
++    "private static boolean playerReleaseFailed;",
++    "static String begin(String noteId, String attachmentId)",
++    "activeSessionId != null || activeCameraHandoffId != null ||",
++    "static boolean owns(String sessionId, String noteId, String attachmentId)",
++    "static boolean finish(String sessionId, boolean cleanupConfirmed)",
++    "static String beginCameraHandoff()",
++    "static boolean finishCameraHandoff(String handoffId)",
++    "static void markPlayerReleaseFailed()",
++    "static void markVideoCaptureTempCleanupFailed()",
++    "static void confirmVideoCaptureTempCleanup()",
++    "static void confirmPlayerRelease()",
++    "if (activeSessionId == null && !playerReleaseFailed)",
++    "UUID.randomUUID().toString()",
++  ]);
++  const reviewBeginBody = value.session.slice(
++    value.session.indexOf("static String begin(String noteId, String attachmentId)"),
++    value.session.indexOf("static boolean owns(String sessionId, String noteId, String attachmentId)"),
++  );
++  check(
++    reviewBeginBody.includes(
++      "activeSessionId != null || activeCameraHandoffId != null ||",
++    ) && reviewBeginBody.includes("cleanupFailed"),
++    "review begin does not reject an existing session, camera handoff and cleanup failure",
++  );
++  check(
++    reviewBeginBody.includes("videoCaptureTempCleanupFailed"),
++    "review begin does not reject an uncleared video-capture temp failure",
++  );
++  const cameraHandoffBeginBody = value.session.slice(
++    value.session.indexOf("static String beginCameraHandoff()"),
++    value.session.indexOf("static boolean ownsCameraHandoff("),
++  );
++  check(
++    cameraHandoffBeginBody.includes("videoCaptureTempCleanupFailed"),
++    "camera handoff does not reject an uncleared video-capture temp failure",
++  );
++  const ordinaryCleanupConfirmation = value.session.slice(
++    value.session.indexOf("static void confirmCleanup()"),
++    value.session.indexOf("private static void requireUuid("),
++  );
++  check(
++    !ordinaryCleanupConfirmation.includes("videoCaptureTempCleanupFailed = false"),
++    "ordinary saved-review cleanup can clear a video-capture temp failure",
++  );
++  check(
++    [...value.session.matchAll(/videoCaptureTempCleanupFailed = false/gu)].length === 1,
++    "video-capture temp failure does not have one distinct clear operation",
++  );
++
++  requireTokens(value.store, "authenticated review store", [
++    "File decryptAudioForReview(",
++    "File decryptVideoForReview(",
++    "byte[] readPhotoForReview(",
++    "requested.isReviewableAudio()",
++    "requested.isReviewableVideo()",
++    "requested.isReviewablePhoto()",
++    "IncidentMediaReviewSession.owns(",
++    "!sameMetadata(indexed, requested)",
++    "writeDecryptedLocked(requested, output)",
++    "decryptVerified(indexed, source, new DiscardOutputStream())",
++    "source.length() != sealedBytes",
++    "source.lastModified() != sealedModifiedAt",
++    "decryptVerified(indexed, source, output)",
++    "pending.length() != requested.byteCount",
++    "output.getFD().sync()",
++    "Os.rename(pending.getAbsolutePath(), target.getAbsolutePath())",
++    "context.getCacheDir().getCanonicalFile()",
++    "REVIEW_PREFIX",
++    "REVIEW_PENDING_SUFFIX",
++    'private static final String REVIEW_PREFIX = "incident-pack-review-"',
++    'private static final String REVIEW_SUFFIX = ".m4a"',
++    'private static final String REVIEW_PENDING_SUFFIX = ".m4a.pending"',
++    '".mp4"',
++    '".mp4.pending"',
++    "private File reviewFile(String sessionId) throws StoreException",
++    "purgeAbandonedReviewPlaintextLocked()",
++    "private void purgeAbandonedReviewPlaintextLocked() throws StoreException",
++    "IncidentMediaReviewSession.isActiveSessionId(sessionId)",
++    "requireReviewCleanupForDeletionLocked()",
++    "FixedPlaintextOutput",
++    "FixedPlaintextOutput output = new FixedPlaintextOutput(",
++    "length > source.length - sourceOffset",
++    "length > value.length - offset",
++    "Arrays.fill(value, (byte) 0)",
++  ]);
++  rejectTokens(value.store, "review storage", ["getExternal", "MediaStore", "FileProvider", "content://"]);
++  const audioReviewBody = value.store.slice(
++    value.store.indexOf("File decryptAudioForReview("),
++    value.store.indexOf("byte[] readPhotoForReview("),
++  );
++  requireTokens(audioReviewBody, "audio review transaction", [
++    "IncidentMediaReviewSession.owns(",
++    "pending.length() != requested.byteCount",
++    "output.getFD().sync()",
++    "Os.rename(pending.getAbsolutePath(), target.getAbsolutePath())",
++    "deleteConfirmed(pending) && deleteConfirmed(target)",
++  ]);
++  const photoReviewBody = value.store.slice(
++    value.store.indexOf("byte[] readPhotoForReview("),
++    value.store.indexOf("void purgeAbandonedReviewPlaintext()"),
++  );
++  requireTokens(photoReviewBody, "photo review transaction", [
++    "IncidentMediaReviewSession.owns(",
++    "FixedPlaintextOutput output = new FixedPlaintextOutput(",
++    "writeDecryptedLocked(requested, output)",
++  ]);
++  const videoReviewStart = value.store.indexOf("File decryptVideoForReview(");
++  const videoReviewEnd = value.store.indexOf("byte[] readPhotoForReview(", videoReviewStart);
++  check(videoReviewStart >= 0 && videoReviewEnd > videoReviewStart, "video review transaction is not bounded");
++  const videoReviewBody = value.store.slice(videoReviewStart, videoReviewEnd);
++  requireTokens(videoReviewBody, "video review transaction", [
++    "requested.isReviewableVideo()",
++    "IncidentMediaReviewSession.owns(",
++    "writeDecryptedLocked(requested, output)",
++    "pending.length() != requested.byteCount",
++    "output.getFD().sync()",
++    "Os.rename(pending.getAbsolutePath(), target.getAbsolutePath())",
++    "deleteConfirmed(pending) && deleteConfirmed(target)",
++  ]);
++  check(
++    videoReviewBody.includes("IncidentAttachment.MAX_BYTES") ||
++      videoReviewBody.includes("15L * 1024L * 1024L"),
++    "saved-video review lacks a fixed upper bound",
++  );
++  check(
++    value.store.indexOf("decryptVerified(indexed, source, new DiscardOutputStream())") <
++      value.store.indexOf("decryptVerified(indexed, source, output)"),
++    "plaintext pass occurs before authentication pass",
++  );
++  check(
++    [...value.store.matchAll(/requireReviewCleanupForDeletionLocked\(\)/gu)].length === 3,
++    "item and note deletion do not both require confirmed review cleanup",
++  );
++  const purgeReviewBody = value.store.slice(
++    value.store.indexOf("private void purgeAbandonedReviewPlaintextLocked() throws StoreException"),
++    value.store.indexOf("private static boolean deleteConfirmed("),
++  );
++  requireTokens(purgeReviewBody, "exact abandoned review cleanup", [
++    "REVIEW_PREFIX",
++    "REVIEW_SUFFIX",
++    "REVIEW_PENDING_SUFFIX",
++    "VIDEO_REVIEW_SUFFIX",
++    "VIDEO_REVIEW_PENDING_SUFFIX",
++    "IncidentMediaReviewSession.isActiveSessionId(sessionId)",
++    "deleteConfirmed(file)",
++  ]);
++  requireTokens(value.store, "exact saved-video review names", [
++    'private static final String VIDEO_REVIEW_SUFFIX = ".mp4"',
++    'private static final String VIDEO_REVIEW_PENDING_SUFFIX = ".mp4.pending"',
++    "videoReviewFile(String sessionId)",
++    "videoReviewPendingFile(String sessionId)",
++    "isFinalReviewFileName(String name)",
++    "reviewSessionIdFromFileName(",
++  ]);
++  requireTokens(value.store, "video capture temp deletion boundary", [
++    "private void purgeAbandonedVideoCapturePlaintextLocked() throws StoreException",
++    "new IncidentVideoCaptureTempStore(context)",
++    "captureTemp.deleteConfirmed()",
++    "IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed()",
++    "IncidentMediaReviewSession.confirmVideoCaptureTempCleanup()",
++  ]);
++  const deleteEverythingBody = value.store.slice(
++    value.store.indexOf("private void deleteEverythingLocked() throws StoreException"),
++    value.store.indexOf("private void requireReviewCleanupForDeletionLocked() throws StoreException"),
++  );
++  const deletionCleanupBody = value.store.slice(
++    value.store.indexOf("private void requireReviewCleanupForDeletionLocked() throws StoreException"),
++    value.store.indexOf("private void purgeAbandonedVideoCapturePlaintextLocked() throws StoreException"),
++  );
++  for (const [label, body] of [
++    ["delete everything", deleteEverythingBody],
++    ["item/note deletion", deletionCleanupBody],
++  ]) {
++    requireTokens(body, label, [
++      "IncidentMediaReviewSession.hasCameraHandoff()",
++      "purgeAbandonedReviewPlaintextLocked()",
++      "purgeAbandonedVideoCapturePlaintextLocked()",
++    ]);
++  }
++  check(
++    deletionCleanupBody.includes("IncidentMediaReviewSession.hasCleanupFailure()"),
++    "item/note deletion does not reject an uncleared cleanup latch",
++  );
++  const savedReviewPurgeBody = value.store.slice(
++    value.store.indexOf("private void purgeAbandonedReviewPlaintextLocked() throws StoreException"),
++    value.store.indexOf("private static boolean deleteConfirmed("),
++  );
++  check(
++    !savedReviewPurgeBody.includes("confirmVideoCaptureTempCleanup"),
++    "ordinary saved-review cache purge clears the video-capture temp latch",
++  );
++
++  requireTokens(value.service, "capture coordination", [
++    "IncidentMediaReviewSession.hasAnyActiveSession()",
++    "IncidentMediaReviewSession.hasCameraHandoff()",
++    "IncidentMediaReviewSession.hasCleanupFailure()",
++    'throw new IllegalStateException("media review or cleanup is active")',
++  ]);
++  requireTokens(value.activity, "explicit review UI", [
++    "review.setOnClickListener(ignored -> reviewAttachment(attachment))",
++    "private void reviewAttachment(IncidentAttachment attachment)",
++    "IncidentMediaReviewSession.begin(",
++    "private void prepareAudioReview(",
++    "private void preparePhotoReview(",
++    "mediaReviewPlayer.setDataSource(plaintext.getAbsolutePath())",
++    "mediaReviewPlayer.setOnCompletionListener",
++    "mediaReviewPlayer.setOnErrorListener",
++    "private void closeMediaReview(int successMessage, boolean showResult)",
++    "protected void onStop()",
++    "closeMediaReview(0, false)",
++    "protected void onDestroy()",
++    "if (mediaReviewLoading)",
++    "ioExecutor.shutdown()",
++    "ioExecutor.shutdownNow()",
++    "IncidentMediaReviewSession.markPlayerReleaseFailed()",
++    "IncidentMediaReviewSession.confirmPlayerRelease()",
++    "private void failAudioReview(String sessionId)",
++    "private static Bitmap decodeBoundedReviewPhoto(byte[] encoded)",
++    "MAX_REVIEW_SOURCE_DIMENSION = 8_192",
++    "MAX_REVIEW_SOURCE_PIXELS = 32L * 1024L * 1024L",
++    "MAX_REVIEW_DECODED_PIXELS = 4L * 1024L * 1024L",
++    "MAX_REVIEW_DECODED_EDGE = 2_048",
++    "java.util.Arrays.fill(plaintext, (byte) 0)",
++    "bitmap.recycle()",
++    "mediaReviewCloseButton.requestFocus()",
++    "requestRectangleOnScreen(",
++    "STATE_CAMERA_HANDOFF_TOKEN",
++    "IncidentMediaReviewSession.beginCameraHandoff()",
++    "IncidentMediaReviewSession.finishCameraHandoff(completedHandoff)",
++    "getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE)",
++    "R.id.incident_capture_record_video_button",
++    "VisibleVideoCaptureActivity.class",
++    '"visible_video_note_id"',
++    '"visible_video_camera_handoff_token"',
++    '"visible_video_saved_attachment_id"',
++    "R.string.visible_video_disclosure_title",
++    "R.string.visible_video_disclosure_dialog",
++    "R.string.visible_video_continue",
++    "Manifest.permission.CAMERA",
++    "Manifest.permission.RECORD_AUDIO",
++    "905",
++    "906",
++    "IncidentMediaReviewSession.beginCameraHandoff()",
++    "IncidentMediaReviewSession.finishCameraHandoff(",
++    "decryptVideoForReview(",
++    "mediaReviewVideoPlayButton.setOnClickListener(ignored ->",
++    "private void startSavedVideoPlayback()",
++    "private void stopSavedVideoPlayback(boolean completed)",
++    "private void failSavedVideoReview()",
++  ]);
++  check(
++    [...value.activity.matchAll(/reviewAttachment\(/gu)].length === 2,
++    "review is not limited to method definition and explicit row click",
++  );
++  const audioCompletion = value.activity.slice(
++    value.activity.indexOf("private void completeAudioReview("),
++    value.activity.indexOf("private void completePhotoReview("),
++  );
++  requireTokens(audioCompletion, "audio open/play failure cleanup", [
++    "mediaReviewPlayer.setOnErrorListener",
++    "failAudioReview(sessionId);",
++  ]);
++  const audioFailure = value.activity.slice(
++    value.activity.indexOf("private void failAudioReview("),
++    value.activity.indexOf("private void completePhotoReview("),
++  );
++  requireTokens(audioFailure, "audio open/play failure cleanup", [
++    "private void failAudioReview(String sessionId)",
++    "mediaReviewLoading = false;",
++    "closeMediaReview(0, false);",
++  ]);
++  const completeVideoReview = value.activity.slice(
++    value.activity.indexOf("private void completeVideoReview("),
++    value.activity.indexOf("private void startSavedVideoPlayback()"),
++  );
++  check(
++    completeVideoReview.includes("incident_media_review_video_ready") &&
++      !completeVideoReview.includes("startSavedVideoPlayback();"),
++    "saved video does not open ready without autoplay",
++  );
++  check(
++    [...value.activity.matchAll(/startSavedVideoPlayback\(\)/gu)].length === 2,
++    "saved-video playback is not limited to its explicit Play listener",
++  );
++  requireTokens(value.editor, "note deletion coordination", [
++    "IncidentMediaReviewSession.isActiveForNote(savedNote.id)",
++    "incident_media_review_delete_blocked",
++  ]);
++  requireTokens(value.notebook, "global deletion coordination", [
++    "IncidentMediaReviewSession.hasAnyActiveSession()",
++    "IncidentMediaReviewSession.hasCameraHandoff()",
++    "incident_media_review_delete_blocked",
++  ]);
++
++  requireTokens(value.exporter, "video export provenance", [
++    "KIND_FOREGROUND_VIDEO_CAPTURE",
++    'return "APP_FOREGROUND_VIDEO_OWNER_STARTED"',
++    'value.put("capture_provenance", captureProvenance(attachment))',
++  ]);
++  check(
++    value.exporter.indexOf("KIND_FOREGROUND_VIDEO_CAPTURE") <
++      value.exporter.indexOf('return "APP_FOREGROUND_VIDEO_OWNER_STARTED"'),
++    "video provenance is not bound to the exact attachment kind",
++  );
++
++  requireTokens(value.captureTemp, "exact video temp store", [
++    "IncidentVideoCaptureTempStore",
++    "context.getApplicationContext().getNoBackupFilesDir()",
++    '"visible-video-capture-temp.mp4"',
++    "file = new File(noBackupDirectory, FILE_NAME)",
++    "getCanonicalFile()",
++    "deleteConfirmed(",
++    "static final long MAX_BYTES = 15L * 1024L * 1024L",
++    "copied > MAX_BYTES",
++    "source.length() != expected",
++  ]);
++  rejectTokens(value.captureTemp, "video temp store", [
++    "UUID.randomUUID",
++    "getCacheDir()",
++    "getExternal",
++    "MediaStore",
++    "FileProvider",
++    "content://",
++    ".pending",
++  ]);
++  check(
++    [...value.captureTemp.matchAll(/new File\(/gu)].length === 1,
++    "video temp store does not create exactly one fixed file",
++  );
++
++  requireTokens(value.captureActivity, "visible video capture state machine", [
++    "public final class VisibleVideoCaptureActivity extends Activity",
++    "WindowManager.LayoutParams.FLAG_SECURE",
++    '"visible_video_note_id"',
++    '"visible_video_camera_handoff_token"',
++    '"visible_video_saved_attachment_id"',
++    "Manifest.permission.CAMERA",
++    "Manifest.permission.RECORD_AUDIO",
++    "MediaRecorder",
++    "MediaRecorder.OutputFormat.MPEG_4",
++    "MediaRecorder.VideoEncoder.H264",
++    "MediaRecorder.AudioEncoder.AAC",
++    "setMaxDuration(",
++    "setMaxFileSize(",
++    "60_000",
++    "VIDEO_BIT_RATE = 1_500_000",
++    "VIDEO_FRAME_RATE = 30",
++    "MAX_WIDTH = 1_280",
++    "MAX_HEIGHT = 720",
++    "IncidentVideoCaptureTempStore.MAX_BYTES",
++    "IncidentVideoCaptureTempStore",
++    "KIND_FOREGROUND_VIDEO_CAPTURE",
++    '"video/mp4"',
++    "visible_video_start_button",
++    "visible_video_stop_button",
++    "visible_video_play_button",
++    "visible_video_stop_review_button",
++    "visible_video_use_button",
++    "visible_video_retake_button",
++    "visible_video_discard_button",
++    "setOnClickListener",
++    "savedInstanceState != null",
++    "IncidentMediaReviewSession.ownsCameraHandoff(handoffToken)",
++    "protected void onPause()",
++    "protected void onStop()",
++    "protected void onDestroy()",
++    "public void onConfigurationChanged(Configuration newConfig)",
++    "public void onBackPressed()",
++    "discardAndFinish()",
++  ]);
++  rejectTokens(value.captureActivity, "visible video capture implementation", [
++    "startForegroundService",
++    "startService",
++    "JobScheduler",
++    "WorkManager",
++    "AlarmManager",
++    "BOOT_COMPLETED",
++    "MediaStore",
++    "getExternal",
++    "HttpURLConnection",
++    "Socket",
++    "WebView",
++  ]);
++  requireTokens(value.captureActivity, "explicit capture controls", [
++    "startButton.setOnClickListener(ignored -> startRecording())",
++    "stopButton.setOnClickListener(ignored -> stopRecordingForReview())",
++    "playButton.setOnClickListener(ignored -> playReview())",
++    "stopReviewButton.setOnClickListener(ignored -> stopReviewPlayback(false))",
++    "useButton.setOnClickListener(ignored -> saveVideo())",
++    "retakeButton.setOnClickListener(ignored -> retake())",
++  ]);
++  check(
++    [...value.captureActivity.matchAll(/startRecording\(\)/gu)].length === 2,
++    "video capture can start outside its explicit Start listener",
++  );
++  check(
++    [...value.captureActivity.matchAll(/setAudioSource\(/gu)].length <= 1 &&
++      value.captureActivity.includes("Manifest.permission.RECORD_AUDIO"),
++    "optional sound is not permission-bound",
++  );
++  check(
++    [...value.captureActivity.matchAll(/playReview\(\)/gu)].length === 2,
++    "capture review can start without the explicit Play listener or has another trigger",
++  );
++  requireTokens(value.captureActivity, "lifecycle fail-closed cleanup", [
++    "onPause()",
++    "onStop()",
++    "onConfigurationChanged(",
++    "onBackPressed()",
++    "discardAndFinish()",
++    "confirmTempDeletion()",
++    "tempStore.deleteConfirmed()",
++    "IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed()",
++    "IncidentMediaReviewSession.confirmVideoCaptureTempCleanup()",
++  ]);
++
++  requireTokens(value.rowLayout, "row review control", [
++    'android:id="@+id/incident_pack_item_review"',
++    'android:minHeight="56dp"',
++    'android:visibility="gone"',
++  ]);
++  requireTokens(value.activityLayout, "review panel", [
++    'android:id="@+id/incident_media_review_panel"',
++    'android:visibility="gone"',
++    'android:id="@+id/incident_media_review_state"',
++    'android:accessibilityLiveRegion="assertive"',
++    'android:id="@+id/incident_media_review_image"',
++    'android:id="@+id/incident_media_review_video"',
++    'android:id="@+id/incident_media_review_video_play_button"',
++    'android:id="@+id/incident_media_review_video_stop_button"',
++    'android:id="@+id/incident_media_review_close_button"',
++    'android:minHeight="56dp"',
++  ]);
++  requireTokens(value.activityLayout, "incident-pack video entry", [
++    'android:id="@+id/incident_capture_record_video_button"',
++    'android:minHeight="56dp"',
++  ]);
++  for (const id of [
++    "incident_capture_record_video_button",
++    "incident_media_review_video_play_button",
++    "incident_media_review_video_stop_button",
++  ]) {
++    const element = xmlElementById(value.activityLayout, id);
++    check(element, `incident-pack video control missing: ${id}`);
++    check(
++      (element.match(/android:minHeight=/gu) ?? []).length === 1 &&
++        element.includes('android:minHeight="56dp"'),
++      `incident-pack video control is not exactly 56 dp: ${id}`,
++    );
++  }
++  for (const id of [
++    "visible_video_capture_root",
++    "visible_video_preview",
++    "visible_video_title",
++    "visible_video_disclosure",
++    "visible_video_state",
++    "visible_video_timer",
++    "visible_video_sound_state",
++    "visible_video_start_button",
++    "visible_video_stop_button",
++    "visible_video_play_button",
++    "visible_video_stop_review_button",
++    "visible_video_use_button",
++    "visible_video_retake_button",
++    "visible_video_discard_button",
++  ]) {
++    check(value.captureLayout.includes(`android:id="@+id/${id}"`), `capture layout ID missing: ${id}`);
++  }
++  check(
++    (value.captureLayout.match(/android:minHeight="56dp"/gu) ?? []).length >= 7,
++    "visible video controls do not retain 56 dp touch targets",
++  );
++  for (const id of [
++    "visible_video_start_button",
++    "visible_video_stop_button",
++    "visible_video_play_button",
++    "visible_video_stop_review_button",
++    "visible_video_use_button",
++    "visible_video_retake_button",
++    "visible_video_discard_button",
++  ]) {
++    const element = xmlElementById(value.captureLayout, id);
++    check(element, `capture control missing: ${id}`);
++    check(
++      (element.match(/android:minHeight=/gu) ?? []).length === 1 &&
++        element.includes('android:minHeight="56dp"'),
++      `capture control is not exactly 56 dp: ${id}`,
++    );
++  }
++  requireTokens(value.captureLayout, "capture accessibility", [
++    'android:id="@+id/visible_video_state"',
++    'android:accessibilityLiveRegion="assertive"',
++  ]);
++  const mediaStringNames = [
++    "incident_media_play_audio",
++    "incident_media_view_photo",
++    "incident_media_review_audio_named",
++    "incident_media_review_photo_named",
++    "incident_media_review_audio_title",
++    "incident_media_review_photo_title",
++    "incident_media_review_loading",
++    "incident_media_review_audio_playing",
++    "incident_media_review_photo_open",
++    "incident_media_review_stop_audio",
++    "incident_media_review_close_photo",
++    "incident_media_review_photo_description",
++    "incident_media_review_audio_stopped",
++    "incident_media_review_audio_finished",
++    "incident_media_review_photo_closed",
++    "incident_media_review_failed",
++    "incident_media_review_cleanup_failed",
++    "incident_media_review_other_active",
++    "incident_media_review_delete_blocked",
++    "incident_media_review_finishing",
++    "incident_media_review_privacy",
++    "incident_media_play_video",
++    "incident_media_review_video_named",
++    "incident_media_review_video_title",
++    "incident_media_review_video_ready",
++    "incident_media_review_video_playing",
++    "incident_media_review_video_finished",
++    "incident_media_review_video_stopped",
++    "incident_media_review_close_video",
++    "incident_media_review_video_closed",
++    "incident_media_review_play_video",
++    "incident_media_review_stop_video",
++    "incident_media_review_video_description",
++    "visible_video_record",
++    "visible_video_title",
++    "visible_video_disclosure",
++    "visible_video_disclosure_title",
++    "visible_video_disclosure_dialog",
++    "visible_video_continue",
++    "visible_video_preview_description",
++    "visible_video_opening",
++    "visible_video_sound_on",
++    "visible_video_sound_off",
++    "visible_video_start",
++    "visible_video_stop",
++    "visible_video_play",
++    "visible_video_stop_review",
++    "visible_video_use",
++    "visible_video_retake",
++    "visible_video_discard",
++    "visible_video_timer",
++    "visible_video_ready",
++    "visible_video_starting",
++    "visible_video_recording_sound",
++    "visible_video_recording_silent",
++    "visible_video_stopping",
++    "visible_video_review_ready",
++    "visible_video_review_playing",
++    "visible_video_review_finished",
++    "visible_video_review_stopped",
++    "visible_video_saving",
++    "visible_video_cleanup_failed",
++    "visible_video_retry_cleanup",
++    "visible_video_save_failed",
++    "visible_video_capture_failed",
++    "visible_video_saved",
++    "visible_video_item",
++    "visible_video_cancelled",
++    "visible_video_camera_denied",
++    "visible_video_camera_unavailable",
++  ];
++  const englishNames = stringNames(value.english);
++  const hindiNames = stringNames(value.hindi);
++  check(
++    englishNames.size === 577 && hindiNames.size === 577,
++    "English/Hindi string inventory is not the exact 577/577 successor",
++  );
++  check(
++    JSON.stringify([...englishNames].sort()) === JSON.stringify([...hindiNames].sort()),
++    "English/Hindi string names are not in exact parity",
++  );
++  for (const name of mediaStringNames) {
++    check(englishNames.has(name), `English media string missing: ${name}`);
++    check(hindiNames.has(name), `Hindi media string missing: ${name}`);
++  }
++  const visibleVideoStringNames = mediaStringNames.filter((name) =>
++    name.startsWith("visible_video_") || name.includes("review_video"),
++  );
++  for (const name of visibleVideoStringNames) {
++    check(
++      /[\u0900-\u097f]/u.test(stringValue(value.hindi, name)),
++      `Hindi video string lacks Devanagari copy: ${name}`,
++    );
++  }
++  requireTokens(value.english, "truthful English copy", [
++    "while it opens and plays",
++    "A cleanup problem blocks review and capture.",
++    "60 seconds",
++    "15 MiB",
++    "silent video",
++  ]);
++  check(/[\u0900-\u097f]/u.test(value.hindi), "Hindi resources contain no Devanagari");
++  requireTokens(value.approval, "human decision record", [
++    "Approved scope context",
++    "The exact scope recorded in [Issue #97]",
++    "add `CAMERA` as the only new permission",
++    "microphone denial produces clearly labelled silent video",
++    "MP4, maximum 60 seconds and 15 MiB",
++    "save the chosen clip into encrypted local storage",
++    "emulator-generated media or owner-controlled device aimed at a synthetic target only",
++    "no hidden, background, automatic, remote, boot or locked-screen capture",
++    "no recording-law, authenticity, continuity, capture-time, admissibility, evidence, pilot, production or release claim",
++    "Starting main: d2b94b121eda1dac6fcac7751d5a2e6e060121e4",
++    "> go",
++    "No timestamp or organisational role is inferred",
++  ]);
++  requireTokens(value.product, "product boundary", [
++    "Video never starts or plays automatically.",
++    "`CAMERA` is the only new permission.",
++    "`android.hardware.camera.any`",
++    "The camera has no service, camera foreground-service type",
++    "Recording stops automatically at 60 seconds",
++    "15 MiB",
++    "`kind=foreground_video_capture`",
++    "`mime_type=video/mp4`",
++    "`capture_provenance=APP_FOREGROUND_VIDEO_OWNER_STARTED`",
++    "`visible-video-capture-temp.mp4`",
++    "No random sibling, pending file, external",
++    "A cleanup failure blocks another capture, review or",
++    "English and Hindi provide equivalent",
++    "makes no claim about",
++    "Physical-device camera framing, microphone/video quality",
++  ]);
++  rejectTokens(
++    [value.attachment, value.store, value.activity, value.exporter, value.captureTemp, value.captureActivity].join("\n"),
++    "video slice external capability",
++    ["HttpURLConnection", "java.net.Socket", "WebView", "android.permission.INTERNET", "MediaStore", "getExternalFilesDir"],
++  );
++  rejectTokens(`${value.approval}\n${value.product}`, "decision claim", [
++    "production approved",
++    "release approved",
++    "legally admissible",
++    "court-certified",
++    "authentic evidence",
++    "recording law approved",
++  ]);
++
++  check(JSON.stringify(declaredJourneys(value.runner)) === JSON.stringify(JOURNEYS), "journey declaration is not exact");
++  check(JSON.stringify(executedJourneys(value.runner)) === JSON.stringify(JOURNEYS), "journey execution is not exact");
++  requireTokens(value.runner, "visible-video journey", [
++    "REQUIRED_JOURNEYS.length !== 20",
++    "versionCode=23",
++    `versionName=${VERSION_NAME}`,
++    'await journey("visible_video_capture_review"',
++    "VISIBLE_VIDEO_CASE:CAMERA_DENIAL_BEGIN",
++    "VISIBLE_VIDEO_CASE:SILENT_CAPTURE_BEGIN",
++    "VISIBLE_VIDEO_CASE:FOREGROUND_LIFECYCLE_CLEANUP_BEGIN",
++    "VISIBLE_VIDEO_CASE:EXPLICIT_REVIEW_AND_SAVE_BEGIN",
++    "VISIBLE_VIDEO_CASE:SAVED_PLAYBACK_EXPORT_DELETE_BEGIN",
++    "VISIBLE_VIDEO_CASE:HINDI_CONTROLS_BEGIN",
++    "VISIBLE_VIDEO_CASE:TAMPER_MISSING_FAIL_CLOSED_BEGIN",
++    "visible-video-capture-temp.mp4",
++    "incident-pack-review-",
++    "foreground_video_capture",
++    "APP_FOREGROUND_VIDEO_OWNER_STARTED",
++    "video/mp4",
++    "physical-device camera framing",
++    "visible-video sound-track runtime",
++    'videoBytes.subarray(4, 8).toString("ascii") === "ftyp"',
++    "[--stop-after <declared-journey>]",
++    "journeyEndIndex < journeyStartIndex",
++    "selectedJourneys = REQUIRED_JOURNEYS.slice(journeyStartIndex, journeyEndIndex + 1)",
++    "additionalExpectedPaths = []",
++    "[`./${audioRelative}.missing`]",
++  ]);
++
++  for (const [relative, source] of Object.entries(value.wrappers)) {
++    requireTokens(source, relative, [VERSION_NAME, RECURSION_GUARD, FOCUSED_VERIFIER]);
++  }
++  for (const [name, source] of Object.entries(value.lifecycle)) {
++    requireTokens(source, `${name} successor`, [FEATURE_BRANCH, SIMULATED_MAIN_BRANCH]);
++  }
++  requireTokens(value.lifecycle.compliance, "compliance dispatch", [FOCUSED_VERIFIER]);
++  requireTokens(value.lifecycle.fnd002, "FND-002 exact successor", [
++    "VISIBLE_VIDEO_CAPTURE_REVIEW_BRANCHES",
++    "VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS",
++    "const VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS = new Set([",
++    FOCUSED_VERIFIER,
++  ]);
++  requireTokens(value.lifecycle.wave0, "Wave0 successor", [
++    "visibleVideoCaptureReviewOnMain",
++    "versionCode = 23",
++    VERSION_NAME,
++  ]);
++  requireTokens(value.lifecycle.fnd001, "FND-001 successor", [
++    "visibleVideoCaptureReviewOnMain",
++    "versionCode = 23",
++    VERSION_NAME,
++  ]);
++  requireTokens(value.lifecycle.proto, "PROTO successor", [
++    "visibleVideoCaptureReview",
++    "versionCode = 23",
++    VERSION_NAME,
++    FOCUSED_VERIFIER,
++  ]);
++  requireTokens(value.lifecycle.soloD0, "solo-D0 successor", [
++    "visibleVideoCaptureReviewOnMain",
++    "versionCode = 23",
++    VERSION_NAME,
++  ]);
++}
++
++function expectFailure(label, mutate, mutation = false) {
++  const candidate = clone(canonical);
++  const before = JSON.stringify(candidate);
++  mutate(candidate);
++  check(JSON.stringify(candidate) !== before, `${label} fixture made no change`);
++  let rejected = false;
++  try {
++    validate(candidate);
++  } catch {
++    rejected = true;
++  }
++  check(rejected, `${label} was accepted`);
++  if (mutation) mutationCases += 1;
++  else negativeCases += 1;
++}
++
++function replaceRequired(candidate, field, token, replacement = null) {
++  const parts = field.split(".");
++  let owner = candidate;
++  for (let index = 0; index < parts.length - 1; index += 1) owner = owner[parts[index]];
++  const key = parts.at(-1);
++  check(typeof owner[key] === "string" && owner[key].includes(token), `mutation token absent: ${field} ${token}`);
++  const mutated = replacement ?? `${token.startsWith("x") ? "y" : "x"}${token.slice(1)}`;
++  owner[key] = owner[key].replace(token, mutated);
++}
++
++function replaceInSection(source, startMarker, endMarker, token, replacement) {
++  const start = source.indexOf(startMarker);
++  const end = source.indexOf(endMarker, start + startMarker.length);
++  check(start >= 0 && end > start, `section absent: ${startMarker}`);
++  const section = source.slice(start, end);
++  check(section.includes(token), `section token absent: ${token}`);
++  return source.slice(0, start) + section.replace(token, replacement) + source.slice(end);
++}
++
++const canonical = model();
++validate(canonical);
++positiveCases += 1;
++
++const negatives = [
++  ["arbitrary branch", (m) => { m.branch = "feature/arbitrary-media-review"; }],
++  ["non-descendant", (m) => { m.baseAncestor = false; }],
++  ["unsynchronized main", (m) => { m.branch = "main"; m.head = "0".repeat(40); }],
++  ["extra path", (m) => { m.changed.push("apps/android/src/main/res/xml/extra.xml"); m.changed.sort(); }],
++  ["missing path", (m) => { m.changed = m.changed.filter((value) => value !== FOCUSED_VERIFIER); }],
++  ["preserved change", (m) => { m.preservedUnchanged = false; }],
++  ["version code", (m) => { m.build = m.build.replace("versionCode = 23", "versionCode = 24"); }],
++  ["version name", (m) => { m.build = m.build.replace(VERSION_NAME, `${VERSION_NAME}-extra`); }],
++  ["dependency", (m) => { m.build += "\ndependencies { implementation(\"x:y:1\") }\n"; }],
++  ["permission", (m) => { m.manifest = m.manifest.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n<application'); }],
++  ["missing CAMERA", (m) => { m.manifest = m.manifest.replace(/\s*<uses-permission\s+android:name="android\.permission\.CAMERA"\s*\/>/u, ""); }],
++  ["required camera feature", (m) => { m.manifest = m.manifest.replace('android:required="false"', 'android:required="true"'); }],
++  ["camera foreground permission", (m) => { m.manifest = m.manifest.replace("<application", '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />\n<application'); }],
++  ["camera foreground service", (m) => { m.manifest = m.manifest.replace('android:foregroundServiceType="microphone"', 'android:foregroundServiceType="microphone|camera"'); }],
++  ["exported video Activity", (m) => { m.manifest = m.manifest.replace('android:name=".VisibleVideoCaptureActivity"', 'android:name=".VisibleVideoCaptureActivity" android:exported="true"'); }],
++  ["component", (m) => { m.baseManifest = m.manifest = m.manifest.replace("</application>", '<provider android:name=".X" />\n</application>'); }],
++  ["service export", (m) => { m.baseManifest = m.manifest = m.manifest.replace('android:exported="false"', 'android:exported="true"'); }],
++  ["picked audio", (m) => { m.attachment = m.attachment.replace("KIND_AUDIO_LAB_COPY.equals(kind)", "KIND_PICKED_FILE.equals(kind)"); }],
++  ["picked photo", (m) => { m.attachment = m.attachment.replace("KIND_FOREGROUND_PHOTO_CAPTURE.equals(kind)", "KIND_PICKED_FILE.equals(kind)"); }],
++  ["audio MIME", (m) => { m.attachment = m.attachment.replace('"audio/mp4".equals(mimeType)', 'mimeType.startsWith("audio/")'); }],
++  ["photo MIME", (m) => { m.attachment = m.attachment.replace('"image/jpeg".equals(mimeType)', 'mimeType.startsWith("image/")'); }],
++  ["video kind", (m) => { m.attachment = m.attachment.replace('"foreground_video_capture"', '"picked_file"'); }],
++  ["video MIME", (m) => { m.attachment = m.attachment.replace('"video/mp4".equals(mimeType)', 'mimeType.startsWith("video/")'); }],
++  ["video review eligibility", (m) => { m.attachment = m.attachment.replace("isReviewableVideo()", "isReviewablePhoto()"); }],
++  ["second review", (m) => { m.session = m.session.replace("activeSessionId != null || activeCameraHandoffId != null ||", "activeCameraHandoffId != null ||"); }],
++  ["cleanup latch", (m) => { m.session = m.session.replace("activeSessionId == null && !playerReleaseFailed", "activeSessionId == null"); }],
++  ["camera overlap", (m) => { m.session = m.session.replaceAll("activeCameraHandoffId != null ||", ""); }],
++  ["video temp latch overlap", (m) => { m.session = m.session.replaceAll(" || videoCaptureTempCleanupFailed", ""); }],
++  ["ordinary purge clears video latch", (m) => { m.session = m.session.replace("if (activeSessionId == null && !playerReleaseFailed) {", "if (activeSessionId == null && !playerReleaseFailed) {\n                videoCaptureTempCleanupFailed = false;"); }],
++  ["cache root", (m) => { m.store = m.store.replace("context.getCacheDir().getCanonicalFile()", "directory.getCanonicalFile()"); }],
++  ["pending file", (m) => { m.store = m.store.replace("REVIEW_PENDING_SUFFIX", "REVIEW_SUFFIX"); }],
++  ["missing fsync", (m) => { m.store = replaceInSection(m.store, "File decryptAudioForReview(", "byte[] readPhotoForReview(", "output.getFD().sync()", "output.flush()"); }],
++  ["missing atomic rename", (m) => { m.store = replaceInSection(m.store, "File decryptAudioForReview(", "byte[] readPhotoForReview(", "Os.rename(pending.getAbsolutePath(), target.getAbsolutePath())", "pending.renameTo(target)"); }],
++  ["no auth pass", (m) => { m.store = m.store.replace("decryptVerified(indexed, source, new DiscardOutputStream())", "decryptVerified(indexed, source, output)"); }],
++  ["metadata binding", (m) => { m.store = m.store.replace("!sameMetadata(indexed, requested)", "indexed == null"); }],
++  ["size binding", (m) => { m.store = replaceInSection(m.store, "File decryptAudioForReview(", "byte[] readPhotoForReview(", "pending.length() != requested.byteCount", "pending.length() < 0L"); }],
++  ["temp cleanup", (m) => { m.store = replaceInSection(m.store, "File decryptAudioForReview(", "byte[] readPhotoForReview(", "deleteConfirmed(pending) && deleteConfirmed(target)", "true"); }],
++  ["video review fsync", (m) => { m.store = replaceInSection(m.store, "File decryptVideoForReview(", "byte[] readPhotoForReview(", "output.getFD().sync()", "output.flush()"); }],
++  ["video review atomic rename", (m) => { m.store = replaceInSection(m.store, "File decryptVideoForReview(", "byte[] readPhotoForReview(", "Os.rename(pending.getAbsolutePath(), target.getAbsolutePath())", "pending.renameTo(target)"); }],
++  ["video review cleanup", (m) => { m.store = replaceInSection(m.store, "File decryptVideoForReview(", "byte[] readPhotoForReview(", "deleteConfirmed(pending) && deleteConfirmed(target)", "true"); }],
++  ["video review size binding", (m) => { m.store = replaceInSection(m.store, "File decryptVideoForReview(", "byte[] readPhotoForReview(", "pending.length() != requested.byteCount", "pending.length() < 0L"); }],
++  ["video pending suffix", (m) => { m.store = m.store.replace('VIDEO_REVIEW_PENDING_SUFFIX = ".mp4.pending"', 'VIDEO_REVIEW_PENDING_SUFFIX = ".tmp"'); }],
++  ["video purge", (m) => { m.store = m.store.replace("name.endsWith(VIDEO_REVIEW_SUFFIX)", "false"); }],
++  ["abandoned purge", (m) => { m.store = m.store.replace("private void purgeAbandonedReviewPlaintextLocked() throws StoreException", "private void ignoredReviewPlaintext() throws StoreException"); }],
++  ["deletion cleanup", (m) => { m.store = m.store.replaceAll("requireReviewCleanupForDeletionLocked();", ""); }],
++  ["deletion during camera handoff", (m) => { m.store = m.store.replaceAll("IncidentMediaReviewSession.hasCameraHandoff()", "false"); }],
++  ["Delete everything during camera handoff", (m) => { m.notebook = m.notebook.replace("IncidentMediaReviewSession.hasCameraHandoff()", "false"); }],
++  ["capture temp deletion purge", (m) => { m.store = m.store.replaceAll("purgeAbandonedVideoCapturePlaintextLocked();", ""); }],
++  ["capture temp purge confirmation", (m) => { m.store = m.store.replace("IncidentMediaReviewSession.confirmVideoCaptureTempCleanup()", "IncidentMediaReviewSession.confirmCleanup()"); }],
++  ["fixed photo buffer", (m) => { m.store = m.store.replace("FixedPlaintextOutput", "ByteArrayOutputStream"); }],
++  ["photo wipe", (m) => { m.store = m.store.replace("Arrays.fill(value, (byte) 0)", "value = null"); }],
++  ["source bound", (m) => { m.activity = m.activity.replace("MAX_REVIEW_SOURCE_DIMENSION = 8_192", "MAX_REVIEW_SOURCE_DIMENSION = Integer.MAX_VALUE"); }],
++  ["decoded bound", (m) => { m.activity = m.activity.replace("MAX_REVIEW_DECODED_PIXELS = 4L * 1024L * 1024L", "MAX_REVIEW_DECODED_PIXELS = Long.MAX_VALUE"); }],
++  ["bitmap recycle", (m) => { m.activity = m.activity.replaceAll("bitmap.recycle()", "bitmap = null"); }],
++  ["autoplay", (m) => { m.activity = m.activity.replace("review.setOnClickListener(ignored -> reviewAttachment(attachment))", "reviewAttachment(attachment)"); }],
++  ["saved-video autoplay", (m) => { m.activity = m.activity.replace("mediaReviewVideoPlayButton.setOnClickListener(ignored ->", "if (true)"); }],
++  ["onStop cleanup", (m) => { m.activity = m.activity.replace("protected void onStop()", "protected void onPause()"); }],
++  ["loading shutdown", (m) => { m.activity = m.activity.replace("ioExecutor.shutdown()", "ioExecutor.shutdownNow()"); }],
++  ["player release", (m) => { m.activity = m.activity.replace("IncidentMediaReviewSession.markPlayerReleaseFailed()", "IncidentMediaReviewSession.markCleanupFailed()"); }],
++  ["playback-open failure cleanup", (m) => { m.activity = replaceInSection(m.activity, "private void failAudioReview(", "private void completePhotoReview(", "mediaReviewLoading = false;", "mediaReviewLoading = true;"); }],
++  ["video pack entry", (m) => { m.activity = m.activity.replace("R.id.incident_capture_record_video_button", "R.id.incident_capture_record_audio_button"); }],
++  ["video handoff overlap", (m) => { m.activity = m.activity.replace("IncidentMediaReviewSession.beginCameraHandoff()", "java.util.UUID.randomUUID().toString()"); }],
++  ["video saved playback", (m) => { m.activity = m.activity.replace("decryptVideoForReview(", "decryptAudioForReview("); }],
++  ["video provenance", (m) => { m.exporter = m.exporter.replace("APP_FOREGROUND_VIDEO_OWNER_STARTED", "USER_SELECTED_COPY"); }],
++  ["video export kind", (m) => { m.exporter = m.exporter.replace("KIND_FOREGROUND_VIDEO_CAPTURE", "KIND_PICKED_FILE"); }],
++  ["random temp name", (m) => { m.captureTemp = m.captureTemp.replace('"visible-video-capture-temp.mp4"', 'UUID.randomUUID() + ".mp4"'); }],
++  ["external temp", (m) => { m.captureTemp = m.captureTemp.replace("context.getApplicationContext().getNoBackupFilesDir()", "context.getExternalFilesDir(null)"); }],
++  ["temp sibling", (m) => { m.captureTemp += '\nprivate final File sibling = new File(noBackupDirectory, "visible-video-capture-extra.mp4");\n'; }],
++  ["pending temp sibling", (m) => { m.captureTemp += '\nprivate static final String PENDING = ".pending";\n'; }],
++  ["temp cleanup certainty", (m) => { m.captureTemp = m.captureTemp.replace("deleteConfirmed(", "deleteBestEffort("); }],
++  ["duration gap", (m) => { m.captureActivity = m.captureActivity.replace("60_000", "600_000"); }],
++  ["size gap", (m) => { m.captureTemp = m.captureTemp.replace("15L * 1024L * 1024L", "150L * 1024L * 1024L"); }],
++  ["automatic capture", (m) => { m.captureActivity = m.captureActivity.replace("setOnClickListener", "performClick"); }],
++  ["background service", (m) => { m.captureActivity += "\nstartForegroundService(intent);\n"; }],
++  ["network API", (m) => { m.captureActivity += "\nnew HttpURLConnection();\n"; }],
++  ["camera permission request", (m) => { m.captureActivity = m.captureActivity.replace("Manifest.permission.CAMERA", '"camera"'); }],
++  ["optional sound consent", (m) => { m.captureActivity = m.captureActivity.replace("Manifest.permission.RECORD_AUDIO", '"audio"'); }],
++  ["capture lifecycle cleanup", (m) => { m.captureActivity = m.captureActivity.replace("protected void onStop()", "protected void onPause()"); }],
++  ["capture teardown cleanup", (m) => { m.captureActivity = m.captureActivity.replace("protected void onDestroy()", "protected void afterDestroy()"); }],
++  ["capture temp failure latch", (m) => { m.captureActivity = m.captureActivity.replace("IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed()", "IncidentMediaReviewSession.markCleanupFailed()"); }],
++  ["capture temp confirmation latch", (m) => { m.captureActivity = m.captureActivity.replace("IncidentMediaReviewSession.confirmVideoCaptureTempCleanup()", "IncidentMediaReviewSession.confirmCleanup()"); }],
++  ["capture Start control", (m) => { m.captureActivity = m.captureActivity.replace("visible_video_start_button", "visible_video_auto_start"); }],
++  ["capture autoplay", (m) => { m.captureActivity = m.captureActivity.replace("startButton.setOnClickListener(ignored -> startRecording())", "startRecording();"); }],
++  ["capture Stop control", (m) => { m.captureActivity = m.captureActivity.replace("visible_video_stop_button", "visible_video_hide_button"); }],
++  ["capture review Play", (m) => { m.captureActivity = m.captureActivity.replace("visible_video_play_button", "visible_video_auto_play"); }],
++  ["capture Discard", (m) => { m.captureActivity = m.captureActivity.replace("visible_video_discard_button", "visible_video_keep_button"); }],
++  ["English copy", (m) => { m.english = m.english.replace("while it opens and plays", "only while it plays"); }],
++  ["Hindi copy", (m) => { m.hindi = m.hindi.replace(/(<string name="visible_video_camera_denied">)[^<]+/u, "$1Camera denied"); }],
++  ["touch target", (m) => { m.rowLayout = m.rowLayout.replace('android:minHeight="56dp"', 'android:minHeight="40dp"'); }],
++  ["video entry touch target", (m) => { m.activityLayout = m.activityLayout.replace('android:id="@+id/incident_capture_record_video_button"', 'android:id="@+id/incident_capture_record_video_button" android:minHeight="40dp"'); }],
++  ["capture live region", (m) => { m.captureLayout = m.captureLayout.replace('android:accessibilityLiveRegion="assertive"', 'android:accessibilityLiveRegion="none"'); }],
++  ["capture touch targets", (m) => { m.captureLayout = m.captureLayout.replaceAll('android:minHeight="56dp"', 'android:minHeight="40dp"'); }],
++  ["English video copy", (m) => { m.english = m.english.replace('name="visible_video_camera_denied"', 'name="visible_video_camera_deniex"'); }],
++  ["Hindi video copy", (m) => { m.hindi = m.hindi.replace('name="visible_video_camera_denied"', 'name="visible_video_camera_deniex"'); }],
++  ["approval reply", (m) => { m.approval = m.approval.replace("> go", "> approved"); }],
++  ["production claim", (m) => { m.product += "\nproduction approved\n"; }],
++  ["evidence claim", (m) => { m.product = m.product.replace("makes no claim about", "provides authentic evidence about"); }],
++  ["journey removed", (m) => { m.runner = m.runner.replace('  "visible_video_capture_review",\n', ""); }],
++  ["journey order", (m) => { m.runner = m.runner.replace('  "saved_incident_media_review",\n  "visible_video_capture_review",', '  "visible_video_capture_review",\n  "saved_incident_media_review",'); }],
++];
++for (const [label, mutate] of negatives) expectFailure(label, mutate);
++
++const mutationTargets = [
++  ["build", "versionCode = 23"],
++  ["build", VERSION_NAME],
++  ["manifest", "android.permission.RECORD_AUDIO"],
++  ["manifest", "android.permission.CAMERA"],
++  ["manifest", "android.hardware.camera.any"],
++  ["manifest", ".VisibleVideoCaptureActivity"],
++  ["manifest", 'android:allowBackup="false"'],
++  ["manifest", 'android:usesCleartextTraffic="false"'],
++  ["attachment", "boolean isReviewableAudio()"],
++  ["attachment", "KIND_AUDIO_LAB_COPY.equals(kind)"],
++  ["attachment", "KIND_FOREGROUND_AUDIO_CAPTURE.equals(kind)"],
++  ["attachment", '"audio/mp4".equals(mimeType)'],
++  ["attachment", "boolean isReviewablePhoto()"],
++  ["attachment", "KIND_FOREGROUND_PHOTO_CAPTURE.equals(kind)"],
++  ["attachment", '"image/jpeg".equals(mimeType)'],
++  ["attachment", "KIND_FOREGROUND_VIDEO_CAPTURE"],
++  ["attachment", "boolean isReviewableVideo()"],
++  ["attachment", '"video/mp4".equals(mimeType)'],
++  ["session", "activeSessionId"],
++  ["session", "activeNoteId"],
++  ["session", "activeAttachmentId"],
++  ["session", "activeCameraHandoffId"],
++  ["session", "cleanupFailed"],
++  ["session", "playerReleaseFailed"],
++  ["session", "static String begin(String noteId, String attachmentId)"],
++  ["session", "static boolean owns(String sessionId, String noteId, String attachmentId)"],
++  ["session", "static boolean finish(String sessionId, boolean cleanupConfirmed)"],
++  ["session", "static String beginCameraHandoff()"],
++  ["session", "static boolean finishCameraHandoff(String handoffId)"],
++  ["session", "static void markPlayerReleaseFailed()"],
++  ["session", "videoCaptureTempCleanupFailed"],
++  ["session", "static void markVideoCaptureTempCleanupFailed()"],
++  ["session", "static void confirmVideoCaptureTempCleanup()"],
++  ["store", "File decryptAudioForReview("],
++  ["store", "byte[] readPhotoForReview("],
++  ["store", "File decryptVideoForReview("],
++  ["store", "requested.isReviewableAudio()"],
++  ["store", "requested.isReviewablePhoto()"],
++  ["store", "IncidentMediaReviewSession.owns("],
++  ["store", "decryptVerified(indexed, source, new DiscardOutputStream())"],
++  ["store", "source.length() != sealedBytes"],
++  ["store", "source.lastModified() != sealedModifiedAt"],
++  ["store", "pending.length() != requested.byteCount"],
++  ["store", "output.getFD().sync()"],
++  ["store", "private File reviewFile(String sessionId) throws StoreException"],
++  ["store", "context.getCacheDir().getCanonicalFile()"],
++  ["store", "REVIEW_PENDING_SUFFIX"],
++  ["store", "VIDEO_REVIEW_SUFFIX"],
++  ["store", "VIDEO_REVIEW_PENDING_SUFFIX"],
++  ["store", "private void purgeAbandonedReviewPlaintextLocked() throws StoreException"],
++  ["store", "requireReviewCleanupForDeletionLocked()"],
++  ["store", "private void purgeAbandonedVideoCapturePlaintextLocked() throws StoreException"],
++  ["store", "IncidentMediaReviewSession.hasCameraHandoff()"],
++  ["store", "length > source.length - sourceOffset"],
++  ["activity", "review.setOnClickListener(ignored -> reviewAttachment(attachment))"],
++  ["activity", "mediaReviewPlayer.setOnCompletionListener"],
++  ["activity", "mediaReviewPlayer.setOnErrorListener"],
++  ["activity", "protected void onStop()"],
++  ["activity", "protected void onDestroy()"],
++  ["activity", "MAX_REVIEW_SOURCE_PIXELS = 32L * 1024L * 1024L"],
++  ["activity", "MAX_REVIEW_DECODED_EDGE = 2_048"],
++  ["activity", "java.util.Arrays.fill(plaintext, (byte) 0)"],
++  ["activity", "IncidentMediaReviewSession.beginCameraHandoff()"],
++  ["activity", "private void failAudioReview(String sessionId)"],
++  ["activity", "R.id.incident_capture_record_video_button"],
++  ["activity", '"visible_video_saved_attachment_id"'],
++  ["activity", "decryptVideoForReview("],
++  ["activity", "mediaReviewVideoPlayButton.setOnClickListener(ignored ->"],
++  ["notebook", "IncidentMediaReviewSession.hasCameraHandoff()"],
++  ["exporter", "APP_FOREGROUND_VIDEO_OWNER_STARTED"],
++  ["captureTemp", '"visible-video-capture-temp.mp4"'],
++  ["captureTemp", "context.getApplicationContext().getNoBackupFilesDir()"],
++  ["captureTemp", "deleteConfirmed("],
++  ["captureActivity", "VisibleVideoCaptureActivity"],
++  ["captureActivity", "Manifest.permission.CAMERA"],
++  ["captureActivity", "Manifest.permission.RECORD_AUDIO"],
++  ["captureActivity", "60_000"],
++  ["captureTemp", "15L * 1024L * 1024L"],
++  ["captureActivity", "IncidentVideoCaptureTempStore.MAX_BYTES"],
++  ["captureActivity", "MediaRecorder.OutputFormat.MPEG_4"],
++  ["captureActivity", "MediaRecorder.VideoEncoder.H264"],
++  ["captureActivity", "startButton.setOnClickListener(ignored -> startRecording())"],
++  ["captureActivity", "visible_video_start_button"],
++  ["captureActivity", "visible_video_stop_button"],
++  ["captureActivity", "protected void onStop()"],
++  ["captureActivity", "IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed()"],
++  ["captureActivity", "IncidentMediaReviewSession.confirmVideoCaptureTempCleanup()"],
++  ["rowLayout", 'android:id="@+id/incident_pack_item_review"'],
++  ["activityLayout", 'android:id="@+id/incident_media_review_state"'],
++  ["activityLayout", 'android:id="@+id/incident_capture_record_video_button"'],
++  ["activityLayout", 'android:id="@+id/incident_media_review_video_play_button"'],
++  ["captureLayout", 'android:id="@+id/visible_video_capture_root"'],
++  ["captureLayout", 'android:id="@+id/visible_video_state"'],
++  ["english", "incident_media_review_cleanup_failed"],
++  ["hindi", "incident_media_review_cleanup_failed"],
++  ["approval", "> go"],
++  ["product", "Video never starts or plays automatically."],
++  ["runner", "REQUIRED_JOURNEYS.length !== 20"],
++  ["runner", 'await journey("visible_video_capture_review"'],
++  ["runner", "VISIBLE_VIDEO_CASE:SILENT_CAPTURE_BEGIN"],
++  ["runner", "APP_FOREGROUND_VIDEO_OWNER_STARTED"],
++  ["runner", "journeyEndIndex < journeyStartIndex"],
++  ["runner", "selectedJourneys = REQUIRED_JOURNEYS.slice(journeyStartIndex, journeyEndIndex + 1)"],
++  ["runner", "additionalExpectedPaths = []"],
++  ["lifecycle.compliance", FOCUSED_VERIFIER],
++  ["lifecycle.fnd002", "const VISIBLE_VIDEO_CAPTURE_REVIEW_PATHS = new Set(["],
++];
++for (const [index, [field, token]] of mutationTargets.entries()) {
++  expectFailure(
++    `one-byte mutation ${index + 1}: ${field}`,
++    (candidate) => replaceRequired(candidate, field, token),
++    true,
++  );
++}
++
++check(positiveCases === 1, "positive case count mismatch");
++check(negativeCases === negatives.length, "negative case count mismatch");
++check(mutationCases === mutationTargets.length, "mutation case count mismatch");
++console.log(
++  `PASS Visible Video Capture & Review v1: ${positiveCases} positive; ${negativeCases} negative; ` +
++    `${mutationCases} mutation cases; ${assertions} assertions; 20 whole-APK journeys; ` +
++    "5 exact permissions; 1 microphone foreground service; 0 camera services; 500 cards; 3,000 documented use cases; 0 skipped.",
++);
+diff --git a/tools/qa/verify-requirements.mjs b/tools/qa/verify-requirements.mjs
+index e6c37cc..3617c22 100644
+--- a/tools/qa/verify-requirements.mjs
++++ b/tools/qa/verify-requirements.mjs
+@@ -94,6 +94,8 @@ const prototypeGovernanceBranches = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const requirementIdPattern =
+   /^(G-\d{2}|NG-\d{2}|SC-[A-Z-]+|FR-[A-Z]+-\d{3}|PR-\d{3}|NFR-\d{3}|AC-AUTH-\d{3})$/u;
+diff --git a/tools/wave0/verify-wave0.mjs b/tools/wave0/verify-wave0.mjs
+index 09ee943..237d9b2 100644
+--- a/tools/wave0/verify-wave0.mjs
++++ b/tools/wave0/verify-wave0.mjs
+@@ -248,6 +248,8 @@ const privateDemoActivityBranches = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const privateNotebookBranches = new Set([
+   "feature/private-incident-notebook-v1",
+@@ -284,12 +286,16 @@ const privateNotebookBranches = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const visibleAudioContinuityBranches = new Set([
+   "feature/visible-audio-continuity-v1",
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const audioLabBranches = new Set([
+   "feature/visible-local-audio-lab-v1",
+@@ -322,6 +328,8 @@ const audioLabBranches = new Set([
+   "simulated/visible-audio-continuity-v1-main",
+   "feature/saved-incident-media-review-v1",
+   "simulated/saved-incident-media-review-v1-main",
++  "feature/visible-video-capture-review-v1",
++  "simulated/visible-video-capture-review-v1-main",
+ ]);
+ const privateNotebookAllowedPaths = [
+   "apps/android/build.gradle.kts",
+@@ -343,6 +351,7 @@ const privateNotebookAllowedPaths = [
+   "docs/product/FOREGROUND_INCIDENT_CAPTURE_V1.md",
+   "docs/product/VISIBLE_AUDIO_CONTINUITY_V1.md",
+   "docs/product/SAVED_INCIDENT_MEDIA_REVIEW_V1.md",
++  "docs/product/VISIBLE_VIDEO_CAPTURE_REVIEW_V1.md",
+   "docs/product/use-case-catalogue-v1.json",
+   "docs/product/use-case-coverage-source.json",
+   "tools/product/generate-use-case-coverage.mjs",
+@@ -366,9 +375,11 @@ const privateNotebookAllowedPaths = [
+   "tools/prototype/verify-foreground-incident-capture-v1.mjs",
+   "tools/prototype/verify-visible-audio-continuity-v1.mjs",
+   "tools/prototype/verify-saved-incident-media-review-v1.mjs",
++  "tools/prototype/verify-visible-video-capture-review-v1.mjs",
+   "tools/prototype/run-whole-apk-emulator-regression.mjs",
+   "tools/prototype/verify-visible-local-audio-lab-v1.mjs",
+   "compliance/approvals/VISIBLE-LOCAL-AUDIO-LAB-001.md",
++  "compliance/approvals/VISIBLE-VIDEO-CAPTURE-REVIEW-V1.md",
+   "tools/prototype/verify-proto-act-001.mjs",
+   "tools/prototype/verify-solo-d0-lane.mjs",
+   "tools/wave0/verify-wave0.mjs",
+@@ -1321,6 +1332,17 @@ const savedMediaReviewOnMain =
+   json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
+   json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
+   json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
++const visibleVideoCaptureReviewOnMain =
++  currentBranch === "main" &&
++  text("apps/android/build.gradle.kts").includes("versionCode = 23") &&
++  text("apps/android/build.gradle.kts").includes(
++    'versionName = "0.21.0-visible-video-capture-review"',
++  ) &&
++  json("docs/product/use-case-coverage-source.json").schema_version === 2 &&
++  json("docs/product/use-case-coverage-source.json").cards.length === 108 &&
++  json("apps/android/src/main/assets/coverage-scale-cards.json").encounter_results.length === 488 &&
++  json("docs/product/use-case-catalogue-v1.json").use_cases.length === 3000 &&
++  json("docs/product/use-case-catalogue-v1.json").counts.total_active_cards === 500;
+ const coverageAssetOnMain =
+   coverageExpansionOnMain ||
+   incidentActionHubOnMain ||
+@@ -1331,7 +1353,8 @@ const coverageAssetOnMain =
+   incidentEvidencePackOnMain ||
+   foregroundCaptureOnMain ||
+   visibleAudioContinuityOnMain ||
+-  savedMediaReviewOnMain;
++  savedMediaReviewOnMain ||
++  visibleVideoCaptureReviewOnMain;
+ const clean = git(["status", "--porcelain"]).trim() === "";
+ const mainSynchronized =
+   currentBranch === "main" &&

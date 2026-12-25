@@ -1,0 +1,109 @@
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
+index 89b30f2..e88c644 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/EncryptedIncidentAttachmentStore.java
+@@ -585,10 +585,14 @@ final class EncryptedIncidentAttachmentStore {
+     }
+ 
+     private void deleteEverythingLocked() throws StoreException {
+-        if (IncidentMediaReviewSession.hasAnyActiveSession()) {
++        if (
++            IncidentMediaReviewSession.hasAnyActiveSession() ||
++            IncidentMediaReviewSession.hasCameraHandoff()
++        ) {
+             throw new StoreException();
+         }
+         purgeAbandonedReviewPlaintextLocked();
++        purgeAbandonedVideoCapturePlaintextLocked();
+         boolean failed = false;
+         if (directory.exists()) {
+             File[] files = directory.listFiles();
+@@ -611,15 +615,29 @@ final class EncryptedIncidentAttachmentStore {
+     }
+ 
+     private void requireReviewCleanupForDeletionLocked() throws StoreException {
+-        if (IncidentMediaReviewSession.hasAnyActiveSession()) {
++        if (
++            IncidentMediaReviewSession.hasAnyActiveSession() ||
++            IncidentMediaReviewSession.hasCameraHandoff()
++        ) {
+             throw new StoreException();
+         }
+         purgeAbandonedReviewPlaintextLocked();
++        purgeAbandonedVideoCapturePlaintextLocked();
+         if (IncidentMediaReviewSession.hasCleanupFailure()) {
+             throw new StoreException();
+         }
+     }
+ 
++    private void purgeAbandonedVideoCapturePlaintextLocked() throws StoreException {
++        IncidentVideoCaptureTempStore captureTemp =
++            new IncidentVideoCaptureTempStore(context);
++        if (!captureTemp.deleteConfirmed()) {
++            IncidentMediaReviewSession.markVideoCaptureTempCleanupFailed();
++            throw new StoreException();
++        }
++        IncidentMediaReviewSession.confirmVideoCaptureTempCleanup();
++    }
++
+     private void purgeAbandonedReviewPlaintextLocked() throws StoreException {
+         File[] files = context.getCacheDir().listFiles(
+             (parent, name) -> name.startsWith(REVIEW_PREFIX) &&
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentMediaReviewSession.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentMediaReviewSession.java
+index 6898234..fde772e 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentMediaReviewSession.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/IncidentMediaReviewSession.java
+@@ -10,6 +10,7 @@ final class IncidentMediaReviewSession {
+     private static String activeAttachmentId;
+     private static String activeCameraHandoffId;
+     private static boolean cleanupFailed;
++    private static boolean videoCaptureTempCleanupFailed;
+     private static boolean playerReleaseFailed;
+ 
+     private IncidentMediaReviewSession() {}
+@@ -20,7 +21,7 @@ final class IncidentMediaReviewSession {
+         synchronized (LOCK) {
+             if (
+                 activeSessionId != null || activeCameraHandoffId != null ||
+-                cleanupFailed
++                cleanupFailed || videoCaptureTempCleanupFailed
+             ) return null;
+             activeSessionId = UUID.randomUUID().toString();
+             activeNoteId = noteId;
+@@ -66,7 +67,7 @@ final class IncidentMediaReviewSession {
+         synchronized (LOCK) {
+             if (
+                 activeSessionId != null || activeCameraHandoffId != null ||
+-                cleanupFailed
++                cleanupFailed || videoCaptureTempCleanupFailed
+             ) return null;
+             activeCameraHandoffId = UUID.randomUUID().toString();
+             return activeCameraHandoffId;
+@@ -99,7 +100,7 @@ final class IncidentMediaReviewSession {
+ 
+     static boolean hasCleanupFailure() {
+         synchronized (LOCK) {
+-            return cleanupFailed;
++            return cleanupFailed || videoCaptureTempCleanupFailed;
+         }
+     }
+ 
+@@ -123,6 +124,18 @@ final class IncidentMediaReviewSession {
+         }
+     }
+ 
++    static void markVideoCaptureTempCleanupFailed() {
++        synchronized (LOCK) {
++            videoCaptureTempCleanupFailed = true;
++        }
++    }
++
++    static void confirmVideoCaptureTempCleanup() {
++        synchronized (LOCK) {
++            videoCaptureTempCleanupFailed = false;
++        }
++    }
++
+     static void markPlayerReleaseFailed() {
+         synchronized (LOCK) {
+             playerReleaseFailed = true;

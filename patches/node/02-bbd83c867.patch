@@ -1,0 +1,161 @@
+diff --git a/qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json b/qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json
+new file mode 100644
+index 0000000..43ffadf
+--- /dev/null
++++ b/qa/evidence/FND-002/node-22.23.2-upgrade/windows-bootstrap.json
+@@ -0,0 +1,93 @@
++{
++  "schema_version": "1.1.0",
++  "task_id": "FND-002",
++  "tested_commit": "786a67e1c5f605e28e028cb669efe599bf20df0f",
++  "platform": "windows-11",
++  "architecture": "x86_64",
++  "environment": {
++    "os_version": "Microsoft Windows NT 10.0.26200.0",
++    "kernel": "10.0.26200.0",
++    "wsl_version": null,
++    "disposable_workspace": true,
++    "cold_cache": true
++  },
++  "tool_versions": {
++    "node": "22.23.2",
++    "corepack": "0.35.0",
++    "pnpm": "11.4.0",
++    "java": "21.0.11+10",
++    "gradle": "9.5.0",
++    "terraform": "1.15.8"
++  },
++  "runs": [
++    {
++      "name": "cold_cache_online",
++      "network_state": "online",
++      "external_probe_exit": null,
++      "command": "powershell -NoProfile -File tools/bootstrap/bootstrap.ps1",
++      "exit_code": 0,
++      "duration_ms": 64614
++    },
++    {
++      "name": "warm_cache_offline",
++      "network_state": "offline_cache_enforced",
++      "external_probe_exit": null,
++      "command": "powershell -NoProfile -File tools/bootstrap/bootstrap.ps1 -Offline",
++      "exit_code": 0,
++      "duration_ms": 3483
++    },
++    {
++      "name": "idempotent_repeat",
++      "network_state": "offline_cache_enforced",
++      "external_probe_exit": null,
++      "command": "powershell -NoProfile -File tools/bootstrap/bootstrap.ps1 -Offline",
++      "exit_code": 0,
++      "duration_ms": 3520
++    }
++  ],
++  "artifact_hashes": [
++    {
++      "artifact": "corepack-0.35.0.tgz",
++      "sha256": "f62535fc7be1f77e4b12cd1e420b8542b8e895cbb14178926963a41a9232a4fe"
++    },
++    {
++      "artifact": "node-v22.23.2-win-x64.zip",
++      "sha256": "1177b4137ba5adaa56354ae40f1080c7450e8ae09cecb47da459d1c52ac99f97"
++    },
++    {
++      "artifact": "pnpm-11.4.0.tgz",
++      "sha256": "e74106a5a0eb2569f4583504420ead5fc1c263e417a3216cab1cbe0ccdcb4eae"
++    },
++    {
++      "artifact": "temurin-21.0.11+10-windows-x64.zip",
++      "sha256": "d3625e7cadf23787ea540229544b6e2ab494b3b54da1801879e583e1dfee0a64"
++    },
++    {
++      "artifact": "terraform-1.15.8-windows-x64.zip",
++      "sha256": "2ff41d2129afb1982733c132c61a8d6ef038f879f3aeede7fc28b8b8b24acf02"
++    }
++  ],
++  "generated_hashes": [
++    {
++      "path": "config/dependencies/foundation-toolchain-bom.json",
++      "sha256": "d6b14ee5b618d80da5d097ded27ec08a58fd073357d78b16d17055a2ce3894e2"
++    },
++    {
++      "path": "config/dependencies/proposed-runtime-bom.json",
++      "sha256": "1566cbae44cd9800980069c42d81ae1b2ba2870113229ef16fa545c522a6de77"
++    },
++    {
++      "path": "security/sbom/foundation.cdx.json",
++      "sha256": "7d5756e68c9669bf3a12e9f124c2aae76d0a4ef9039713173bc945cb7c5bfbd6"
++    },
++    {
++      "path": "security/sbom/architecture-proposal.cdx.json",
++      "sha256": "b6222710822a41115876d146d8cff5de743c9ea617d04ffb0cede7228c2ed47a"
++    }
++  ],
++  "global_install_performed": false,
++  "machine_specific_data_present": false,
++  "skipped": 0,
++  "quarantined": 0,
++  "result": "PASS"
++}
+diff --git a/tools/bootstrap/accept-linux.sh b/tools/bootstrap/accept-linux.sh
+index 749f960..6a022c4 100755
+--- a/tools/bootstrap/accept-linux.sh
++++ b/tools/bootstrap/accept-linux.sh
+@@ -37,7 +37,7 @@ env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
+ cold_ms=$(($(date +%s%3N) - start))
+ 
+ set +e
+-unshare -n -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
++unshare -Urn -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
+   curl --silent --show-error --fail --max-time 5 https://nodejs.org/ \
+   >"$workspace/.cache/acceptance/network-probe.log" 2>&1
+ probe_exit=$?
+@@ -48,12 +48,12 @@ if [ "$probe_exit" -eq 0 ]; then
+ fi
+ 
+ start=$(date +%s%3N)
+-unshare -n -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
++unshare -Urn -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
+   "$workspace/tools/bootstrap/bootstrap.sh" --offline >"$workspace/.cache/acceptance/offline.log" 2>&1
+ offline_ms=$(($(date +%s%3N) - start))
+ 
+ start=$(date +%s%3N)
+-unshare -n -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
++unshare -Urn -- env -i PATH="$sanitized_path" HOME="$host_home" LANG=C.UTF-8 \
+   "$workspace/tools/bootstrap/bootstrap.sh" --offline >"$workspace/.cache/acceptance/idempotent.log" 2>&1
+ idempotent_ms=$(($(date +%s%3N) - start))
+ 
+diff --git a/tools/bootstrap/write-acceptance-evidence.mjs b/tools/bootstrap/write-acceptance-evidence.mjs
+index df62f68..a45c7cc 100644
+--- a/tools/bootstrap/write-acceptance-evidence.mjs
++++ b/tools/bootstrap/write-acceptance-evidence.mjs
+@@ -80,7 +80,7 @@ const evidence = {
+       external_probe_exit: probeExit,
+       command:
+         platform === "ubuntu-24.04"
+-          ? "unshare -n env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline"
++          ? "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline"
+           : "powershell -NoProfile -File tools/bootstrap/bootstrap.ps1 -Offline",
+       exit_code: 0,
+       duration_ms: offlineMs,
+@@ -92,7 +92,7 @@ const evidence = {
+       external_probe_exit: probeExit,
+       command:
+         platform === "ubuntu-24.04"
+-          ? "unshare -n env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline"
++          ? "unshare -Urn -- env -i PATH=/usr/bin:/bin tools/bootstrap/bootstrap.sh --offline"
+           : "powershell -NoProfile -File tools/bootstrap/bootstrap.ps1 -Offline",
+       exit_code: 0,
+       duration_ms: idempotentMs,
+diff --git a/tools/fnd/verify-fnd002.mjs b/tools/fnd/verify-fnd002.mjs
+index 9df5943..bae5917 100644
+--- a/tools/fnd/verify-fnd002.mjs
++++ b/tools/fnd/verify-fnd002.mjs
+@@ -56,6 +56,7 @@ const NODE_REMEDIATION_PATHS = new Set([
+   "tools/bootstrap/bootstrap.mjs",
+   "tools/bootstrap/bootstrap.ps1",
+   "tools/bootstrap/bootstrap.sh",
++  "tools/bootstrap/accept-linux.sh",
+   "tools/bootstrap/generate-fnd002.mjs",
+   "tools/bootstrap/write-acceptance-evidence.mjs",
+   "tools/fnd/verify-fnd001.mjs",

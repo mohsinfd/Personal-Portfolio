@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/page_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <Button
+                android:id="@+id/destination_language_button"
+                style="@style/SecondaryButton"
+                android:contentDescription="@string/change_language"
+                android:text="@string/language_switch" />
+
+            <TextView
+                android:id="@+id/destination_title"
+                style="@style/ScreenTitle"
+                android:text="@string/destination_default_title" />
+
+            <TextView
+                android:id="@+id/destination_city"
+                style="@style/ContextText" />
+
+            <TextView
+                android:id="@+id/destination_selection"
+                style="@style/ContextText" />
+
+            <TextView
+                android:id="@+id/destination_status"
+                style="@style/CautionText"
+                android:accessibilityLiveRegion="assertive"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/result_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:text="@string/section_say" />
+
+                <TextView
+                    android:id="@+id/section_say_body"
+                    style="@style/ScriptText" />
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:text="@string/section_now" />
+
+                <TextView
+                    android:id="@+id/section_now_body"
+                    style="@style/BodyText" />
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:text="@string/section_avoid" />
+
+                <TextView
+                    android:id="@+id/section_avoid_body"
+                    style="@style/BodyText" />
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:text="@string/section_limit" />
+
+                <TextView
+                    android:id="@+id/section_limit_body"
+                    style="@style/BodyText" />
+
+                <TextView
+                    style="@style/SectionTitle"
+                    android:text="@string/section_source" />
+
+                <TextView
+                    android:id="@+id/section_source_body"
+                    style="@style/SourceText"
+                    android:autoLink="web"
+                    android:textIsSelectable="true" />
+
+                <TextView
+                    android:id="@+id/source_check"
+                    style="@style/ContextText" />
+
+                <Button
+                    android:id="@+id/start_private_note_button"
+                    style="@style/PrototypeButton"
+                    android:text="@string/start_private_note" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/back_button"
+                style="@style/SecondaryButton"
+                android:text="@string/back_to_choices" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/persistent_action_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/page_background"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <Button
+            android:id="@+id/copy_script_button"
+            style="@style/CompactActionButton"
+            android:layout_weight="1"
+            android:text="@string/copy_short" />
+
+        <Button
+            android:id="@+id/open_dialer_112"
+            style="@style/CompactEmergencyButton"
+            android:layout_weight="1"
+            android:text="@string/emergency_short" />
+
+        <Button
+            android:id="@+id/open_dialer_15100"
+            style="@style/CompactActionButton"
+            android:layout_weight="1"
+            android:text="@string/legal_aid_short" />
+
+        <Button
+            android:id="@+id/open_trusted_alert_result"
+            style="@style/CompactEmergencyButton"
+            android:layout_weight="1"
+            android:text="@string/alert_short" />
+    </LinearLayout>
+</LinearLayout>

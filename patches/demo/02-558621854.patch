@@ -1,0 +1,2163 @@
+diff --git a/apps/android/build.gradle.kts b/apps/android/build.gradle.kts
+index cb68694..82a992b 100644
+--- a/apps/android/build.gradle.kts
++++ b/apps/android/build.gradle.kts
+@@ -21,8 +21,8 @@ configure<ApplicationExtension> {
+         applicationId = "org.nyayasaathi.prototype.solod0"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 80
+-        versionName = "0.78.0-next-visit-demo"
++        versionCode = 81
++        versionName = "0.79.0-station-support-local-demo"
+     }
+ 
+     signingConfigs {
+diff --git a/apps/android/src/main/AndroidManifest.xml b/apps/android/src/main/AndroidManifest.xml
+index 72d93a1..85d10e3 100644
+--- a/apps/android/src/main/AndroidManifest.xml
++++ b/apps/android/src/main/AndroidManifest.xml
+@@ -5,6 +5,7 @@
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
++    <uses-permission android:name="android.permission.INTERNET" />
+ 
+     <uses-feature
+         android:name="android.hardware.camera.any"
+@@ -23,7 +24,9 @@
+         android:label="@string/app_name"
+         android:supportsRtl="true"
+         android:theme="@style/AppTheme"
+-        android:usesCleartextTraffic="false">
++        android:usesCleartextTraffic="false"
++        android:networkSecurityConfig="@xml/station_demo_network">
++        <activity android:name=".StationSupportDemoActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+         <activity android:name=".CollaboratorActivity" android:exported="false" />
+         <activity android:name=".HelperBriefActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+         <activity android:name=".NextVisitActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/CollaboratorActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/CollaboratorActivity.java
+index 8181050..3f88789 100644
+--- a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/CollaboratorActivity.java
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/CollaboratorActivity.java
+@@ -51,6 +51,7 @@ public final class CollaboratorActivity extends Activity {
+         } else if ("about".equals(page)) {
+             ui.text(R.string.collab_about_title, R.style.ScreenTitle);
+             ui.text(R.string.collab_about_body, R.style.BodyText);
++            ui.button(R.string.station_demo_title, true, v -> startActivity(new Intent(this, StationSupportDemoActivity.class)));
+             ui.button(R.string.collab_example, true, v -> { page = "example"; render(); });
+             ui.button(R.string.open_guidance_review, false, v -> startActivity(new Intent(this, CoverageExplorerActivity.class)
+                 .putExtra(CoverageExplorerActivity.EXTRA_OWNER_REVIEW, true)));
+diff --git a/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java
+new file mode 100644
+index 0000000..7e25f59
+--- /dev/null
++++ b/apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java
+@@ -0,0 +1,190 @@
++package org.nyayasaathi.prototype.solod0;
++
++import android.Manifest;
++import android.app.Activity;
++import android.content.Intent;
++import android.content.pm.PackageManager;
++import android.net.Uri;
++import android.os.Bundle;
++import android.webkit.JavascriptInterface;
++import android.webkit.PermissionRequest;
++import android.webkit.ValueCallback;
++import android.webkit.WebChromeClient;
++import android.webkit.WebResourceRequest;
++import android.webkit.WebResourceResponse;
++import android.webkit.WebSettings;
++import android.webkit.WebView;
++import android.webkit.WebViewClient;
++import android.view.WindowManager;
++import java.io.ByteArrayInputStream;
++import java.io.OutputStream;
++import java.nio.charset.StandardCharsets;
++
++/** Isolated localhost demonstration. No incident-vault bridge or background capture. */
++public final class StationSupportDemoActivity extends Activity {
++    private static final int MICROPHONE = 1901, CARD = 1902, AUDIO_FILE = 1903;
++    private static final String ORIGIN = "http://localhost:8787";
++    private WebView web;
++    private PermissionRequest microphone;
++    private ValueCallback<Uri[]> fileCallback;
++    private byte[] pendingCard;
++    private boolean external;
++
++    @Override protected void onCreate(Bundle state) {
++        LanguageController.apply(this); super.onCreate(state);
++        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
++        landing();
++    }
++
++    private void landing() {
++        JourneyUi ui = new JourneyUi(this);
++        ui.text(R.string.station_demo_eyebrow, R.style.EyebrowText);
++        ui.text(R.string.station_demo_title, R.style.ScreenTitle);
++        ui.text(R.string.station_demo_intro, R.style.BodyText);
++        ui.text(R.string.station_demo_connection, R.style.ContextText);
++        ui.button(R.string.station_demo_open, true, v -> openDemo());
++        ui.button(R.string.collab_back, false, v -> finish());
++    }
++
++    private static boolean allowed(Uri uri) {
++        return uri != null && "http".equals(uri.getScheme()) && "localhost".equals(uri.getHost())
++            && uri.getPort() == 8787 && uri.getUserInfo() == null;
++    }
++
++    private boolean active() {
++        return ForegroundAudioCaptureService.hasAnyActiveSession() || IncidentMediaReviewSession.hasAnyActiveSession()
++            || IncidentMediaReviewSession.hasCameraHandoff();
++    }
++
++    private void openDemo() {
++        if (active()) {
++            new android.app.AlertDialog.Builder(this).setMessage(R.string.vault_unlock_active_capture)
++                .setPositiveButton(android.R.string.ok, null).show(); return;
++        }
++        web = new WebView(this);
++        WebSettings settings = web.getSettings();
++        settings.setJavaScriptEnabled(true);
++        settings.setDomStorageEnabled(true); // Ciphertext-only IndexedDB outbox.
++        settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
++        settings.setJavaScriptCanOpenWindowsAutomatically(false);
++        settings.setSupportMultipleWindows(false);
++        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
++        settings.setSaveFormData(false);
++        web.setSaveEnabled(false);
++        web.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
++        web.setWebViewClient(new WebViewClient() {
++            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) { return !allowed(request.getUrl()); }
++            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
++                if (allowed(request.getUrl())) return null;
++                return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
++            }
++            @Override public void onReceivedSslError(WebView view, android.webkit.SslErrorHandler handler, android.net.http.SslError error) { handler.cancel(); }
++        });
++        web.setWebChromeClient(new WebChromeClient() {
++            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) { return true; }
++            @Override public void onPermissionRequest(PermissionRequest request) {
++                runOnUiThread(() -> {
++                    if (!allowed(request.getOrigin()) || active() || microphone != null
++                        || request.getResources().length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(request.getResources()[0])) {
++                        request.deny(); return;
++                    }
++                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
++                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); return;
++                    }
++                    microphone = request; external = true;
++                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICROPHONE);
++                });
++            }
++            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
++                runOnUiThread(() -> { if (microphone == request) { microphone = null; external = false; } });
++            }
++            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
++                if (fileCallback != null || pendingCard != null) return false;
++                fileCallback = callback; external = true;
++                String[] accepted = params.getAcceptTypes();
++                String type = accepted.length > 0 && accepted[0].contains("audio") ? "audio/*" : "text/plain";
++                try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type), AUDIO_FILE); }
++                catch (android.content.ActivityNotFoundException missing) { fileCallback.onReceiveValue(null); fileCallback = null; external = false; }
++                return true;
++            }
++        });
++        web.addJavascriptInterface(new RecoveryDestination(), "StationDemo");
++        // WebView padding does not resize its document viewport. Inset its parent so
++        // controls cannot sit underneath Android's system navigation area.
++        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
++        frame.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
++        setContentView(frame);
++        SystemBarInsets.apply(frame);
++        web.loadUrl(ORIGIN + "/" + (LanguageController.isHindi() ? "#hi" : ""));
++    }
++
++    private final class RecoveryDestination {
++        @JavascriptInterface public void saveRecoveryCard(String text) {
++            // A user-chosen document destination is the only bridge capability.
++            runOnUiThread(() -> {
++                if (web == null || !allowed(Uri.parse(web.getUrl())) || text == null || text.length() > 2048
++                    || !text.matches("NS-STATION-DEMO1\\.[A-Za-z0-9_-]+") || pendingCard != null || fileCallback != null) {
++                    cardResult(false); return;
++                }
++                try {
++                    String encoded = text.substring("NS-STATION-DEMO1.".length());
++                    org.json.JSONObject card = new org.json.JSONObject(new String(android.util.Base64.decode(encoded, android.util.Base64.URL_SAFE), StandardCharsets.UTF_8));
++                    if (card.getInt("v") != 1 || !"recovery".equals(card.getString("role"))) throw new IllegalArgumentException();
++                    pendingCard = text.getBytes(StandardCharsets.US_ASCII); external = true;
++                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
++                        .setType("text/plain").putExtra(Intent.EXTRA_TITLE, "nyaya-station-demo-recovery.txt"), CARD);
++                } catch (Exception rejected) { clearCard(); external = false; cardResult(false); }
++            });
++        }
++    }
++
++    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
++        super.onRequestPermissionsResult(code, permissions, results);
++        if (code != MICROPHONE) return;
++        external = false;
++        if (microphone != null) {
++            if (results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED && !active())
++                microphone.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
++            else microphone.deny();
++            microphone = null;
++        }
++    }
++
++    @Override protected void onActivityResult(int code, int result, Intent data) {
++        super.onActivityResult(code, result, data); external = false;
++        if (code == AUDIO_FILE && fileCallback != null) {
++            fileCallback.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
++            fileCallback = null;
++        }
++        if (code == CARD) {
++            boolean saved = false;
++            if (result == RESULT_OK && pendingCard != null && data != null && data.getData() != null) {
++                try (OutputStream output = getContentResolver().openOutputStream(data.getData(), "wt")) {
++                    if (output == null) throw new java.io.IOException();
++                    output.write(pendingCard); output.flush(); saved = true;
++                } catch (Exception failure) { /* No recovery secret/path diagnostics. */ }
++            }
++            clearCard(); cardResult(saved);
++        }
++    }
++
++    private void cardResult(boolean saved) {
++        if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('station-card-saved',{detail:" + saved + "}))", null);
++    }
++    private void clearCard() { if (pendingCard != null) java.util.Arrays.fill(pendingCard, (byte)0); pendingCard = null; }
++    private void closePage() {
++        if (web == null) return;
++        web.removeJavascriptInterface("StationDemo"); web.stopLoading(); web.loadUrl("about:blank");
++        if (web.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)web.getParent()).removeView(web);
++        web.clearHistory(); web.destroy(); web = null;
++    }
++    @Override protected void onPause() {
++        super.onPause();
++        if (!external) { closePage(); landing(); }
++    }
++    @Override protected void onDestroy() {
++        if (microphone != null) microphone.deny();
++        if (fileCallback != null) fileCallback.onReceiveValue(null);
++        clearCard(); closePage(); super.onDestroy();
++    }
++}
+diff --git a/apps/android/src/main/res/values-hi/strings_collaborator.xml b/apps/android/src/main/res/values-hi/strings_collaborator.xml
+index e44d693..fd096e1 100644
+--- a/apps/android/src/main/res/values-hi/strings_collaborator.xml
++++ b/apps/android/src/main/res/values-hi/strings_collaborator.xml
+@@ -8,7 +8,7 @@
+     <string name="collab_example">एक काल्पनिक उदाहरण देखें</string>
+     <string name="collab_about">परिचय, निजता और डेमो टूल</string>
+     <string name="collab_about_title">लोगों के लिए, प्रोफ़ाइल बनाने के लिए नहीं।</string>
+-    <string name="collab_about_body">न्याय साथी एक स्वतंत्र, निःशुल्क जनहित परियोजना है। इसमें ऑफ़लाइन जानकारी, दिखाई देने वाली रिकॉर्डिंग, एन्क्रिप्टेड स्थानीय रिकॉर्ड, मैन्युअल संदेश और चुने हुए निर्यात उपलब्ध हैं। कोई खाता, विज्ञापन, विश्लेषण या ऐप नेटवर्क एक्सेस नहीं है। आपके चुने बाहरी ऐप की निजता नीतियाँ अलग हैं।\n\nयह सरकारी सेवा, आपातकालीन सहायता केंद्र या वकीलों की सेवा नहीं है। मार्गदर्शन स्रोत-आधारित मसौदा जानकारी है, व्यक्तिगत कानूनी सलाह या पेशेवर रूप से स्वीकृत सामग्री नहीं। किसी जवाब, रिकॉर्डिंग की प्रामाणिकता या अदालत में स्वीकार्यता की गारंटी नहीं है।\n\nसहेजे रिकॉर्ड खोलने के लिए डिवाइस लॉक चाहिए। PDF और निर्यात की गई प्रतियाँ एन्क्रिप्टेड संग्रह से बाहर होती हैं। एन्क्रिप्टेड बैकअप रखें; ऐप हटाने से स्थानीय रिकॉर्ड खो सकते हैं।</string>
++    <string name="collab_about_body">न्याय साथी एक स्वतंत्र, निःशुल्क जनहित परियोजना है। इसमें ऑफ़लाइन जानकारी, दिखाई देने वाली रिकॉर्डिंग, एन्क्रिप्टेड स्थानीय रिकॉर्ड, मैन्युअल संदेश और चुने हुए निर्यात उपलब्ध हैं। कोई खाता, विज्ञापन या विश्लेषण नहीं है। वैकल्पिक स्थानीय थाने-मुलाकात डेमो USB से आपके कंप्यूटर से जुड़ता है; सार्वजनिक क्लाउड सेवा चालू नहीं है। आपके चुने बाहरी ऐप की निजता नीतियाँ अलग हैं।\n\nयह सरकारी सेवा, आपातकालीन सहायता केंद्र या वकीलों की सेवा नहीं है। मार्गदर्शन स्रोत-आधारित मसौदा जानकारी है, व्यक्तिगत कानूनी सलाह या पेशेवर रूप से स्वीकृत सामग्री नहीं। किसी जवाब, रिकॉर्डिंग की प्रामाणिकता या अदालत में स्वीकार्यता की गारंटी नहीं है।\n\nसहेजे रिकॉर्ड खोलने के लिए डिवाइस लॉक चाहिए। PDF और निर्यात की गई प्रतियाँ एन्क्रिप्टेड संग्रह से बाहर होती हैं। एन्क्रिप्टेड बैकअप रखें; ऐप हटाने से स्थानीय रिकॉर्ड खो सकते हैं।</string>
+     <string name="collab_example_title">एक कठिन पल से मदद के स्पष्ट अनुरोध तक</string>
+     <string name="collab_fiction">काल्पनिक उदाहरण · वास्तविक घटना नहीं</string>
+     <string name="collab_example_intro">एक काल्पनिक यात्रा देखें। आपके रिकॉर्ड में कुछ नहीं जोड़ा जाएगा। कोई अनुमति, कॉल, संदेश या रिकॉर्डिंग शुरू नहीं होगी। आप कभी भी बाहर जा सकते हैं।</string>
+diff --git a/apps/android/src/main/res/values-hi/strings_station_demo.xml b/apps/android/src/main/res/values-hi/strings_station_demo.xml
+new file mode 100644
+index 0000000..28eef8e
+--- /dev/null
++++ b/apps/android/src/main/res/values-hi/strings_station_demo.xml
+@@ -0,0 +1,7 @@
++<resources>
++    <string name="station_demo_title">मेरे साथ रहें · स्थानीय डेमो</string>
++    <string name="station_demo_eyebrow">थाने की मुलाकात · दो लोगों का प्रदर्शन</string>
++    <string name="station_demo_intro">काल्पनिक जानकारी से थाने की मुलाकात आज़माएँ। आपका चुना मददगार ब्राउज़र में आमंत्रण स्वीकार कर सकता है। चुनी नोट और छोटे आवाज़ क्लिप एन्क्रिप्ट करके डेमो कंप्यूटर पर सहेजें और दूसरे ब्राउज़र में वापस पाएँ।</string>
++    <string name="station_demo_connection">कंप्यूटर पर station-support सेवा और USB डेमो कनेक्शन चाहिए। यह स्थानीय प्रदर्शन है; सार्वजनिक क्लाउड सुरक्षा, आपातकालीन सहायता भेजना या उपलब्ध वकील की सेवा नहीं। स्क्रीन छोड़ने पर खुला पेज मिटेगा; पुष्टि से सहेजी जानकारी रिकवरी कार्ड से पढ़ें।</string>
++    <string name="station_demo_open">जुड़ा हुआ प्रदर्शन खोलें</string>
++</resources>
+diff --git a/apps/android/src/main/res/values/strings_collaborator.xml b/apps/android/src/main/res/values/strings_collaborator.xml
+index 9f78647..1dc8a3f 100644
+--- a/apps/android/src/main/res/values/strings_collaborator.xml
++++ b/apps/android/src/main/res/values/strings_collaborator.xml
+@@ -8,7 +8,7 @@
+     <string name="collab_example">Explore a fictional example</string>
+     <string name="collab_about">About, privacy &amp; demo tools</string>
+     <string name="collab_about_title">Built for people, not profiles.</string>
+-    <string name="collab_about_body">Nyaya Saathi is an independent, free public-interest project. This build offers offline information, visible capture, encrypted local records, manual check-ins and selective exports. It has no account, advertising, analytics or app network access. External apps you choose have their own privacy rules.\n\nIt is not a government service, emergency dispatch or a staffed lawyer service. Guidance is source-backed draft information, not individual legal advice or professionally approved content. No response, recording authenticity or court acceptance is guaranteed.\n\nYour device lock protects access to saved records. PDFs and other exported copies are outside the encrypted vault. Keep encrypted backups yourself; uninstalling can lose local records.</string>
++    <string name="collab_about_body">Nyaya Saathi is an independent, free public-interest project. This build offers offline information, visible capture, encrypted local records, manual check-ins and selective exports. It has no account, advertising or analytics. The optional local station-support demo connects to your computer by USB; no public cloud service is active. External apps you choose have their own privacy rules.\n\nIt is not a government service, emergency dispatch or a staffed lawyer service. Guidance is source-backed draft information, not individual legal advice or professionally approved content. No response, recording authenticity or court acceptance is guaranteed.\n\nYour device lock protects access to saved records. PDFs and other exported copies are outside the encrypted vault. Keep encrypted backups yourself; uninstalling can lose local records.</string>
+     <string name="collab_example_title">From a difficult moment to a clear request</string>
+     <string name="collab_fiction">FICTIONAL EXAMPLE · NO REAL INCIDENT</string>
+     <string name="collab_example_intro">Explore a made-up journey. Nothing is added to your records. No permissions, calls, messages or recordings are triggered. You can leave at any time.</string>
+diff --git a/apps/android/src/main/res/values/strings_station_demo.xml b/apps/android/src/main/res/values/strings_station_demo.xml
+new file mode 100644
+index 0000000..6c4ec0c
+--- /dev/null
++++ b/apps/android/src/main/res/values/strings_station_demo.xml
+@@ -0,0 +1,7 @@
++<resources>
++    <string name="station_demo_title">Stay with me · local demo</string>
++    <string name="station_demo_eyebrow">STATION VISIT · TWO-PERSON DEMONSTRATION</string>
++    <string name="station_demo_intro">Try a station visit with fictional information. Your chosen supporter can acknowledge a browser invitation. Selected notes and short voice clips can be encrypted and saved to the demo computer, then recovered in another browser.</string>
++    <string name="station_demo_connection">Requires the station-support service running on your computer and the USB demo connection. This is a local demonstration; it does not provide public cloud preservation, emergency dispatch or a staffed advocate. Leaving clears the open page; use the recovery card to read confirmed saved material.</string>
++    <string name="station_demo_open">Open connected demonstration</string>
++</resources>
+diff --git a/apps/android/src/main/res/xml/station_demo_network.xml b/apps/android/src/main/res/xml/station_demo_network.xml
+new file mode 100644
+index 0000000..cca2e59
+--- /dev/null
++++ b/apps/android/src/main/res/xml/station_demo_network.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false" />
++    <domain-config cleartextTrafficPermitted="true">
++        <domain includeSubdomains="false">localhost</domain>
++    </domain-config>
++</network-security-config>
+diff --git a/collaborator-demo/BUILD.md b/collaborator-demo/BUILD.md
+index 689025f..d1de92f 100644
+--- a/collaborator-demo/BUILD.md
++++ b/collaborator-demo/BUILD.md
+@@ -51,3 +51,26 @@ are not hundreds of independent user journeys.
+ Do not run the unrelated modified whole-APK runner as part of this handoff.
+ The existing host Gradle loopback/socket issue is not treated as a passing
+ Gradle, lint, connectedCheck or complete historical acceptance run.
++
++For 0.79's isolated connected demonstration, start the service with
++`./sandbox/station-support/start-demo.ps1`; add `-ConnectDevice` to configure
++exactly one attached physical phone. Setup and scope are documented in
++`sandbox/station-support/README.md`. The APK does not embed the service.
++
++Focused station-support checks:
++
++    node tools/sandbox/verify-station-support-v1.mjs
++    node tools/sandbox/verify-station-support-browser.mjs ABSOLUTE_PATH_TO_INSTALLED_PLAYWRIGHT
++    ./tools/sandbox/verify-station-transport-interop.ps1
++
++The browser verifier uses installed Chrome and a synthetic fake microphone. The
++interop harness installs a separate emulator-only test identity and uses actual
++Android transport classes. It does not read any user's private incident store.
++
++After building, package the APK, loopback service, setup guide and verification:
++
++    ./tools/sandbox/package-station-support-demo.ps1
++
++The ZIP includes a generated file-hash manifest and excludes synthetic recovery
++cards, test stores, signing keys and runtime dependencies. Node and adb are supplied
++by the demo computer, not bundled inside the APK or distribution ZIP.
+diff --git a/collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md b/collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md
+new file mode 100644
+index 0000000..77b8466
+--- /dev/null
++++ b/collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md
+@@ -0,0 +1,97 @@
++# Station support v0.79 — bounded verification
++
++Date: 2026-11-08, Asia/Calcutta. Synthetic local demonstration, not public release.
++
++## Final artifact
++
++- `0.79.0-station-support-local-demo`, version code 81.
++- Package `org.nyayasaathi.prototype.solod0`; min API 26, target API 36.
++- Actual Java/resources compiled: 343 classes, release DEX, non-debuggable.
++- Existing demonstration certificate, v2 verified; no signing-identity migration.
++- APK 1,283,112 bytes; SHA-256
++  `dba647712101e356f14d686ce909e969094d02c036c3cd6a88adde742c5a7860`.
++- Six permissions: existing camera/microphone/notifications/foreground-service/
++  foreground-microphone plus INTERNET. Only localhost HTTP is allowed.
++- No new dependency, vault schema, original capture class or legal card changed.
++
++## Focused executable checks
++
++1. `node tools/sandbox/verify-station-support-v1.mjs` — PASS, 85 assertions.
++   Platform crypto round trip, tamper/truncation/final marker/wrong-key/payload
++   binding, HTTP scope and roles, explicit acknowledgement, conflicting and
++   identical retries, check-in intervals, close/revoke, exact receipt readback,
++   corrupted disk detection, service restart/recovery and 24-hour expiry.
++   These are individual boundary assertions, not 85 separate user journeys.
++2. `node tools/sandbox/verify-station-support-browser.mjs PLAYWRIGHT_PATH` —
++   PASS, 25 assertions, actual Chrome owner/supporter/recovery contexts.
++   Only selected fields disclosed; invitation opening does not acknowledge;
++   explicit acknowledge/contact request/check-in; offline ciphertext outbox;
++   reconnect clears stale errors and transfers once; fake-device foreground
++   audio; explicit stop and denied-permission message; fresh-browser recovery
++   after original context closes; exact original WAV bytes downloaded; Hindi
++   `lang` and rendering; no unhandled page errors. No laptop microphone used.
++   Final ignored evidence: `.local/station-support-browser-e0043d1d-6d84-4ce0-af6d-eb3767d7c309`.
++3. `./tools/sandbox/verify-station-transport-interop.ps1` — PASS on API 36.
++   Separate synthetic test app uses the actual `EncryptedIncidentPackage` class.
++   WebCrypto → Android and Android → WebCrypto, 300,087-byte multi-record Hindi
++   JSON. This validates NSAE stream composition, not a production evidence
++   envelope or importable incident ZIP. No production crypto source changed.
++4. `./tools/sandbox/build-owner-review-apk-direct.ps1 -Collaborator -AllowPreviewSigning`
++   — PASS. Identity, exact permissions, min/target SDK, release flag and v2
++   signature checked by the existing builder. Metadata generated with APK hash.
++5. `node tools/sandbox/verify-station-support-android-recovery.mjs PLAYWRIGHT_PATH SYNTHETIC_CARD SYNTHETIC_WAV`
++   — PASS against final installed APK's actual transfer to port 8787. Android
++   owner page was left before a new desktop browser loaded the native-saved card
++   and recovered/downloaded the byte-identical 16,044-byte synthetic WAV.
++6. `git diff --check` — PASS. No applicable root fast wrapper exists for this
++   isolated spike; nearest documented direct builder/focused scripts used.
++   No claim of Gradle lint, full historical regression or production gate pass.
++
++## Actual installed app and visual checks
++
++Final APK updated the existing headless/read-only API 36 x86_64 emulator without
++uninstalling or clearing its data. Only deliberately created fictional station
++sessions/files were used; no existing private vault was read. Native secure-window
++flags were preserved, so private Android screenshots were not bypassed.
++
++- Main → About → local demo → connected page. Native WebCrypto/session creation,
++  encrypted notes and service receipt observed in the actual Android WebView.
++- Recovery-card picker cancellation left capture disabled; successful chosen
++  save enabled it. Final APK again saved a card through Android SAF.
++- Parent frame now insets the WebView document above system navigation, avoiding
++  clipped controls. UIAutomator bounds confirmed the resized viewport.
++- Synthetic WAV chosen through SAF, encrypted/uploaded from the final APK;
++  dashboard showed recording received and no queued item. Independent desktop
++  recovery verified exact bytes after Android page was closed.
++- Emulator was started with audio disabled; microphone was unavailable. No
++  recording was claimed, and file selection remained usable. Native microphone
++  permission-denial/recording acceptance on a real handset remains pending.
++- English supporter and Hindi entry browser screenshots visually inspected:
++  wrapping, hierarchy and actions legible. These are functional/visual checks,
++  not TalkBack, WCAG, human translation or independent accessibility approval.
++- Physical-device enumeration at start and completion showed no connected phone;
++  only `emulator-5554`. No physical install or OEM acceptance claimed.
++
++## Operational boundaries
++
++Loopback-only service and separate local browser roles are real. They are not
++internet-hosted supporter access or public cloud. No paid infrastructure, alert,
++recipient outreach, advocate verification, rolling video or provider activation
++was performed. Maximum demo retention 24 hours. No public-production readiness.
++
++The supplied start script checks localhost without a proxy, configures adb
++reverse only for exactly one attached authorized physical phone when requested,
++and downloads nothing. Stop the service with Ctrl+C and remove its USB reverse
++when finished. Do not uninstall or clear data to roll back. A forward-version APK
++can remove the entry while preserving existing incidents.
++
++The start script was parsed and its existing-service and missing-physical-phone
++paths exercised. An IPv6 localhost timeout found in setup was corrected by using
++127.0.0.1 for its local health probe. Final EN/HI About copy explicitly discloses
++the optional computer connection rather than retaining the old no-network claim.
++The tested APK's `classes.dex` was byte-identical after this resource-only copy
++correction; the final rebuilt APK was installed and cold-launched successfully.
++
++Scope/inventory/threats/remaining human gates are in
++`docs/product/STATION_SUPPORT_SANDBOX_V1.md`. The unrelated modified
++`tools/prototype/run-whole-apk-emulator-regression.mjs` was neither run nor staged.
+diff --git a/collaborator-demo/latest/RELEASE-NOTES.md b/collaborator-demo/latest/RELEASE-NOTES.md
+index 4400b68..6f5fb99 100644
+--- a/collaborator-demo/latest/RELEASE-NOTES.md
++++ b/collaborator-demo/latest/RELEASE-NOTES.md
+@@ -1,4 +1,34 @@
+-# 0.78 — next-visit follow-through
++# 0.79 — station support and recoverable records, local demo
++
++- New English/Hindi station-visit demonstration under About/demo tools.
++- Owner selects disclosures; an independent supporter page explicitly accepts,
++  declines or requests contact. Opening an invitation does not acknowledge it.
++- Check-ins, owner-reported safe/closed states, revoke, and qualified overdue
++  status. Failed refresh shows stale status. No automatic communication.
++- Separately encrypted private/selected material, ciphertext outbox, checked
++  local receipts and idempotent retry. Recovery card opens confirmed notes and
++  selected audio in another browser without the original page or cookies.
++- Optional foreground browser audio clips, capped at 60 seconds with disclosed
++  gaps, plus an 8 MiB audio-file picker. Unsupported/denied microphones report
++  no recording. Android saves its recovery card through a chosen document.
++- Loopback-only Node service, 24-hour synthetic retention, role/scoping checks,
++  bounded storage, no downloaded application dependency or cloud activation.
++- Android INTERNET permission and an exact localhost HTTP exception; isolated
++  WebView, secure window, restricted bridge, no private-vault access. Original
++  storage and capture implementations are unchanged.
++
++This is a computer-assisted technical demonstration. It does not yet provide
++remote supporter access, public cloud backup, rolling video, advocate response,
++push alerts or public-production readiness. Use fictional information only.
++The APK alone cannot run the new connected mode. The bundle includes the service
++and setup instructions. Existing offline app workflows are retained.
++
++Validation: 85 service/transport assertions, 25 independent-browser assertions,
++actual Android/WebCrypto multi-record interoperability both ways, release APK
++verification and Android API 36 recovery-card cancel/save. Physical phone not
++connected at completion; native microphone acceptance remains pending.
++
++# 0.78 — retained next-visit follow-through
+ 
+ - Incident-linked plan, preparation, questions, timing/source note and reported
+   outcome, saved privately in the existing encrypted timeline.
+diff --git a/collaborator-demo/latest/START-HERE.md b/collaborator-demo/latest/START-HERE.md
+index f2f6736..079c08c 100644
+--- a/collaborator-demo/latest/START-HERE.md
++++ b/collaborator-demo/latest/START-HERE.md
+@@ -1,11 +1,11 @@
+-# Nyaya Saathi — collaborator demo 0.78
++# Nyaya Saathi — collaborator demo 0.79
+ 
+ An independent, free public-interest app for understanding options, keeping a
+ private incident record and explaining what happened to someone who can help.
+ 
+ ## Install
+ 
+-Open nyaya-saathi-collaborator-v0.78.0.apk on an Android 8 or newer phone.
++Open nyaya-saathi-collaborator-v0.79.0.apk on an Android 8 or newer phone.
+ Android may ask you to allow installation from the app opening this file.
+ Only allow it for an APK received directly from the project owner.
+ 
+@@ -20,6 +20,24 @@ needs the project owner to resolve compatibility. Make an encrypted backup of
+ important records before any update. Backup restoration is separate from PDF
+ export: a PDF cannot restore an incident or vault.
+ 
++## New: a station visit with your chosen supporter
++
++The new **Stay with me · local demo** is under **About, privacy & demo tools**.
++It demonstrates selected sharing, explicit supporter acknowledgement, check-ins,
++and encrypted notes/audio recovered in another browser after the original closes.
++It requires the supplied computer service and a USB connection for Android.
++Follow [the setup and five-minute walkthrough](sandbox/station-support/README.md)
++in the extracted bundle. In the repository that file is under
++`sandbox/station-support/README.md`.
++
++The new mode is explicitly synthetic and local. Supporter and recovery browser
++windows run on the demo computer. The link cannot yet reach a supporter in
++another city. No public cloud service, notification delivery or staffed advocate
++is active. A demo-computer receipt confirms only a checked local ciphertext write.
++Android recovery-card saving was checked on API 36; native microphone capture
++and acceptance on the physical phone remain pending. Use desktop Chrome for
++recovered audio downloads.
++
+ ## A useful three-minute walkthrough
+ 
+ 1. Choose English or Hindi. Tap **Explore a fictional example** on first launch
+@@ -73,9 +91,11 @@ unsaved fields. A save you already requested may finish; reopen to check.
+ - No government affiliation, emergency dispatch or staffed lawyer network.
+ - No guaranteed response, verified account, court acceptance or legal approval.
+ - Guidance is sourced draft information, not individual legal advice.
+-- No cloud preservation, automatic alert delivery or automatic filing.
++- No public cloud preservation, automatic alert delivery or automatic filing.
+ - Physical-phone acceptance and independent security/accessibility/legal reviews
+   remain pending. Emulator testing is not proof of safety in a real encounter.
+ 
+-The complete app works without its own network access. External dialer, message,
+-file-provider or other apps you choose have their own behavior and privacy rules.
++Existing local incident tools still work offline. The isolated station-support
++mode adds network permission and allows HTTP only to localhost for the USB demo.
++External dialer, message, file-provider or other apps you choose have their own
++behavior and privacy rules.
+diff --git a/collaborator-demo/latest/metadata.json b/collaborator-demo/latest/metadata.json
+index 2872cff..f513084 100644
+--- a/collaborator-demo/latest/metadata.json
++++ b/collaborator-demo/latest/metadata.json
+@@ -5,12 +5,12 @@
+   "debuggable": false,
+   "signing_class": "demonstration-key-not-production",
+   "signing_certificate_sha256": "bb6f8da2f7ae10c4b34ad07755364b2fdaaf24195ff3e38a14a5f2cde61bf408",
+-  "version_code": 80,
+-  "version_name": "0.78.0-next-visit-demo",
++  "version_code": 81,
++  "version_name": "0.79.0-station-support-local-demo",
+   "latest_artifact": "nyaya-saathi-collaborator-latest.apk",
+-  "versioned_artifact": "nyaya-saathi-collaborator-v0.78.0.apk",
+-  "size_bytes": 1274841,
+-  "sha256": "f26021124650bf18cf0d1173b373d56a8a81116785bb40c36dc008629a6df00c",
+-  "built_at_utc": "2026-09-05T12:24:18Z",
++  "versioned_artifact": "nyaya-saathi-collaborator-v0.79.0.apk",
++  "size_bytes": 1283112,
++  "sha256": "dba647712101e356f14d686ce909e969094d02c036c3cd6a88adde742c5a7860",
++  "built_at_utc": "2026-11-08T07:38:29Z",
+   "distribution": "private-collaborator-evaluation"
+ }
+diff --git a/docs/product/STATION_SUPPORT_SANDBOX_V1.md b/docs/product/STATION_SUPPORT_SANDBOX_V1.md
+new file mode 100644
+index 0000000..29dd53c
+--- /dev/null
++++ b/docs/product/STATION_SUPPORT_SANDBOX_V1.md
+@@ -0,0 +1,149 @@
++# Station support — bounded local demonstration
++
++Owner direction, 2026-11-08: “go” following the three-slice station visit,
++supporter acknowledgement and recoverable encrypted preservation proposal.
++This record fixes the implementation scope before coding. It authorizes the
++synthetic local demonstration below, not public deployment or professional review.
++
++## Runtime and boundaries
++
++Add an isolated `sandbox/station-support` service and browser client, using the
++existing Node runtime and platform APIs with no downloaded application libraries.
++The production Fastify/PostgreSQL/Next.js/AWS stack remains the target; this
++loopback-only executable spike is not a replacement for it. Service binds only
++127.0.0.1, rejects other Host/Origin values, never opens a public listener, and
++requires explicit synthetic-demo acknowledgement before creating sessions.
++No cloud account, deployment, paid service, SMS, email or real recipient outreach.
++
++Android gets one explicitly labelled local-demo entry in About/demo tools. It
++opens only http://localhost:8787 in an isolated WebView. INTERNET permission and
++an exact localhost cleartext exception are authorized solely for this loopback
++demo through adb reverse; other cleartext destinations stay denied. The only
++JS/native bridge accepts a bounded recovery-card string and opens an explicit
++system document destination; it cannot read files/vaults, invoke calls or choose
++a destination. No vault access, WebView file/content access, external navigation,
++background capture or automatic sensor permission. Original five stores and
++existing capture behavior stay unchanged. Desktop users can run the same client.
++
++## One session, two roles
++
++Owner chooses station text (120 characters), an optional note (600 characters),
++whether each is disclosed, and a 15/30/60 minute check-in interval. These are
++synthetic user assertions, not legal conclusions. Both fields start unselected
++for sharing. Unknown station is allowed. All text is encrypted client-side before
++upload. The server sees session IDs, timestamps, role capabilities, ciphertext
++length/digest and session status, never plaintext fields or encryption secrets.
++
++Owner explicitly reveals a short-lived supporter link after checking its selected
++scope. Tokens/secret material travel only in URL fragments and Authorization
++headers; the client removes the fragment immediately and keeps secrets in RAM.
++No localStorage, telemetry, request-content logs, third-party resources or search
++indexing. The link holder can view only the separately encrypted selected fields,
++acknowledge availability, decline, or request contact. Possession is not verified
++identity. Opening the page is not acknowledgement. No automatic communications
++are sent. A contact request is visible on refresh; no delivery notification claim.
++
++State separates owner open/safe/closed, supporter pending/acknowledged/declined,
++last owner update and check-in overdue. “Overdue” never means detained, harmed or
++unreachable. Client shows disconnected/stale status after failed refresh and never
++retains a success indicator for a failed mutation. Read-only recovery capability
++cannot acknowledge, edit or upload. Owner can revoke supporter access without
++deleting records; previously viewed plaintext cannot be recalled.
++
++## Preservation and recovery spike
++
++Use the existing private-demo NSAE0001 transport composition byte-for-byte:
++PBKDF2-HMAC-SHA256, 600000 iterations, AES-256-GCM, 36-byte header, independent
++64KiB records, authenticated final marker. Browser implementation uses platform
++WebCrypto; no custom primitive. This transports a new explicitly versioned
++synthetic JSON payload, not an importable incident ZIP or a production evidence
++envelope. Owner and supporter use independent random ASCII secrets. The server
++cannot decrypt private material with a supporter capability or selected-view key.
++
++This does not implement or change production BIP39/Argon2/HPKE, evidence sealing,
++hash-chain, KMS receipts or object_primary_sealed. Those baseline gates remain.
++Local-demo receipt means only the ciphertext digest/length was checked and written
++to this computer; show “saved to demo computer”, never “cloud protected”.
++Every receipt is checked against the exact uploaded bytes, and recovery checks
++digest, authentication, expected session/object/kind before displaying content.
++
++Explicit foreground voice capture produces independently playable short clips
++with honest inter-clip gaps and a 60-second demonstration cap. Each completed clip
++is encrypted and put into an IndexedDB outbox before upload; interrupted uploads
++retry the same object ID and identical bytes. IndexedDB contains ciphertext and
++opaque metadata, not keys/text. Backgrounding stops the recorder; existing native
++foreground audio is not reused or changed. A file picker can also add a selected
++recording, at most 8MiB per object and 24MiB per session. Nothing reads private
++incidents. Storage/write failure never claims successful preservation.
++
++Owner must download a recovery card before recording. It holds a read-only
++capability and encryption secret; losing both card and original RAM secrets is
++unrecoverable. Card is deliberately user-saved outside the app; never clipboard-
++copied automatically. Another browser can use it to decrypt confirmed uploads
++with the original page closed. Recovery does not require its cookies/storage.
++Unuploaded material has not reached the computer and cannot be recovered there.
++
++## Persistence, limits, tests and rollback
++
++Service persists ciphertext and bounded session state atomically under an ignored
++`.local` directory, with restrictive file modes where supported. Single serialized
++writer, fixed schemas, idempotent object IDs/commands, expiry and capability checks.
++Sessions expire after 24 hours for this synthetic-only spike; expired material is
++inaccessible and purged by the demo service. This is not a change to the production
++30-day policy. Limits: 20 sessions, 128 objects/session, bounded requests/rate.
++No silent plaintext caching. No original media mutation or public evidence feed.
++
++Verify actual browser owner -> API -> disk -> supporter, acknowledgement vs opening,
++scope restrictions, revoke, check-in time/staleness, wrong tokens, wrong role,
++tampering, duplicate/conflicting retry, restart and independent-browser recovery.
++Compile the actual Android demo, inspect EN/HI and microphone cancellation where
++available; install only if exactly one authorized physical phone is present.
++Record unavailable checks honestly. Keep the inherited dirty whole-APK runner.
++
++Rollback is a forward-version app without this entry, preserving existing vaults.
++Stop the isolated service and remove adb reverse when no longer demonstrating.
++No production gate is marked passed. Public hosting, real-data trial, independent
++crypto/privacy approval and actual cloud integration are separate release work.
++
++## Scoped inventory, threats and compliance register
++
++This appendix records the isolated demo delta. Existing production inventories,
++the production permission register and blocked release gates are not promoted.
++
++| Data / capability | Location and lifetime | Boundary |
++| --- | --- | --- |
++| Fictional station, note and selected audio | Plaintext only in active client RAM; encrypted objects on demo computer for 24h | Private and shared objects have independent random secrets |
++| Session/status/timestamps/object sizes and hashes | Computer JSON state, 24h | Opaque metadata remains visible to the service; no verified event claim |
++| Owner/supporter/recovery access | Raw bearer tokens in client RAM; SHA-256 hashes in service state | Role and scope checked on every API request |
++| Pending upload | Ciphertext-only IndexedDB until acknowledged/deleted by retry | No plaintext keys or narrative persisted; original RAM owner credentials needed to retry |
++| Supporter invitation | Explicitly revealed fragment, removed from current URL after opening | Anyone retaining link has its selected access; identity not established |
++| Recovery card | Explicit user-chosen file, outside managed retention | Read capability plus private secret; user must safeguard/remove exported copies |
++| Recovered audio export | Explicit desktop download destination | Plaintext export outside app retention; no automatic deletion |
++
++Threats addressed: cross-role/cross-session access (deny-by-default and negative
++tests); altered/truncated/substituted objects (digest, NSAE authentication and
++payload binding); duplicate retry (same object ID, identical bytes); web-origin
++abuse (loopback bind, Host/Origin checks, CSP/no CORS); leaked URL fragments
++(immediate removal, no referrer, no third-party resources); false acknowledgement
++or safety state (explicit distinct transitions); stale connection (last-confirmed
++labels); capture interruption (completed clips only, honest gaps); vault exposure
++(no vault bridge, isolated WebView, FLAG_SECURE, clear on leave).
++
++Residual risks: bearer-link theft, malicious local software, saved recovery-card
++exposure, browser/runtime compromise, computer failure and screenshots/copied
++plaintext on a supporter device. Revocation cannot recall prior disclosure.
++Service file modes are best effort on Windows and do not replace OS account
++controls. No remote encrypted-kit recovery or production evidence receipt exists.
++
++Permission delta: INTERNET only, with localhost HTTP allowed for adb reverse.
++No contact/SMS/location/storage permission or analytics is added. Existing
++microphone permission is requested only at the record action. No new SDK/npm
++dependency or processor is introduced; Node 22 built-ins and platform WebCrypto,
++MediaRecorder, Android WebView and SAF form the demo runtime inventory. Tested
++host Node 22.14.0, Chrome 156.0.8078.80, Android API 36; no new production SBOM
++dependency entry is generated. No production crypto/retention contract changes.
++
++Independent recording/legal/privacy/security/accessibility acceptance, provider
++activation, production signing, real-data retention and public-hosting compliance
++remain NOT OBTAINED / NOT ACTIVATED. A local functional test closes none of these
++human gates. No substantive legal guidance was authored in this slice.
+diff --git a/qa/traceability/STATION-SUPPORT-SANDBOX-V1.yaml b/qa/traceability/STATION-SUPPORT-SANDBOX-V1.yaml
+new file mode 100644
+index 0000000..8a2aac7
+--- /dev/null
++++ b/qa/traceability/STATION-SUPPORT-SANDBOX-V1.yaml
+@@ -0,0 +1,15 @@
++task_id: STATION-SUPPORT-SANDBOX-V1
++decision: docs/product/STATION_SUPPORT_SANDBOX_V1.md
++scope: synthetic_local_loopback_demonstration
++requirements: [FR-ALERT-002, FR-ALERT-005, FR-ALERT-006, FR-ALERT-007, FR-ALERT-008, FR-LIVE-007, FR-EVID-006]
++data: encrypted_synthetic_session_notes_and_selected_recordings
++permissions_added: [android.permission.INTERNET]
++dependencies_added: []
++schema_migrations: []
++external_effects: loopback_service_and_explicit_local_recovery_download_only
++retention: synthetic_sessions_24_hours_no_production_policy_change
++production_cloud: not_activated
++production_crypto_profile: not_implemented_or_changed
++human_professional_approvals: not_obtained
++verification: collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md
++rollback: forward_version_remove_demo_entry_preserve_vaults
+diff --git a/sandbox/station-support/README.md b/sandbox/station-support/README.md
+new file mode 100644
+index 0000000..a06b4bf
+--- /dev/null
++++ b/sandbox/station-support/README.md
+@@ -0,0 +1,78 @@
++# Stay with me — local demonstration
++
++One station visit, a chosen supporter, and a record recoverable after the original
++page closes. English and Hindi. Fictional information only. This is a working
++local service, not an internet-hosted safety service.
++
++## Run
++
++Use Node 22 and PowerShell 7. No npm install or cloud account is needed.
++From the extracted bundle or repository root:
++
++```powershell
++./sandbox/station-support/start-demo.ps1
++```
++
++Open http://localhost:8787 in Chrome. Keep the terminal running. For the Android
++app, install the supplied 0.79 APK as an update, connect exactly one authorized
++phone with USB debugging, then run this in a second PowerShell terminal:
++
++```powershell
++./sandbox/station-support/start-demo.ps1 -ConnectDevice
++```
++
++The script finds an installed `adb` or the repository's existing bundled SDK.
++It does not install the APK, enable USB debugging, download tools or expose ports.
++In the app: **About, privacy & demo tools → Stay with me · local demo → Open
++connected demonstration**. Original offline app features remain available.
++
++## Five-minute demonstration
++
++1. Start a station visit using fictional names. Select exactly which fields to
++   disclose. Both sharing boxes start off. Choose a check-in interval.
++2. Save the recovery card to a separate trusted location. It grants read access
++   to private notes and recordings. It is different from the supporter link.
++3. Review the selected disclosure and reveal the supporter invitation. Open it
++   in another browser profile/private window **on this computer**. Opening it
++   does not acknowledge. Press **I'm available** on the supporter page.
++4. Back on the owner's page, check in. Show the supporter status update. A
++   missed check-in only says overdue; nothing determines harm or detention.
++5. Optionally record a synthetic voice account or select a small synthetic audio
++   file. Confirm **Saved to the demo computer**. Only completed transferred clips
++   are recoverable. Microphone availability depends on the browser/device.
++6. Close the original owner page. In a fresh browser profile on this computer,
++   open **Recover my records**, select the saved card and open securely. Play
++   or save the recovered recording there. Recovery has no editing controls.
++
++To show a transfer interruption, disconnect the owner's browser from the network
++with browser developer tools, select a synthetic audio file, then reconnect and
++retry. The queued item is ciphertext; its exact object ID prevents a duplicate.
++Keep the owner page open during this test. It holds the retry credentials in RAM.
++
++## Actual limits
++
++- Browser supporter/recovery roles run separately but use this one computer.
++  `localhost` invitation links do not work on a distant person's phone. No SMS,
++  push notification, automatic escalation, lawyer matching or public cloud runs.
++- Android saves the recovery card through the system document picker. Recover
++  and download audio in desktop Chrome; native WebView audio download is not
++  implemented. Leaving the Android page locks it; recovery is read-only.
++- Recording is visible-screen audio, up to 60 seconds, split into independent
++  approximately five-second clips with brief gaps. No rolling video upload.
++- The computer stores encrypted synthetic objects and opaque session metadata in
++  `.local/station-support`. Capabilities and private decryption secrets are not
++  stored there in plaintext. Recovery cards and explicit exports are sensitive
++  plaintext capabilities/copies wherever the user chooses to save them.
++- Sessions expire after 24 hours; this service purges them on requests/timers.
++  No backup availability, tamper-proof time, court acceptance or power-loss
++  durability is promised. Receipt means a local ciphertext write and hash check.
++- If the recovery card and original RAM keys are lost, the service cannot restore
++  access. Pending unuploaded clips are not recoverable from the computer. A
++  supporter can retain material already viewed even after access is revoked.
++
++Stop with Ctrl+C. Remove the USB tunnel with
++`adb -s DEVICE_SERIAL reverse --remove tcp:8787`. Do not clear/uninstall the app
++to reset this demo. Existing private incidents are not part of this service.
++
++Public hosting, real-data use, production crypto/privacy review, operational
++response partners and physical-device acceptance remain separate release work.
+diff --git a/sandbox/station-support/app.mjs b/sandbox/station-support/app.mjs
+new file mode 100644
+index 0000000..e747fe4
+--- /dev/null
++++ b/sandbox/station-support/app.mjs
+@@ -0,0 +1,459 @@
++import { seal, open, secret, digest, base64, unbase64 } from './transport.mjs';
++
++let language = navigator.language.startsWith('hi') ? 'hi' : 'en';
++let access = null, latest = null, recoverySaved = false, flushing = false, busy = false;
++let recording = false, settling = false, pendingClips = 0, media = null, recorder = null, clipTimer, captureStarted = 0, recordingTimer;
++let privateSecret, supporterSecret, supporterToken, recoveryToken;
++const cache = new Map(), playbackUrls = new Set();
++const app = document.querySelector('#app'), message = document.querySelector('#message');
++const t = (en, hi) => language === 'hi' ? hi : en;
++const uuid = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.test(value);
++const date = time => new Date(time).toLocaleString(language === 'hi' ? 'hi-IN' : 'en-IN');
++function element(tag, text, className, parent = app) {
++  const node = document.createElement(tag);
++  if (text != null) node.textContent = text;
++  if (className) node.className = className;
++  parent.append(node); return node;
++}
++function say(text) { message.textContent = text; }
++function reset() {
++  for (const url of playbackUrls) URL.revokeObjectURL(url);
++  playbackUrls.clear(); app.replaceChildren(); say('');
++  document.documentElement.lang = language;
++  document.querySelector('#language').textContent = language === 'hi' ? 'English' : 'हिन्दी';
++}
++function button(text, action, parent = app, className = '') {
++  const node = element('button', text, className, parent); node.type = 'button';
++  if (action === stopCapture) node.dataset.interrupt = 'true';
++  if (busy && action !== stopCapture) { node.disabled = true; node.dataset.pendingUi = 'true'; }
++  node.addEventListener('click', async () => {
++    if (action === stopCapture) { stopCapture(); return; }
++    if (busy) return;
++    busy = true;
++    app.setAttribute('aria-busy', 'true');
++    for (const control of document.querySelectorAll('button:not(:disabled):not([data-interrupt])')) {
++      control.disabled = true; control.dataset.pendingUi = 'true';
++    }
++    try { await action(); } catch (error) { say(error.userMessage || t('Could not complete this step. Check the local demo connection and try again.', 'यह कदम पूरा नहीं हो सका। स्थानीय डेमो का कनेक्शन जाँचें और फिर कोशिश करें।')); }
++    finally {
++      busy = false; app.setAttribute('aria-busy', 'false');
++      for (const control of document.querySelectorAll('button[data-pending-ui]')) {
++        control.disabled = false; delete control.dataset.pendingUi;
++      }
++      const capture = document.querySelector('#capture');
++      if (capture) capture.disabled = !recoverySaved || recording || settling || latest?.owner_status !== 'open';
++    }
++  }); return node;
++}
++function field(parent, name, label, { kind = 'input', value = '', max = 600, type = 'text' } = {}) {
++  const id = 'field-' + name;
++  const labelNode = element('label', label, '', parent); labelNode.htmlFor = id;
++  const node = element(kind, null, '', parent); node.id = id; node.name = name;
++  if (kind === 'input') node.type = type;
++  node.maxLength = max; node.value = value; node.autocomplete = 'off'; node.spellcheck = false;
++  return node;
++}
++function check(parent, name, text) {
++  const label = element('label', null, 'check', parent), node = element('input', null, '', label);
++  node.type = 'checkbox'; node.name = name; node.id = name;
++  element('span', text, '', label); return node;
++}
++function banner() {
++  element('p', t('LOCAL TEST · SYNTHETIC INFORMATION ONLY', 'स्थानीय परीक्षण · केवल काल्पनिक जानकारी'), 'eyebrow');
++  element('p', t('Runs through this demo computer. Keep it running and the phone connected by USB. No public cloud service is active.',
++    'यह डेमो कंप्यूटर के ज़रिए चलता है। कंप्यूटर चालू और फ़ोन USB से जुड़ा रखें। सार्वजनिक क्लाउड सेवा चालू नहीं है।'), 'notice');
++}
++function code(value) { return btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); }
++function decode(value) {
++  if (typeof value !== 'string' || value.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(value)) throw Error('Invalid invitation');
++  const result = JSON.parse(atob(value.replaceAll('-', '+').replaceAll('_', '/')));
++  if (result.v !== 1 || !uuid(result.id) || !['owner', 'supporter', 'recovery'].includes(result.role)
++      || !/^[A-Za-z0-9_-]{43}$/.test(result.token) || !/^[A-Za-z0-9+/]{43}=$/.test(result.secret)) throw Error('Invalid invitation');
++  return result;
++}
++function install(value) {
++  access = value; language = value.lang === 'hi' ? 'hi' : 'en';
++  if (access.role !== 'supporter') privateSecret = access.secret;
++}
++async function api(endpoint = '', data, token = access?.token, id = access?.id) {
++  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 12000);
++  try {
++    const url = endpoint === 'create' ? '/api/sessions' : '/api/sessions/' + id + endpoint;
++    const response = await fetch(url, { method: data ? 'POST' : 'GET', credentials: 'omit', cache: 'no-store',
++      referrerPolicy: 'no-referrer', signal: controller.signal,
++      headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(data ? { 'Content-Type': 'application/json' } : {}) },
++      body: data ? JSON.stringify(data) : undefined });
++    if (!response.ok) { const e = Error('Request failed'); e.status = response.status; throw e; }
++    return await response.json();
++  } finally { clearTimeout(timeout); }
++}
++let database;
++async function outbox(operation, item) {
++  database ||= await new Promise((resolve, reject) => {
++    const request = indexedDB.open('nyaya_station_support_synthetic_v1', 1);
++    request.onupgradeneeded = () => request.result.createObjectStore('outbox', { keyPath: 'object_id' });
++    request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
++  });
++  return new Promise((resolve, reject) => {
++    const tx = database.transaction('outbox', operation === 'all' ? 'readonly' : 'readwrite');
++    const store = tx.objectStore('outbox');
++    const request = operation === 'all' ? store.getAll() : operation === 'put' ? store.put(item) : store.delete(item);
++    tx.oncomplete = () => resolve(request.result); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
++  });
++}
++async function enqueue(kind, content, password = privateSecret) {
++  const object_id = crypto.randomUUID();
++  const value = { version: 1, session_id: access.id, object_id, kind, ...content };
++  const encrypted = await seal(value, password);
++  const item = { session_id: access.id, object_id, kind, sha256: await digest(encrypted), data: base64(encrypted) };
++  await outbox('put', item);
++  cache.set(object_id, value);
++  return item;
++}
++async function flush() {
++  if (!access || access.role !== 'owner' || flushing) return;
++  flushing = true;
++  try {
++    for (const item of (await outbox('all')).filter(i => i.session_id === access.id)) {
++      const { session_id, ...body } = item;
++      const receipt = await api('/objects', body);
++      if (receipt.object_id !== item.object_id || receipt.sha256 !== item.sha256 || receipt.kind !== item.kind
++          || receipt.bytes !== unbase64(item.data).length || !Number.isFinite(receipt.received_at)) throw Error('Receipt mismatch');
++      await outbox('delete', item.object_id);
++    }
++  } finally { flushing = false; }
++}
++async function read(item) {
++  if (cache.has(item.object_id)) return cache.get(item.object_id);
++  const received = await api('/objects/' + item.object_id);
++  const bytes = unbase64(received.data);
++  if (received.sha256 !== item.sha256 || received.bytes !== bytes.length || await digest(bytes) !== item.sha256) throw Error('Saved bytes did not verify');
++  const password = item.kind === 'shared' && access.role === 'owner' ? supporterSecret
++    : item.kind === 'shared' && access.role === 'recovery' ? null : access.secret;
++  if (!password) return null; // Recovery intentionally excludes the separate supporter secret.
++  const value = await open(bytes, password, { session_id: access.id, object_id: item.object_id, kind: item.kind });
++  cache.set(item.object_id, value); return value;
++}
++function download(name, value, type = 'text/plain') {
++  const url = URL.createObjectURL(new Blob([value], { type })), link = document.createElement('a');
++  link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 15000);
++}
++function introduction() {
++  reset(); banner();
++  element('h1', t('Stay with me.', 'मेरे साथ रहें।'));
++  element('p', t('Start a station visit with someone you choose. Keep your selected record recoverable, even when this phone is unavailable.',
++    'अपनी पसंद के किसी व्यक्ति को थाने की मुलाकात से जोड़ें। चुना हुआ रिकॉर्ड फ़ोन उपलब्ध न होने पर भी वापस पाएँ।'), 'intro');
++  const card = element('section', null, 'card');
++  element('h2', t('Before you go', 'जाने से पहले'), '', card);
++  element('p', t('Choose what to share, invite one supporter, then save your recovery card. Recording is optional.',
++    'क्या साझा करना है चुनें, एक मददगार को आमंत्रित करें और अपनी रिकवरी कार्ड सहेजें। रिकॉर्डिंग वैकल्पिक है।'), '', card);
++  button(t('Start a station visit', 'थाने की मुलाकात शुरू करें'), startForm, card, 'full');
++  const row = element('div', null, 'row');
++  button(t('Open supporter invitation', 'मददगार का आमंत्रण खोलें'), () => linkForm('supporter'), row, 'secondary');
++  button(t('Recover my records', 'अपने रिकॉर्ड वापस पाएँ'), () => linkForm('recovery'), row, 'secondary');
++}
++function startForm() {
++  reset(); banner(); element('h1', t('Who is staying with you?', 'आपके साथ कौन रहेगा?'));
++  element('p', t('You will choose the recipient when you share the invitation. Nobody is contacted automatically.',
++    'आमंत्रण साझा करते समय आप प्राप्तकर्ता चुनेंगे। किसी से अपने-आप संपर्क नहीं होगा।'), 'intro');
++  const card = element('section', null, 'card');
++  const station = field(card, 'station', t('Station or meeting place · optional', 'थाना या मिलने की जगह · वैकल्पिक'), { max: 120 });
++  const shareStation = check(card, 'share-station', t('Share this station with my supporter', 'यह थाना अपने मददगार से साझा करें'));
++  const note = field(card, 'note', t('What should they know? · optional', 'उन्हें क्या जानना चाहिए? · वैकल्पिक'), { kind: 'textarea', max: 600 });
++  const shareNote = check(card, 'share-note', t('Share this note with my supporter', 'यह नोट अपने मददगार से साझा करें'));
++  const due = field(card, 'due', t('Check in again after', 'अगली बार हालचाल दें'), { kind: 'select' });
++  for (const n of [15, 30, 60]) { const option = element('option', n + t(' minutes', ' मिनट'), '', due); option.value = n; }
++  const consent = check(card, 'synthetic', t('I will use fictional information for this local demonstration.', 'इस स्थानीय प्रदर्शन में मैं काल्पनिक जानकारी इस्तेमाल करूँगा/करूँगी।'));
++  button(t('Create my visit', 'मेरी मुलाकात बनाएँ'), async () => {
++    if (!consent.checked) { say(t('Confirm fictional use before continuing.', 'आगे बढ़ने से पहले काल्पनिक उपयोग की पुष्टि करें।')); return; }
++    const stationValue = station.value.trim(), noteValue = note.value.trim();
++    if (stationValue.length > 120 || noteValue.length > 600) throw Error('Text limit');
++    const created = await api('create', { synthetic_only: true, check_in_minutes: Number(due.value), request_id: crypto.randomUUID() }, null);
++    privateSecret = secret(); supporterSecret = secret(); supporterToken = created.supporter_token; recoveryToken = created.recovery_token;
++    install({ v: 1, id: created.session_id, role: 'owner', token: created.owner_token, secret: privateSecret, lang: language });
++    latest = created; recoverySaved = false;
++    // Persist encrypted outbox entries before starting any upload.
++    await enqueue('private', { station: stationValue, note: noteValue });
++    await enqueue('shared', { station: shareStation.checked ? stationValue : '', note: shareNote.checked ? noteValue : '',
++      station_selected: shareStation.checked, note_selected: shareNote.checked }, supporterSecret);
++    try { await flush(); } catch { /* Keep both encrypted items queued; dashboard is explicit. */ }
++    await dashboard();
++  }, card, 'full');
++  button(t('Back', 'वापस'), introduction, app, 'secondary');
++}
++function linkForm(role) {
++  reset(); banner();
++  element('h1', role === 'supporter' ? t('Be there for someone.', 'किसी का साथ दें।') : t('Your record, on another device.', 'दूसरे डिवाइस पर आपका रिकॉर्ड।'));
++  const card = element('section', null, 'card');
++  const input = field(card, 'invitation', role === 'supporter' ? t('Paste the invitation link', 'आमंत्रण लिंक डालें') : t('Paste your recovery code', 'अपना रिकवरी कोड डालें'), { kind: 'textarea', max: 2048 });
++  input.autocapitalize = 'off';
++  if (role === 'recovery') {
++    const file = field(card, 'card', t('Or open your recovery card', 'या अपना रिकवरी कार्ड खोलें'), { type: 'file' }); file.accept = '.txt';
++    file.addEventListener('change', async () => {
++      try { if (file.files[0]?.size > 4096) throw Error('Invalid recovery card'); input.value = await file.files[0].text(); }
++      catch { say(t('Could not read this recovery card.', 'यह रिकवरी कार्ड पढ़ी नहीं जा सकी।')); }
++    });
++  }
++  button(t('Open securely', 'सुरक्षित रूप से खोलें'), async () => {
++    const raw = input.value.trim(), encoded = raw.includes('#') ? raw.slice(raw.indexOf('#') + 1) : raw.replace(/^NS-STATION-DEMO1\./, '');
++    const value = decode(encoded);
++    if (value.role !== role) { say(t('This code is for a different role.', 'यह कोड किसी अन्य भूमिका के लिए है।')); return; }
++    install(value); input.value = ''; await dashboard();
++  }, card, 'full');
++  button(t('Back', 'वापस'), introduction, app, 'secondary');
++}
++async function dashboard() {
++  let connected = true;
++  const received = await api().catch(error => {
++    if (latest?.session_id === access?.id && latest.role === access.role && ![403, 404].includes(error.status)) {
++      connected = false; return latest;
++    }
++    throw error;
++  });
++  if (received.role !== access.role || received.session_id !== access.id) throw Error('Wrong session');
++  latest = received; reset(); banner();
++  element('h1', access.role === 'supporter' ? t('You can stay with them.', 'आप उनका साथ दे सकते हैं।')
++    : access.role === 'recovery' ? t('Your preserved record.', 'आपका सुरक्षित रखा रिकॉर्ड।') : t('Your visit is open.', 'आपकी मुलाकात खुली है।'));
++  if (access.role === 'recovery') element('p', t('Read-only recovery. This browser has no access to the original phone or its cookies.',
++    'केवल देखने के लिए रिकवरी। इस ब्राउज़र को पुराने फ़ोन या उसकी कुकीज़ की ज़रूरत नहीं।'), 'intro');
++  const connection = element('p', connected ? t('Connected to the demo computer', 'डेमो कंप्यूटर से जुड़ा है')
++    : t('Connection unavailable · showing the last confirmed update', 'कनेक्शन उपलब्ध नहीं · आख़िरी पुष्टि की जानकारी दिखाई गई है'), connected ? 'pill' : 'notice'); connection.id = 'connection';
++  const state = element('section', null, 'card tinted'); state.id = 'session-state';
++  const objects = element('section', null, 'card'); objects.id = 'saved-objects';
++  if (access.role === 'owner') ownerControls();
++  if (access.role === 'supporter') {
++    const actions = element('section', null, 'card');
++    element('h2', t('Can you be available?', 'क्या आप उपलब्ध रह सकते हैं?'), '', actions);
++    element('p', t('Opening this page does not acknowledge the invitation. Your response is visible to the person when they refresh. No call or message is sent.',
++      'यह पेज खोलने से आमंत्रण स्वीकार नहीं होता। जवाब अगली बार ताज़ा करने पर दिखेगा। कोई कॉल या संदेश नहीं भेजा जाता।'), '', actions);
++    button(t('I’m available', 'मैं उपलब्ध हूँ'), () => command('acknowledge'), actions);
++    button(t('I cannot help right now', 'मैं अभी मदद नहीं कर सकता/सकती'), () => command('decline'), actions, 'secondary');
++    button(t('Ask them to contact me', 'मुझसे संपर्क करने को कहें'), () => command('request_contact'), actions, 'secondary');
++  }
++  button(t('Refresh status', 'स्थिति ताज़ा करें'), () => refresh(true), app, 'secondary');
++  button(t('Lock and leave', 'लॉक करके छोड़ें'), () => { stopCapture(); access = null; cache.clear(); privateSecret = supporterSecret = null; introduction(); }, app, 'secondary');
++  await renderStatus(); await renderObjects();
++}
++function ownerControls() {
++  const recovery = element('section', null, 'card');
++  element('h2', t('First, save your recovery card', 'पहले अपना रिकवरी कार्ड सहेजें'), '', recovery);
++  element('p', t('Anyone with this card can read your saved private material. Keep it somewhere separate from this phone. It is not your supporter invitation.',
++    'इस कार्ड से आपकी सहेजी निजी जानकारी पढ़ी जा सकती है। इसे फ़ोन से अलग सुरक्षित जगह रखें। यह मददगार का आमंत्रण नहीं है।'), '', recovery);
++  button(t('Save recovery card', 'रिकवरी कार्ड सहेजें'), async () => {
++    const card = { v: 1, id: access.id, role: 'recovery', token: recoveryToken, secret: privateSecret, lang: language };
++    const text = 'NS-STATION-DEMO1.' + code(card);
++    if (window.StationDemo?.saveRecoveryCard) {
++      await new Promise((resolve, reject) => {
++        const handler = event => { window.removeEventListener('station-card-saved', handler); event.detail ? resolve() : reject(Error('Card was not saved')); };
++        window.addEventListener('station-card-saved', handler);
++        window.StationDemo.saveRecoveryCard(text);
++      });
++    } else download('nyaya-station-demo-recovery.txt', text);
++    recoverySaved = true; document.querySelector('#capture').disabled = latest.owner_status !== 'open';
++    say(t('Recovery card saved or downloaded. Keep the file separate from your phone.', 'रिकवरी कार्ड सहेजी या डाउनलोड हुई। फ़ाइल को फ़ोन से अलग सुरक्षित रखें।'));
++  }, recovery);
++  if (supporterToken && supporterSecret) {
++    const invite = element('section', null, 'card');
++    element('h2', t('Invite your chosen supporter', 'अपनी पसंद के मददगार को आमंत्रित करें'), '', invite);
++    element('p', t('Only the fields you selected are shared. Recordings and private notes stay out. Anyone holding the link can use its access until you revoke it or it expires.',
++      'केवल चुनी जानकारी साझा होगी। रिकॉर्डिंग और निजी नोट साझा नहीं होंगे। लिंक रखने वाला व्यक्ति उसे रद्द करने या अवधि पूरी होने तक इस्तेमाल कर सकता है।'), '', invite);
++    button(t('Review and reveal invitation', 'जानकारी जाँचें और आमंत्रण देखें'), async () => {
++      const sharedItem = latest.objects.find(item => item.kind === 'shared');
++      const selected = sharedItem ? await read(sharedItem) : null;
++      if (!selected) { say(t('Wait until selected information is saved, then retry.', 'चुनी जानकारी सहेजने के बाद फिर कोशिश करें।')); return; }
++      const review = element('div', null, 'scope', invite);
++      element('p', selected.station_selected ? selected.station || t('Station not entered', 'थाना नहीं लिखा') : t('Station not shared', 'थाना साझा नहीं'), '', review);
++      element('p', selected.note_selected ? selected.note || t('Note not entered', 'नोट नहीं लिखी') : t('Note not shared', 'नोट साझा नहीं'), '', review);
++      const link = location.origin + '/support#' + code({ v: 1, id: access.id, role: 'supporter', token: supporterToken, secret: supporterSecret, lang: language });
++      const box = field(review, 'support-link', t('Invitation · use only on this demo computer', 'आमंत्रण · केवल इस डेमो कंप्यूटर पर इस्तेमाल करें'), { kind: 'textarea', value: link, max: 2048 });
++      box.readOnly = true; box.className = 'linkbox';
++    }, invite, 'secondary');
++  }
++  const capture = element('section', null, 'card');
++  element('h2', t('Preserve a voice account', 'अपनी आवाज़ में जानकारी सहेजें'), '', capture);
++  element('p', t('Visible-screen recording only, up to 60 seconds. Short clips have brief gaps between them. Completed clips are encrypted on this device before transfer.',
++    'स्क्रीन खुली रहने पर अधिकतम 60 सेकंड। छोटे क्लिप के बीच हल्का अंतर रहेगा। पूरे क्लिप भेजने से पहले इसी डिवाइस पर एन्क्रिप्ट होंगे।'), '', capture);
++  const recordButton = button(t('Record voice account', 'आवाज़ रिकॉर्ड करें'), startCapture, capture); recordButton.id = 'capture'; recordButton.disabled = !recoverySaved;
++  button(t('Stop recording', 'रिकॉर्डिंग रोकें'), stopCapture, capture, 'secondary');
++  element('p', '', 'muted', capture).id = 'recording-status';
++  const file = field(capture, 'audio', t('Or select an audio file · up to 8 MiB', 'या ऑडियो फ़ाइल चुनें · अधिकतम 8 MiB'), { type: 'file' }); file.accept = 'audio/*';
++  button(t('Preserve selected file', 'चुनी फ़ाइल सहेजें'), async () => {
++    const selected = file.files[0];
++    if (!recoverySaved || !selected || selected.size > 8 * 1024 * 1024 || selected.size === 0 || !/^audio\//.test(selected.type)) {
++      say(t('Save your recovery card and select an audio file up to 8 MiB.', 'रिकवरी कार्ड सहेजें और अधिकतम 8 MiB की ऑडियो फ़ाइल चुनें।')); return;
++    }
++    await enqueue('audio', { bytes_base64: base64(new Uint8Array(await selected.arrayBuffer())), mime: selected.type, source: 'user_selected_file' });
++    file.value = '';
++    try { await flush(); } catch { say(t('Selected file is encrypted and waiting on this browser.', 'चुनी फ़ाइल एन्क्रिप्टेड होकर इसी ब्राउज़र पर रुकी है।')); }
++    await refresh(true);
++  }, capture, 'secondary');
++  const updates = element('section', null, 'card');
++  element('h2', t('Keep them informed', 'उन्हें जानकारी देते रहें'), '', updates);
++  button(t('Check in now', 'अभी हालचाल दें'), () => command('check_in'), updates);
++  button(t('I confirm I’m safe', 'मैं पुष्टि करता/करती हूँ कि सुरक्षित हूँ'), () => finish('safe'), updates, 'secondary');
++  button(t('Close visit', 'मुलाकात बंद करें'), () => finish('close'), updates, 'secondary');
++  button(t('Revoke supporter access', 'मददगार की पहुँच रद्द करें'), async () => {
++    if (!confirm(t('Stop future access? Information already viewed cannot be recalled.', 'आगे की पहुँच रोकें? पहले देखी जानकारी वापस नहीं ली जा सकती।'))) return;
++    await command('revoke'); document.querySelector('#field-support-link')?.closest('.scope')?.remove();
++  }, updates, 'danger');
++}
++async function finish(action) {
++  if (recording || settling) { say(t('Stop recording and wait for completed clips to transfer before closing.', 'रिकॉर्डिंग रोकें और बंद करने से पहले पूरे क्लिप भेजे जाने दें।')); return; }
++  if ((await outbox('all')).some(item => item.session_id === access.id)) { say(t('Some items are still waiting on this device. Retry transfer before closing.', 'कुछ जानकारी अभी इसी डिवाइस पर रुकी है। बंद करने से पहले फिर भेजें।')); return; }
++  await command(action);
++}
++async function command(action) { latest = await api('/command', { request_id: crypto.randomUUID(), action }); await renderStatus(); }
++async function renderStatus() {
++  const card = document.querySelector('#session-state'); if (!card || !latest) return;
++  card.replaceChildren();
++  element('h2', t('What is confirmed', 'किस बात की पुष्टि है'), '', card);
++  const ownerLabels = { open: t('Visit open', 'मुलाकात खुली है'), safe: t('Person reported safe', 'व्यक्ति ने सुरक्षित बताया'), closed: t('Visit closed by person', 'व्यक्ति ने मुलाकात बंद की') };
++  if (access.role === 'owner') document.querySelector('main h1').textContent = ownerLabels[latest.owner_status];
++  element('span', ownerLabels[latest.owner_status], 'pill', card);
++  const supporterLabels = { pending: t('Supporter has not acknowledged', 'मददगार ने स्वीकार नहीं किया'), acknowledged: t('Supporter acknowledged availability', 'मददगार ने उपलब्धता स्वीकार की'), declined: t('Supporter cannot help now', 'मददगार अभी मदद नहीं कर सकता') };
++  element('p', latest.supporter_revoked ? t('Supporter access revoked', 'मददगार की पहुँच रद्द') : supporterLabels[latest.supporter_status], '', card);
++  element('p', latest.owner_status !== 'open' ? t('No further check-in is expected for this visit.', 'इस मुलाकात के लिए अब और हालचाल अपेक्षित नहीं।') : latest.check_in_overdue ? t('Check-in overdue. This does not establish danger or detention.', 'हालचाल देने का समय बीत गया। इससे ख़तरा या हिरासत साबित नहीं होती।')
++    : t('Next check-in: ', 'अगला हालचाल: ') + date(latest.check_in_due), latest.check_in_overdue ? 'notice' : '', card);
++  element('p', t('Last owner update: ', 'व्यक्ति की आख़िरी जानकारी: ') + date(latest.last_owner_update), 'muted', card);
++  const captureButton = document.querySelector('#capture');
++  if (captureButton) captureButton.disabled = !recoverySaved || recording || settling || latest.owner_status !== 'open';
++  if (latest.contact_requested_at) element('p', t('Supporter requested contact at ', 'मददगार ने संपर्क करने को कहा: ') + date(latest.contact_requested_at)
++    + t('. No call or message was sent.', '। कोई कॉल या संदेश नहीं भेजा गया।'), 'notice', card);
++}
++async function renderObjects() {
++  const card = document.querySelector('#saved-objects'); if (!card || !latest) return;
++  for (const url of playbackUrls) URL.revokeObjectURL(url); playbackUrls.clear();
++  card.replaceChildren();
++  element('h2', access.role === 'supporter' ? t('Information shared with you', 'आपसे साझा जानकारी') : t('Saved to the demo computer', 'डेमो कंप्यूटर पर सहेजा गया'), '', card);
++  const visible = latest.objects.filter(item => access.role === 'supporter' ? item.kind === 'shared' : item.kind !== 'shared');
++  if (!visible.length) element('p', t('No confirmed items yet.', 'अभी कोई जानकारी सहेजने की पुष्टि नहीं।'), 'muted', card);
++  for (const item of visible) {
++    try {
++      const value = await read(item); if (!value) continue;
++      const entry = element('div', null, 'scope', card);
++      if (item.kind === 'private' || item.kind === 'shared') {
++        element('h3', t('Station / meeting place', 'थाना / मिलने की जगह'), '', entry);
++        element('p', value.station || t('Not provided or not shared', 'नहीं लिखा या साझा नहीं किया'), '', entry);
++        element('h3', t('Personal account', 'अपनी दी जानकारी'), '', entry);
++        element('p', value.note || t('Not provided or not shared', 'नहीं लिखा या साझा नहीं किया'), '', entry);
++      } else {
++        if (typeof value.bytes_base64 !== 'string' || typeof value.mime !== 'string' || !/^audio\/[a-zA-Z0-9;= ._-]+$/.test(value.mime)) throw Error('Unsupported recording');
++        const bytes = unbase64(value.bytes_base64), url = URL.createObjectURL(new Blob([bytes], { type: value.mime })); playbackUrls.add(url);
++        element('h3', t('Recording ', 'रिकॉर्डिंग ') + (item.sequence + 1), '', entry);
++        const player = element('audio', null, '', entry); player.controls = true; player.preload = 'metadata'; player.src = url;
++        button(t('Save recovered audio', 'वापस पाया ऑडियो सहेजें'), () => download('nyaya-demo-audio-' + item.sequence + (value.mime.includes('mp4') ? '.m4a' : value.mime.includes('wav') ? '.wav' : '.webm'), bytes, value.mime), entry, 'secondary');
++      }
++      element('p', t('Received and checked: ', 'प्राप्त और जाँच हुई: ') + date(item.received_at), 'muted', entry);
++    } catch { element('p', t('An item could not be verified or decrypted. It is not shown.', 'एक जानकारी जाँची या खोली नहीं जा सकी। उसे नहीं दिखाया गया।'), 'notice', card); }
++  }
++  if (access.role === 'owner') {
++    const waiting = (await outbox('all')).filter(item => item.session_id === access.id).length;
++    element('p', waiting ? t(`${waiting} encrypted item(s) waiting on this device. They are not recoverable from the computer yet.`,
++      `${waiting} एन्क्रिप्टेड जानकारी इसी डिवाइस पर रुकी है। अभी कंप्यूटर से वापस नहीं मिलेगी।`) : t('No queued items on this browser.', 'इस ब्राउज़र पर कोई जानकारी भेजने को बाकी नहीं।'), waiting ? 'notice' : 'muted', card);
++    if (waiting) button(t('Retry pending transfer', 'बाकी जानकारी फिर भेजें'), async () => { await flush(); await refresh(true); }, card, 'secondary');
++  }
++}
++async function refresh(showErrors = false) {
++  if (!access || flushing || busy && !showErrors) return;
++  try {
++    if (access.role === 'owner') await flush();
++    const current = await api();
++    if (!access || current.session_id !== access.id || current.role !== access.role) return;
++    const changed = JSON.stringify(latest?.objects) !== JSON.stringify(current.objects);
++    latest = current; await renderStatus(); if (changed || showErrors) await renderObjects();
++    const indicator = document.querySelector('#connection');
++    if (indicator) { indicator.className = 'pill'; indicator.textContent = t('Connected to the demo computer', 'डेमो कंप्यूटर से जुड़ा है'); }
++    if (message.dataset.connectionError === 'true') { say(''); delete message.dataset.connectionError; }
++  } catch (error) {
++    if (error.status === 403 || error.status === 404) {
++      cache.clear(); access = null; reset(); banner(); element('h1', t('Access is no longer available.', 'पहुँच अब उपलब्ध नहीं है।'));
++      element('p', t('The invitation may have expired or been revoked. No further information will be loaded.', 'आमंत्रण की अवधि पूरी या पहुँच रद्द हो सकती है। आगे जानकारी नहीं खुलेगी।')); return;
++    }
++    const indicator = document.querySelector('#connection');
++    if (indicator) { indicator.className = 'notice'; indicator.textContent = t('Connection unavailable · showing the last confirmed update', 'कनेक्शन उपलब्ध नहीं · आख़िरी पुष्टि की जानकारी दिखाई गई है'); }
++    if (access?.role === 'owner') { try { await renderObjects(); } catch { say(t('Local outbox could not be read. No new transfer is confirmed.', 'स्थानीय आउटबॉक्स पढ़ा नहीं जा सका। नई जानकारी भेजने की पुष्टि नहीं है।')); } }
++    if (showErrors) { message.dataset.connectionError = 'true'; say(t('Could not refresh. Pending transfers remain encrypted on this browser.', 'ताज़ा नहीं हो सका। बाकी जानकारी इसी ब्राउज़र पर एन्क्रिप्टेड है।')); }
++  }
++}
++async function startCapture() {
++  if (recording || !recoverySaved || access?.role !== 'owner' || latest?.owner_status !== 'open') return;
++  try {
++    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
++      say(t('This browser cannot record audio. You can select an audio file instead.', 'यह ब्राउज़र ऑडियो रिकॉर्ड नहीं कर सकता। आप ऑडियो फ़ाइल चुन सकते हैं।')); return;
++    }
++    media = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
++  } catch (error) {
++    say(error?.name === 'NotAllowedError'
++      ? t('Microphone access was not granted. Nothing was recorded. Allow it in app settings or select an audio file.', 'माइक्रोफ़ोन की अनुमति नहीं मिली। कोई रिकॉर्डिंग नहीं हुई। ऐप सेटिंग में अनुमति दें या ऑडियो फ़ाइल चुनें।')
++      : t('The microphone is unavailable. Nothing was recorded. You can select an audio file instead.', 'माइक्रोफ़ोन उपलब्ध नहीं है। कोई रिकॉर्डिंग नहीं हुई। आप ऑडियो फ़ाइल चुन सकते हैं।'));
++    return;
++  }
++  if (!access || document.hidden) { media.getTracks().forEach(track => track.stop()); return; }
++  recording = true; captureStarted = performance.now();
++  document.querySelector('#capture').disabled = true;
++  recordingTimer = setTimeout(stopCapture, 60000);
++  const clip = () => {
++    if (!recording) return;
++    const started = performance.now(), chunks = [];
++    recorder = new MediaRecorder(media);
++    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
++    recorder.onerror = () => { stopCapture(); say(t('Recording interrupted. Check completed clips below.', 'रिकॉर्डिंग रुकी। पूरे क्लिप नीचे जाँचें।')); };
++    recorder.onstop = async () => {
++      const duration = Math.round(performance.now() - started);
++      const type = recorder.mimeType || 'audio/webm';
++      pendingClips++; settling = true;
++      // Restart a separate playable clip. The documented gap is intentional.
++      if (recording) clip();
++      try {
++        const blob = new Blob(chunks, { type });
++        if (blob.size && access) {
++          await enqueue('audio', { bytes_base64: base64(new Uint8Array(await blob.arrayBuffer())), mime: type,
++            source: 'foreground_voice_clip', duration_ms: duration });
++          try { await flush(); } catch { say(t('Completed clip queued on this browser. Retry transfer when connected.', 'पूरा क्लिप इसी ब्राउज़र पर रुका है। जुड़ने पर फिर भेजें।')); }
++          await refresh(true);
++        }
++      } catch { stopCapture(); say(t('Could not preserve the latest clip. Earlier confirmed clips remain available.', 'आख़िरी क्लिप सहेजा नहीं जा सका। पहले के पुष्टि वाले क्लिप उपलब्ध हैं।')); }
++      finally {
++        pendingClips--; settling = pendingClips > 0;
++        if (!recording && !settling) captureFinished();
++      }
++    };
++    recorder.start();
++    const indicator = document.querySelector('#recording-status');
++    if (indicator) indicator.textContent = t('Microphone recording · keep this screen open · ', 'माइक्रोफ़ोन रिकॉर्ड कर रहा है · स्क्रीन खुली रखें · ') + Math.floor((performance.now() - captureStarted) / 1000) + 's';
++    clipTimer = setTimeout(() => { if (recorder?.state === 'recording') recorder.stop(); }, 5000);
++  };
++  clip();
++}
++function stopCapture() {
++  recording = false; clearTimeout(clipTimer); clearTimeout(recordingTimer);
++  if (recorder?.state === 'recording') { settling = true; recorder.stop(); }
++  media?.getTracks().forEach(track => track.stop()); media = null;
++  const button = document.querySelector('#capture'); if (button) button.disabled = !recoverySaved || settling;
++  const indicator = document.querySelector('#recording-status');
++  if (indicator) indicator.textContent = settling ? t('Microphone off · finishing the latest clip…', 'माइक्रोफ़ोन बंद · आख़िरी क्लिप पूरी हो रही है…')
++    : t('Microphone off. Only completed, confirmed clips are recoverable from the computer.', 'माइक्रोफ़ोन बंद। केवल पूरे और पुष्टि वाले क्लिप कंप्यूटर से वापस मिलेंगे।');
++}
++function captureFinished() {
++  const button = document.querySelector('#capture'); if (button) button.disabled = !recoverySaved || latest?.owner_status !== 'open';
++  const indicator = document.querySelector('#recording-status');
++  if (indicator) indicator.textContent = t('Microphone off. Only completed, confirmed clips are recoverable from the computer.', 'माइक्रोफ़ोन बंद। केवल पूरे और पुष्टि वाले क्लिप कंप्यूटर से वापस मिलेंगे।');
++}
++document.addEventListener('visibilitychange', () => { if (document.hidden) stopCapture(); });
++window.addEventListener('pagehide', stopCapture);
++window.addEventListener('online', () => refresh(true));
++document.querySelector('#language').addEventListener('click', async () => {
++  if (recording || busy) return;
++  language = language === 'hi' ? 'en' : 'hi';
++  if (access) { access.lang = language; await dashboard(); } else introduction();
++});
++const fragment = location.hash.slice(1);
++history.replaceState(null, '', location.pathname);
++if (fragment === 'hi') language = 'hi';
++try {
++  if (fragment && fragment !== 'hi') { install(decode(fragment)); await dashboard(); }
++  else if (location.pathname === '/recover') linkForm('recovery');
++  else if (location.pathname === '/support') linkForm('supporter');
++  else introduction();
++} catch { access = null; introduction(); say(t('This invitation could not be opened. Check its expiry and connection.', 'आमंत्रण खुल नहीं सका। उसकी अवधि और कनेक्शन जाँचें।')); }
++setInterval(() => refresh(), 5000);
+diff --git a/sandbox/station-support/index.html b/sandbox/station-support/index.html
+new file mode 100644
+index 0000000..189ba9c
+--- /dev/null
++++ b/sandbox/station-support/index.html
+@@ -0,0 +1,7 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
++<title>Stay with me · Nyaya Saathi</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
++<body><header><a href="/" class="brand">◫ <span>Nyaya Saathi</span></a><button id="language" class="quiet" type="button">हिन्दी</button></header>
++<main id="app"></main><p id="message" role="status" aria-live="polite" tabindex="-1"></p>
++<footer>Local demonstration · स्थानीय प्रदर्शन<br>No emergency dispatch or staffed advocate service.</footer></body></html>
+diff --git a/sandbox/station-support/server.mjs b/sandbox/station-support/server.mjs
+new file mode 100644
+index 0000000..e848574
+--- /dev/null
++++ b/sandbox/station-support/server.mjs
+@@ -0,0 +1,211 @@
++import http from 'node:http';
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
++
++const ROOT = path.dirname(fileURLToPath(import.meta.url));
++const MAX_ITEM = 12 * 1024 * 1024, MAX_TOTAL = 24 * 1024 * 1024;
++const hash = value => createHash('sha256').update(value).digest('hex');
++const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
++const token = () => randomBytes(32).toString('base64url');
++function requireValue(value, code = 400) { if (!value) { const e = Error('Request rejected'); e.status = code; throw e; } }
++function exact(value, fields) {
++  requireValue(value && typeof value === 'object' && !Array.isArray(value)
++    && Object.keys(value).sort().join(',') === [...fields].sort().join(','));
++}
++async function atomic(file, value) {
++  const tmp = file + '.' + randomUUID() + '.tmp';
++  const handle = await fs.open(tmp, 'wx', 0o600);
++  try { await handle.writeFile(value); await handle.sync(); } finally { await handle.close(); }
++  try { await fs.rename(tmp, file); } catch (error) { await fs.unlink(tmp).catch(() => {}); throw error; }
++}
++function status(session, role, now) {
++  return { session_id: session.id, role, owner_status: session.owner_status,
++    supporter_status: session.supporter_status, supporter_revoked: session.supporter_revoked,
++    check_in_due: session.check_in_due, check_in_overdue: session.owner_status === 'open' && now > session.check_in_due,
++    last_owner_update: session.last_owner_update, acknowledged_at: session.acknowledged_at,
++    contact_requested_at: session.contact_requested_at, expires_at: session.expires_at,
++    objects: session.objects.filter(item => role !== 'supporter' || item.kind === 'shared').map(item => ({...item})) };
++}
++
++/** Isolated loopback spike. No provider, vault, production API or outgoing request. */
++export async function startServer({ directory = path.resolve(ROOT, '../../.local/station-support'), port = 8787,
++  clock = Date.now } = {}) {
++  requireValue(Number.isInteger(port) && port >= 0 && port <= 65535);
++  directory = path.resolve(directory);
++  await fs.mkdir(directory, { recursive: true, mode: 0o700 });
++  const sessions = new Map();
++  const stateFile = path.join(directory, 'sessions.json');
++  let disk;
++  try { disk = JSON.parse(await fs.readFile(stateFile, 'utf8')); }
++  catch (error) { if (error.code !== 'ENOENT') throw Error('Demo state cannot be read safely'); }
++  if (disk) {
++    requireValue(disk.version === 1 && Array.isArray(disk.sessions) && disk.sessions.length <= 20);
++    for (const session of disk.sessions) {
++      requireValue(uuid(session.id) && Array.isArray(session.objects) && session.objects.length <= 128);
++      sessions.set(session.id, session);
++    }
++  }
++  let serial = Promise.resolve();
++  const persist = () => atomic(stateFile, JSON.stringify({ version: 1, sessions: [...sessions.values()] }));
++  async function purge() {
++    let changed = false;
++    for (const [id, session] of sessions) {
++      if (session.expires_at > clock()) continue;
++      // Delete only this service's UUID-named, expired synthetic object files.
++      for (const file of await fs.readdir(directory)) {
++        if (file.startsWith(id + '-') && /^.{36}-[0-9a-f-]{36}\.enc(?:\.[0-9a-f-]{36}\.tmp)?$/.test(file))
++          await fs.unlink(path.join(directory, file)).catch(e => { if (e.code !== 'ENOENT') throw e; });
++      }
++      sessions.delete(id); changed = true;
++    }
++    if (changed) await persist();
++  }
++  await purge();
++  const rates = new Map();
++  let activePort;
++  const server = http.createServer((req, res) => {
++    const execute = async () => {
++      const origin = `http://localhost:${activePort}`;
++      const alternate = `http://127.0.0.1:${activePort}`;
++      res.setHeader('Cache-Control', 'no-store');
++      res.setHeader('Referrer-Policy', 'no-referrer');
++      res.setHeader('X-Content-Type-Options', 'nosniff');
++      res.setHeader('X-Frame-Options', 'DENY');
++      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
++      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
++      res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
++      try {
++        requireValue(req.headers.host === `localhost:${activePort}` || req.headers.host === `127.0.0.1:${activePort}`, 403);
++        requireValue(!req.headers.origin || [origin, alternate].includes(req.headers.origin), 403);
++        const url = new URL(req.url, origin);
++        requireValue(url.search === '' && !url.pathname.includes('%'), 400);
++        if (req.method === 'GET' && ['/', '/owner', '/support', '/recover', '/app.mjs', '/transport.mjs', '/style.css'].includes(url.pathname)) {
++          const name = url.pathname.endsWith('.mjs') || url.pathname.endsWith('.css') ? url.pathname.slice(1) : 'index.html';
++          res.setHeader('Content-Type', name.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8');
++          res.end(await fs.readFile(path.join(ROOT, name))); return;
++        }
++        if (req.method === 'GET' && url.pathname === '/health') {
++          res.setHeader('Content-Type', 'application/json');
++          res.end(JSON.stringify({ mode: 'synthetic-loopback-only', version: 1 })); return;
++        }
++        await purge();
++        const rateKey = hash(req.headers.authorization || 'create');
++        const bucket = Math.floor(clock() / 60000), rate = rates.get(rateKey);
++        const count = rate?.bucket === bucket ? rate.count + 1 : 1;
++        requireValue(count <= 240, 429);
++        if (rates.size > 500) rates.clear();
++        rates.set(rateKey, { bucket, count });
++        let body;
++        if (req.method === 'POST') {
++          requireValue(req.headers['content-type'] === 'application/json', 415);
++          const parts = []; let size = 0;
++          for await (const part of req) { size += part.length; requireValue(size <= MAX_ITEM * 1.4 + 8192, 413); parts.push(part); }
++          try { body = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { requireValue(false); }
++        }
++        if (url.pathname === '/api/sessions' && req.method === 'POST') {
++          exact(body, ['synthetic_only', 'check_in_minutes', 'request_id']);
++          requireValue(body.synthetic_only === true && [15, 30, 60].includes(body.check_in_minutes) && uuid(body.request_id));
++          // Creation responses contain raw role tokens only once. Client retains its
++          // request ID but a lost creation response can only leave an expiring orphan.
++          requireValue(sessions.size < 20, 429);
++          requireValue(![...sessions.values()].some(s => s.request_id === body.request_id), 409);
++          const id = randomUUID(), owner = token(), supporter = token(), recovery = token(), now = clock();
++          const session = { id, request_id: body.request_id, owner_hash: hash(owner), supporter_hash: hash(supporter),
++            recovery_hash: hash(recovery), owner_status: 'open', supporter_status: 'pending', supporter_revoked: false,
++            last_owner_update: now, check_in_minutes: body.check_in_minutes, check_in_due: now + body.check_in_minutes * 60000,
++            acknowledged_at: null, contact_requested_at: null, expires_at: now + 86400000,
++            objects: [], commands: [] };
++          sessions.set(id, session);
++          try { await persist(); } catch (error) { sessions.delete(id); throw error; }
++          res.setHeader('Content-Type', 'application/json');
++          res.end(JSON.stringify({ ...status(session, 'owner', clock()), owner_token: owner, supporter_token: supporter, recovery_token: recovery })); return;
++        }
++        const match = /^\/api\/sessions\/([0-9a-f-]{36})(?:\/(objects|command)(?:\/([0-9a-f-]{36}))?)?$/.exec(url.pathname);
++        requireValue(match && uuid(match[1]), 404);
++        const session = sessions.get(match[1]); requireValue(session, 404);
++        requireValue(/^Bearer [A-Za-z0-9_-]{43}$/.test(req.headers.authorization || ''), 401);
++        const supplied = Buffer.from(hash(req.headers.authorization.slice(7)), 'hex');
++        const role = ['owner', 'supporter', 'recovery'].find(role => timingSafeEqual(supplied, Buffer.from(session[role + '_hash'], 'hex')));
++        requireValue(role && !(role === 'supporter' && session.supporter_revoked), 403);
++        if (!match[2] && req.method === 'GET') {
++          res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(status(session, role, clock()))); return;
++        }
++        if (match[2] === 'objects' && match[3] && req.method === 'GET') {
++          const item = session.objects.find(i => i.object_id === match[3]);
++          requireValue(item && (role !== 'supporter' || item.kind === 'shared'), 404);
++          const bytes = await fs.readFile(path.join(directory, session.id + '-' + item.object_id + '.enc'));
++          requireValue(bytes.length === item.bytes && hash(bytes) === item.sha256, 409);
++          res.setHeader('Content-Type', 'application/json');
++          res.end(JSON.stringify({ ...item, data: bytes.toString('base64') })); return;
++        }
++        if (match[2] === 'objects' && !match[3] && req.method === 'POST') {
++          requireValue(role === 'owner', 403);
++          exact(body, ['object_id', 'kind', 'sha256', 'data']);
++          requireValue(uuid(body.object_id) && ['shared', 'private', 'audio'].includes(body.kind)
++            && /^[0-9a-f]{64}$/.test(body.sha256) && typeof body.data === 'string');
++          const bytes = Buffer.from(body.data, 'base64');
++          requireValue(bytes.length >= 65 && bytes.length <= MAX_ITEM && bytes.toString('base64') === body.data
++            && bytes.subarray(0, 8).toString() === 'NSAE0001' && hash(bytes) === body.sha256);
++          const existing = session.objects.find(i => i.object_id === body.object_id);
++          if (existing) {
++            requireValue(existing.sha256 === body.sha256 && existing.kind === body.kind && existing.bytes === bytes.length, 409);
++            const current = await fs.readFile(path.join(directory, session.id + '-' + existing.object_id + '.enc'));
++            requireValue(current.length === existing.bytes && hash(current) === existing.sha256, 409);
++            res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(existing)); return;
++          }
++          requireValue(session.owner_status === 'open', 409);
++          requireValue(session.objects.length < 128 && session.objects.reduce((sum, i) => sum + i.bytes, 0) + bytes.length <= MAX_TOTAL, 413);
++          const receipt = { object_id: body.object_id, kind: body.kind, sha256: body.sha256, bytes: bytes.length,
++            received_at: clock(), sequence: session.objects.length };
++          await atomic(path.join(directory, session.id + '-' + body.object_id + '.enc'), bytes);
++          const previous = session.last_owner_update;
++          session.objects.push(receipt); session.last_owner_update = clock();
++          try { await persist(); } catch (error) { session.objects.pop(); session.last_owner_update = previous; throw error; }
++          res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(receipt)); return;
++        }
++        if (match[2] === 'command' && !match[3] && req.method === 'POST') {
++          exact(body, ['request_id', 'action']); requireValue(uuid(body.request_id));
++          const allowed = role === 'owner' ? ['check_in', 'safe', 'close', 'revoke']
++            : role === 'supporter' ? ['acknowledge', 'decline', 'request_contact'] : [];
++          requireValue(allowed.includes(body.action), 403);
++          const previous = session.commands.find(c => c.request_id === body.request_id);
++          if (previous) requireValue(previous.action === body.action && previous.role === role, 409);
++          else {
++            requireValue(session.commands.length < 256, 429);
++            requireValue(session.owner_status === 'open' || (role === 'owner' && body.action === 'revoke'), 409);
++            const backup = structuredClone(session), now = clock();
++            if (body.action === 'acknowledge') { session.supporter_status = 'acknowledged'; session.acknowledged_at = now; }
++            if (body.action === 'decline') { session.supporter_status = 'declined'; session.acknowledged_at = null; }
++            if (body.action === 'request_contact') session.contact_requested_at = now;
++            if (body.action === 'check_in') session.check_in_due = now + session.check_in_minutes * 60000;
++            if (body.action === 'safe') session.owner_status = 'safe';
++            if (body.action === 'close') session.owner_status = 'closed';
++            if (body.action === 'revoke') session.supporter_revoked = true;
++            if (role === 'owner') session.last_owner_update = now;
++            session.commands.push({ ...body, role });
++            try { await persist(); } catch (error) { sessions.set(session.id, backup); throw error; }
++          }
++          res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(status(sessions.get(session.id), role, clock()))); return;
++        }
++        requireValue(false, 404);
++      } catch (error) {
++        if (!res.headersSent) { res.statusCode = error.status || 503; res.setHeader('Content-Type', 'application/json'); }
++        res.end(JSON.stringify({ code: res.statusCode === 503 ? 'DEMO_STORAGE_UNAVAILABLE' : 'REQUEST_NOT_ACCEPTED' }));
++      }
++    };
++    serial = serial.then(execute, execute);
++  });
++  server.requestTimeout = 15000; server.headersTimeout = 10000; server.maxRequestsPerSocket = 100;
++  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); });
++  activePort = server.address().port;
++  const cleanupTimer = setInterval(() => { serial = serial.then(purge).catch(() => {}); }, 60000);
++  cleanupTimer.unref();
++  server.on('close', () => clearInterval(cleanupTimer));
++  return { server, port: activePort, directory, close: () => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }) };
++}
++if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
++  const demo = await startServer();
++  process.stdout.write(`Station support synthetic demo: http://localhost:${demo.port}\nLoopback only. No public cloud service.\n`);
++}
+diff --git a/sandbox/station-support/start-demo.ps1 b/sandbox/station-support/start-demo.ps1
+new file mode 100644
+index 0000000..b821fb7
+--- /dev/null
++++ b/sandbox/station-support/start-demo.ps1
+@@ -0,0 +1,30 @@
++[CmdletBinding()]
++param([switch]$ConnectDevice)
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
++function Find-Tool([string]$Name, [string[]]$Candidates) {
++    $found = Get-Command $Name -ErrorAction SilentlyContinue
++    if ($found) { return $found.Source }
++    foreach ($candidate in $Candidates) { if (Test-Path -LiteralPath $candidate -PathType Leaf) { return (Resolve-Path -LiteralPath $candidate).Path } }
++    throw "$Name is required. Install the runtime/tool separately; this script downloads nothing."
++}
++$nodePath = Find-Tool 'node' @("$repo/.tools/node/node.exe", "$repo/../nyaya-saathi/.tools/node/node.exe")
++if ($ConnectDevice) {
++    $adbPath = Find-Tool 'adb' @("$repo/.local/proto-act-001/android-sdk/windows-x64/platform-tools/adb.exe", "$repo/../nyaya-saathi/.local/proto-act-001/android-sdk/windows-x64/platform-tools/adb.exe")
++    $devices = @(& $adbPath devices | Where-Object { $_ -match '^\S+\s+device\s*$' -and $_ -notmatch '^emulator-' } | ForEach-Object { ($_ -split '\s+')[0] })
++    if ($devices.Count -ne 1) { throw 'Connect exactly one authorized physical Android device with USB debugging, then retry. No device was changed.' }
++    & $adbPath -s $devices[0] reverse tcp:8787 tcp:8787
++    if ($LASTEXITCODE -ne 0) { throw 'USB demo connection failed.' }
++    Write-Output 'USB loopback connection ready. To disconnect: adb -s DEVICE_SERIAL reverse --remove tcp:8787'
++}
++$health = $null
++try { $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8787/health' -TimeoutSec 3 -NoProxy } catch { }
++if ($health) {
++    if ($health.mode -ne 'synthetic-loopback-only' -or $health.version -ne 1) { throw 'Port 8787 is occupied by another service.' }
++    Write-Output 'Existing synthetic demo service is ready at http://localhost:8787. Keep its terminal running.'
++    exit 0
++}
++Write-Output 'Open http://localhost:8787 in a browser. Keep this terminal open; Ctrl+C stops the service.'
++& $nodePath (Join-Path $PSScriptRoot 'server.mjs')
++if ($LASTEXITCODE -ne 0) { throw 'Demo service stopped with an error.' }
+diff --git a/sandbox/station-support/style.css b/sandbox/station-support/style.css
+new file mode 100644
+index 0000000..2922250
+--- /dev/null
++++ b/sandbox/station-support/style.css
+@@ -0,0 +1,4 @@
++:root{color-scheme:light dark;--bg:#f5f5ee;--paper:#fffef9;--text:#172e2b;--muted:#566965;--accent:#0d6d64;--line:#ccd7d1;--tint:#e4eee6;--warning:#774b0b;--warnbg:#fff0ce}
++*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,"Nirmala UI",sans-serif}header,main,footer,#message{width:min(100% - 40px,780px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 0 18px;border-bottom:1px solid var(--line)}.brand{display:flex;gap:12px;align-items:center;color:var(--accent);text-decoration:none;font-weight:750;font-size:21px}.brand:first-letter{font-size:30px}main{padding:32px 0}h1{font-size:clamp(34px,7vw,50px);line-height:1.13;letter-spacing:-1.5px;margin:14px 0 18px}h2{font-size:23px;line-height:1.3;margin:0 0 15px}h3{font-size:18px;margin:12px 0 5px}.eyebrow{color:var(--accent);font-size:13px;letter-spacing:1.4px;font-weight:750;text-transform:uppercase}.intro{font-size:20px;max-width:620px;color:var(--muted)}p{margin:10px 0 18px;overflow-wrap:anywhere}.card{padding:26px;margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:20px}.tinted{background:var(--tint)}.notice{color:var(--warning);background:var(--warnbg);padding:14px 18px;border-radius:12px;font-size:15px}.muted,small{color:var(--muted)}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row>*{flex:1;min-width:160px}label{display:block;font-weight:650;margin:20px 0 8px}input,textarea,select{display:block;width:100%;font:inherit;color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-height:50px}textarea{resize:vertical;min-height:108px}label.check{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:450}input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin-top:3px;accent-color:var(--accent)}button,.action{font:inherit;font-weight:650;display:inline-block;min-height:52px;padding:13px 20px;border-radius:13px;background:var(--accent);border:1px solid var(--accent);color:#fff;cursor:pointer;text-align:center;text-decoration:none;margin:8px 0}button.secondary,.quiet{background:transparent;color:var(--accent);border-color:var(--line)}button.quiet{min-height:44px;padding:8px 12px}button.danger{color:#a63120;background:transparent;border-color:#a63120}button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b87b28;outline-offset:4px}.full{width:100%}.pill{display:inline-block;padding:4px 10px;background:var(--tint);border-radius:8px;font-size:14px;font-weight:650;margin:3px 4px 3px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats .card{margin:0}.metric{font-size:28px;font-weight:750;display:block}.linkbox{font:14px/1.5 ui-monospace,monospace;min-height:100px;word-break:break-all}.scope{border-left:4px solid var(--accent);padding-left:16px}audio{width:100%;margin:10px 0}#message:empty{display:none}#message{padding:18px;border:1px solid var(--line);background:var(--tint);border-radius:12px;margin-bottom:22px}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:22px 0 35px}details{margin:16px 0}summary{cursor:pointer;font-weight:650}progress{width:100%;accent-color:var(--accent)}[hidden]{display:none!important}
++@media(max-width:520px){header,main,footer,#message{width:calc(100% - 28px)}.card{padding:20px}.stats{grid-template-columns:1fr}.row>*{min-width:100%}h1{letter-spacing:-.8px}}
++@media(prefers-color-scheme:dark){:root{--bg:#111e1c;--paper:#1b2c28;--text:#edf3ee;--muted:#b2c5bc;--accent:#68c7b5;--line:#395149;--tint:#243e35;--warning:#ffdb91;--warnbg:#443717}button,.action{color:#10231d}.danger{color:#ffa894!important;border-color:#ffa894!important}}
+diff --git a/sandbox/station-support/transport.mjs b/sandbox/station-support/transport.mjs
+new file mode 100644
+index 0000000..65f0a45
+--- /dev/null
++++ b/sandbox/station-support/transport.mjs
+@@ -0,0 +1,95 @@
++// Browser implementation of the existing NSAE0001 private-demo stream envelope.
++// Payloads here are synthetic session objects, not restorable incident ZIPs.
++const encoder = new TextEncoder();
++const decoder = new TextDecoder('utf-8', { fatal: true });
++const LIMIT = 12 * 1024 * 1024;
++export function base64(bytes) {
++  let result = '';
++  for (let offset = 0; offset < bytes.length; offset += 8192)
++    result += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
++  return btoa(result);
++}
++export function unbase64(value) {
++  if (typeof value !== 'string' || value.length > LIMIT * 2 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw Error('Invalid encrypted data');
++  const bytes = Uint8Array.from(atob(value), c => c.charCodeAt(0));
++  if (base64(bytes) !== value) throw Error('Invalid encoding');
++  return bytes;
++}
++export function secret() { return base64(crypto.getRandomValues(new Uint8Array(32))); }
++export async function digest(bytes) {
++  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(n => n.toString(16).padStart(2, '0')).join('');
++}
++function concat(...values) {
++  const result = new Uint8Array(values.reduce((sum, v) => sum + v.length, 0));
++  let offset = 0;
++  for (const value of values) { result.set(value, offset); offset += value.length; }
++  return result;
++}
++async function keyFor(password, header) {
++  if (typeof password !== 'string' || !/^[\x21-\x7e]{12,256}$/.test(password)) throw Error('Invalid recovery secret');
++  const source = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
++  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: header.slice(16, 32), iterations: 600000 },
++    source, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
++}
++function record(header, kind, sequence, length) {
++  const prefix = new Uint8Array(13);
++  const data = new DataView(prefix.buffer);
++  prefix[0] = kind; data.setBigUint64(1, BigInt(sequence)); data.setUint32(9, length);
++  const nonce = new Uint8Array(12);
++  nonce.set(header.slice(32, 36)); new DataView(nonce.buffer).setBigUint64(4, BigInt(sequence));
++  return { prefix, algorithm: { name: 'AES-GCM', iv: nonce, additionalData: concat(header, prefix), tagLength: 128 } };
++}
++export async function seal(value, password) {
++  const plain = encoder.encode(JSON.stringify(value));
++  if (plain.length > LIMIT) throw Error('Selected item is too large');
++  const header = new Uint8Array(36);
++  header.set(encoder.encode('NSAE0001'));
++  header.set([1, 1, 1, 16], 8);
++  new DataView(header.buffer).setUint32(12, 600000);
++  header.set(crypto.getRandomValues(new Uint8Array(20)), 16);
++  const key = await keyFor(password, header);
++  const parts = [header];
++  let sequence = 0;
++  try {
++    for (let offset = 0; offset < plain.length; offset += 65536) {
++      const bytes = plain.subarray(offset, offset + 65536);
++      const r = record(header, 0, sequence++, bytes.length);
++      parts.push(r.prefix, new Uint8Array(await crypto.subtle.encrypt(r.algorithm, key, bytes)));
++    }
++    const final = record(header, 1, sequence, 0);
++    parts.push(final.prefix, new Uint8Array(await crypto.subtle.encrypt(final.algorithm, key, new Uint8Array())));
++    return concat(...parts);
++  } finally { plain.fill(0); }
++}
++export async function open(bytes, password, expected) {
++  if (!(bytes instanceof Uint8Array) || bytes.length < 65 || bytes.length > LIMIT + 10000) throw Error('Invalid saved item');
++  const header = bytes.slice(0, 36);
++  if (decoder.decode(header.slice(0, 8)) !== 'NSAE0001' || header[8] !== 1 || header[9] !== 1
++      || header[10] !== 1 || header[11] !== 16 || new DataView(header.buffer).getUint32(12) !== 600000)
++    throw Error('Unsupported saved format');
++  const key = await keyFor(password, header);
++  const parts = [];
++  let offset = 36, sequence = 0, total = 0, complete = false;
++  try {
++    while (offset < bytes.length) {
++      if (offset + 29 > bytes.length) throw Error('Incomplete saved item');
++      const p = bytes.slice(offset, offset + 13), view = new DataView(p.buffer);
++      const kind = p[0], length = view.getUint32(9);
++      if (view.getBigUint64(1) !== BigInt(sequence) || (kind !== 0 && kind !== 1)
++          || (kind === 0 && (length === 0 || length > 65536)) || (kind === 1 && length !== 0)
++          || offset + 29 + length > bytes.length || total + length > LIMIT) throw Error('Invalid saved sequence');
++      const r = record(header, kind, sequence++, length);
++      const plain = new Uint8Array(await crypto.subtle.decrypt(r.algorithm, key, bytes.slice(offset + 13, offset + 29 + length)));
++      offset += 29 + length;
++      if (kind === 1) { if (offset !== bytes.length) throw Error('Unexpected trailing data'); complete = true; break; }
++      parts.push(plain); total += plain.length;
++    }
++    if (!complete) throw Error('Incomplete saved item');
++    const joined = concat(...parts);
++    let value;
++    try { value = JSON.parse(decoder.decode(joined)); } finally { joined.fill(0); }
++    if (!value || value.version !== 1 || !expected || value.session_id !== expected.session_id
++        || value.object_id !== expected.object_id || value.kind !== expected.kind) throw Error('Saved item belongs to a different request');
++    return value;
++  } finally { for (const part of parts) part.fill(0); }
++}
+diff --git a/tools/sandbox/StationTransportAndroidTest.java b/tools/sandbox/StationTransportAndroidTest.java
+new file mode 100644
+index 0000000..0041170
+--- /dev/null
++++ b/tools/sandbox/StationTransportAndroidTest.java
+@@ -0,0 +1,56 @@
++package org.nyayasaathi.prototype.solod0;
++
++import android.app.Activity;
++import android.os.Bundle;
++import android.net.Uri;
++import java.io.*;
++import java.lang.reflect.*;
++import java.nio.charset.StandardCharsets;
++import java.util.Arrays;
++
++/** Separate emulator-only test identity; uses the actual shipped transport class. */
++public final class StationTransportAndroidTest extends Activity {
++    private static final String PASSWORD = "SYNTHETIC-interoperability-only-2026";
++    @Override public void onCreate(Bundle state) {
++        super.onCreate(state);
++        new Thread(() -> {
++            String result;
++            String stage = "assets";
++            try {
++                File folder = getExternalFilesDir(null);
++                byte[] expected = read(getAssets().open("plain.json"));
++                File source = new File(getCacheDir(), "synthetic.nsae");
++                try (OutputStream out = new FileOutputStream(source)) { out.write(read(getAssets().open("web.nsae"))); }
++                byte[] actual; stage = "actual-decryption";
++                try (InputStream in = EncryptedIncidentPackage.openDecrypted(this, Uri.fromFile(source), PASSWORD.toCharArray())) { actual = read(in); }
++                if (!Arrays.equals(expected, actual)) throw new Exception("WEB_TO_ANDROID_MISMATCH");
++                stage = "actual-encryption";
++                Method headerMethod = EncryptedIncidentPackage.class.getDeclaredMethod("createHeader"); headerMethod.setAccessible(true);
++                Method keyMethod = EncryptedIncidentPackage.class.getDeclaredMethod("deriveKey", char[].class, byte[].class); keyMethod.setAccessible(true);
++                byte[] header = (byte[])headerMethod.invoke(null);
++                byte[] key = (byte[])keyMethod.invoke(null, PASSWORD.toCharArray(), header);
++                Class<?> type = Class.forName(EncryptedIncidentPackage.class.getName() + "$RecordEncryptingOutputStream");
++                Constructor<?> constructor = type.getDeclaredConstructor(OutputStream.class, byte[].class, byte[].class); constructor.setAccessible(true);
++                try (OutputStream out = new FileOutputStream(new File(folder, "android.nsae"))) {
++                    out.write(header);
++                    OutputStream encrypted = (OutputStream)constructor.newInstance(out, header, key);
++                    encrypted.write(expected);
++                    Method finish = type.getDeclaredMethod("finish"); finish.setAccessible(true); finish.invoke(encrypted);
++                    out.flush();
++                } finally { Arrays.fill(key, (byte)0); }
++                result = "PASS WEB_TO_ACTUAL_ANDROID_AND_ANDROID_FIXTURE bytes=" + actual.length;
++            } catch (Exception failure) {
++                StringWriter trace = new StringWriter(); failure.printStackTrace(new PrintWriter(trace));
++                result = "FAIL " + stage + " " + trace;
++            }
++            try (OutputStream out = new FileOutputStream(new File(getExternalFilesDir(null), "result.txt"))) { out.write(result.getBytes(StandardCharsets.UTF_8)); }
++            catch (Exception ignored) { }
++            finish();
++        }).start();
++    }
++    private static byte[] read(InputStream input) throws IOException {
++        ByteArrayOutputStream out = new ByteArrayOutputStream(); byte[] block = new byte[8192]; int n;
++        while ((n = input.read(block)) != -1) out.write(block, 0, n);
++        return out.toByteArray();
++    }
++}
+diff --git a/tools/sandbox/StationTransportTestManifest.xml b/tools/sandbox/StationTransportTestManifest.xml
+new file mode 100644
+index 0000000..a78360d
+--- /dev/null
++++ b/tools/sandbox/StationTransportTestManifest.xml
+@@ -0,0 +1,5 @@
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.nyayasaathi.testing.stationtransport">
++    <application android:label="Synthetic transport tests" android:theme="@style/AppTheme" android:allowBackup="false">
++        <activity android:name="org.nyayasaathi.prototype.solod0.StationTransportAndroidTest" android:exported="true" />
++    </application>
++</manifest>
+diff --git a/tools/sandbox/package-station-support-demo.ps1 b/tools/sandbox/package-station-support-demo.ps1
+new file mode 100644
+index 0000000..7ceadb5
+--- /dev/null
++++ b/tools/sandbox/package-station-support-demo.ps1
+@@ -0,0 +1,44 @@
++[CmdletBinding()]
++param()
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
++$latest = Join-Path $repo 'collaborator-demo/latest'
++$metadata = Get-Content -Raw -LiteralPath (Join-Path $latest 'metadata.json') | ConvertFrom-Json
++if ($metadata.version_name -ne '0.79.0-station-support-local-demo') { throw 'Unexpected version; update the bounded bundle contract first.' }
++$apk = Join-Path $latest $metadata.versioned_artifact
++if ((Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant() -ne $metadata.sha256) { throw 'APK does not match generated metadata.' }
++$stage = Join-Path $repo ('.local/station-support-package-' + [Guid]::NewGuid().ToString('N'))
++New-Item -ItemType Directory -Path $stage, "$stage/sandbox/station-support", "$stage/evidence" -Force | Out-Null
++foreach ($file in @($metadata.versioned_artifact, 'metadata.json', 'START-HERE.md', 'RELEASE-NOTES.md')) {
++    Copy-Item -LiteralPath (Join-Path $latest $file) -Destination (Join-Path $stage $file)
++}
++foreach ($file in @('server.mjs','transport.mjs','app.mjs','index.html','style.css','README.md','start-demo.ps1')) {
++    Copy-Item -LiteralPath (Join-Path $repo "sandbox/station-support/$file") -Destination "$stage/sandbox/station-support/$file"
++}
++Copy-Item -LiteralPath (Join-Path $repo 'collaborator-demo/evidence/STATION-SUPPORT-VERIFICATION.md') -Destination "$stage/evidence/"
++$files = @(Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
++    [ordered]@{ path = [IO.Path]::GetRelativePath($stage,$_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
++})
++$manifest = [ordered]@{
++    generator = 'tools/sandbox/package-station-support-demo.ps1'
++    source_commit = (& git -C $repo rev-parse HEAD).Trim()
++    mode = 'synthetic-local-computer-and-usb-demo-not-public-cloud'
++    apk = $metadata.versioned_artifact
++    files = $files
++}
++[IO.File]::WriteAllText("$stage/bundle-manifest.json", ($manifest | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
++$archive = Join-Path $repo 'collaborator-demo/nyaya-saathi-collaborator-v0.79.0.zip'
++Compress-Archive -LiteralPath @(Get-ChildItem -LiteralPath $stage | ForEach-Object FullName) -DestinationPath $archive -Force
++Add-Type -AssemblyName System.IO.Compression.FileSystem
++$zip = [IO.Compression.ZipFile]::OpenRead($archive)
++try {
++    $names = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
++    foreach ($file in @($metadata.versioned_artifact,'START-HERE.md','sandbox/station-support/server.mjs','sandbox/station-support/start-demo.ps1','bundle-manifest.json')) {
++        if ($names -notcontains $file) { throw "Missing bundle entry: $file" }
++    }
++    if (@($names | Where-Object { $_ -match '(^|/)(\.local|node_modules)/|recovery.*\.txt$|sessions\.json$|\.keystore$' }).Count) { throw 'Unexpected private/test/runtime material in bundle.' }
++} finally { $zip.Dispose() }
++Write-Output "BUNDLE=$archive"
++Write-Output "SHA256=$((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant())"
++Write-Output "FILES=$($files.Count + 1)"
+diff --git a/tools/sandbox/verify-station-support-android-recovery.mjs b/tools/sandbox/verify-station-support-android-recovery.mjs
+new file mode 100644
+index 0000000..3055da1
+--- /dev/null
++++ b/tools/sandbox/verify-station-support-android-recovery.mjs
+@@ -0,0 +1,26 @@
++// Optional local-device proof. Inputs must be the synthetic demo card and WAV
++// created during acceptance, never a user's real recovery card or evidence.
++import { createRequire } from 'node:module';
++import { promises as fs } from 'node:fs';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { randomUUID } from 'node:crypto';
++const { chromium } = createRequire(import.meta.url)(process.argv[2] || 'playwright');
++const card = path.resolve(process.argv[3]), expected = await fs.readFile(process.argv[4]);
++assert.equal((await fetch('http://localhost:8787/health').then(r=>r.json())).mode,'synthetic-loopback-only');
++const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
++try {
++  const context = await browser.newContext({acceptDownloads:true});
++  const page = await context.newPage();
++  await page.goto('http://localhost:8787/recover');
++  await page.locator('#field-card').setInputFiles(card);
++  await page.getByRole('button',{name:'Open securely',exact:true}).click();
++  await page.locator('audio').first().waitFor();
++  assert.equal(await page.getByRole('button',{name:'Check in now',exact:true}).count(),0);
++  const event = page.waitForEvent('download');
++  await page.getByRole('button',{name:'Save recovered audio',exact:true}).first().click();
++  const output = path.join(path.dirname(card),'station-android-recovered-'+randomUUID()+'.wav');
++  await (await event).saveAs(output);
++  assert.ok((await fs.readFile(output)).equals(expected));
++  console.log('PASS final Android file picker -> WebCrypto -> loopback disk -> independent desktop recovery; exact synthetic WAV bytes');
++} finally { await browser.close(); }
+diff --git a/tools/sandbox/verify-station-support-browser.mjs b/tools/sandbox/verify-station-support-browser.mjs
+new file mode 100644
+index 0000000..0adb84f
+--- /dev/null
++++ b/tools/sandbox/verify-station-support-browser.mjs
+@@ -0,0 +1,133 @@
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { randomUUID } from 'node:crypto';
++import { startServer } from '../../sandbox/station-support/server.mjs';
++
++// Uses an already installed browser/test runtime, not an application dependency.
++const require = createRequire(import.meta.url);
++const { chromium } = require(process.argv[2] || 'playwright');
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const evidence = path.join(root, '.local', 'station-support-browser-' + randomUUID());
++await fs.mkdir(evidence, {recursive:true});
++let now = Date.now(), checks = 0;
++const check = (condition, label) => { assert.ok(condition, label); checks++; };
++let service = await startServer({directory:path.join(evidence,'server'),port:0,clock:()=>now});
++const base = `http://localhost:${service.port}`;
++const browser = await chromium.launch({ executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe', headless:true,
++  args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'] });
++const pageErrors = [];
++const ownerContext = await browser.newContext({acceptDownloads:true, viewport:{width:420,height:900}, permissions:['microphone']});
++const supporterContext = await browser.newContext({viewport:{width:1100,height:900}});
++const recoveryContext = await browser.newContext({acceptDownloads:true});
++const owner = await ownerContext.newPage(); owner.on('pageerror', e=>pageErrors.push(e.message));
++const supporter = await supporterContext.newPage(); supporter.on('pageerror', e=>pageErrors.push(e.message));
++const recovery = await recoveryContext.newPage(); recovery.on('pageerror', e=>pageErrors.push(e.message));
++const fixturePath = path.join(evidence,'synthetic-silence.wav');
++const wav = Buffer.alloc(44+16000);
++wav.write('RIFF'); wav.writeUInt32LE(wav.length-8,4); wav.write('WAVEfmt ',8); wav.writeUInt32LE(16,16);
++wav.writeUInt16LE(1,20); wav.writeUInt16LE(1,22); wav.writeUInt32LE(8000,24); wav.writeUInt32LE(16000,28);
++wav.writeUInt16LE(2,32); wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(16000,40);
++await fs.writeFile(fixturePath,wav);
++try {
++  await owner.goto(base);
++  await owner.getByRole('button',{name:'Start a station visit',exact:true}).click();
++  await owner.locator('#field-station').fill('SYNTHETIC PRIVATE STATION');
++  await owner.locator('#field-note').fill('SYNTHETIC selected note for the supporter.');
++  check(!await owner.locator('#share-station').isChecked() && !await owner.locator('#share-note').isChecked(),'sharing starts off');
++  await owner.locator('#share-note').check();
++  await owner.locator('#synthetic').check();
++  await owner.getByRole('button',{name:'Create my visit',exact:true}).click();
++  await owner.getByText('Supporter has not acknowledged',{exact:true}).waitFor();
++  check(await owner.getByText('SYNTHETIC PRIVATE STATION',{exact:true}).count()===1,'owner sees own private station');
++  check(await owner.locator('#capture').isDisabled(),'recording waits for recovery card');
++  const cardDownload = owner.waitForEvent('download');
++  await owner.getByRole('button',{name:'Save recovery card',exact:true}).click();
++  const cardFile = path.join(evidence,'recovery.txt'); await (await cardDownload).saveAs(cardFile);
++  check(!await owner.locator('#capture').isDisabled(),'recovery action enables optional recording');
++  await owner.getByRole('button',{name:'Review and reveal invitation',exact:true}).click();
++  const link = await owner.locator('#field-support-link').inputValue();
++  check(link.startsWith(base+'/support#'),'invitation uses fragment');
++  await supporter.goto(link);
++  await supporter.getByText('SYNTHETIC selected note for the supporter.',{exact:true}).waitFor();
++  check(!await supporter.getByText('SYNTHETIC PRIVATE STATION',{exact:true}).count(),'unselected station not disclosed');
++  check(!supporter.url().includes('#'),'fragment removed from supporter history');
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  check(await owner.getByText('Supporter has not acknowledged',{exact:true}).count()===1,'opening alone remains pending');
++  await supporter.getByRole('button',{name:'I’m available',exact:true}).click();
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.getByText('Supporter acknowledged availability',{exact:true}).waitFor();
++  checks++;
++  await supporter.getByRole('button',{name:'Ask them to contact me',exact:true}).click();
++  await supporter.locator('#session-state').filter({hasText:'No call or message was sent'}).waitFor();
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.locator('#session-state').filter({hasText:'No call or message was sent'}).waitFor();
++  check((await owner.locator('#session-state').innerText()).includes('No call or message was sent'),'contact request truthful');
++  now += 16*60000;
++  await supporter.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await supporter.locator('#session-state').filter({hasText:'Check-in overdue'}).waitFor();
++  check((await supporter.locator('#session-state').innerText()).includes('does not establish danger or detention'),'overdue state qualified');
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.locator('#session-state').filter({hasText:'Check-in overdue'}).waitFor();
++  await owner.getByRole('button',{name:'Check in now',exact:true}).click();
++  await owner.locator('#session-state').filter({hasText:'Check-in overdue'}).waitFor({state:'hidden'});
++  await supporter.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await supporter.locator('#session-state').filter({hasText:'Check-in overdue'}).waitFor({state:'hidden'});
++  check(!(await supporter.locator('#session-state').innerText()).includes('Check-in overdue'),'check-in updates other role');
++  await ownerContext.setOffline(true);
++  await owner.locator('#field-audio').setInputFiles(fixturePath);
++  await owner.getByRole('button',{name:'Preserve selected file',exact:true}).click();
++  await owner.getByText(/encrypted item\(s\) waiting on this device/).waitFor();
++  check((await owner.locator('#connection').innerText()).includes('Connection unavailable'),'offline is visible');
++  check(await owner.locator('audio').count()===0,'no false remote-preservation success');
++  const stored = await owner.evaluate(async()=>new Promise((resolve,reject)=>{
++    const r=indexedDB.open('nyaya_station_support_synthetic_v1',1);
++    r.onsuccess=()=>{const q=r.result.transaction('outbox').objectStore('outbox').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);};
++    r.onerror=()=>reject(r.error);
++  }));
++  check(stored.length===1 && !JSON.stringify(stored).includes('SYNTHETIC selected note'),'outbox contains ciphertext only');
++  await ownerContext.setOffline(false);
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  await owner.locator('audio').first().waitFor();
++  check(await owner.locator('audio').count()===1,'retry transfers one item');
++  await owner.getByRole('button',{name:'Refresh status',exact:true}).click();
++  check(await owner.locator('audio').count()===1,'refresh does not duplicate completed upload');
++  check(!(await owner.locator('#message').innerText()).includes('Could not refresh'),'successful reconnect clears stale connection failure');
++  await owner.getByRole('button',{name:'Record voice account',exact:true}).click();
++  await owner.waitForFunction(()=>document.querySelectorAll('audio').length>=2,{},{timeout:20000});
++  await owner.getByRole('button',{name:'Stop recording',exact:true}).click();
++  await owner.locator('#recording-status').filter({hasText:'Only completed, confirmed clips'}).waitFor();
++  await owner.getByText('No queued items on this browser.',{exact:true}).waitFor();
++  check((await owner.locator('#recording-status').innerText()).includes('Microphone off'),'foreground recording stops explicitly');
++  await owner.screenshot({path:path.join(evidence,'owner.png'),fullPage:true});
++  await supporter.screenshot({path:path.join(evidence,'supporter.png'),fullPage:true});
++  await owner.evaluate(()=>{ navigator.mediaDevices.getUserMedia = async()=>{throw new DOMException('Synthetic denied permission','NotAllowedError');}; });
++  await owner.getByRole('button',{name:'Record voice account',exact:true}).click();
++  await owner.getByText(/Microphone access was not granted/).waitFor();
++  check((await owner.locator('#recording-status').innerText()).includes('Microphone off'),'denied microphone cannot claim capture');
++  await ownerContext.close(); // Original browser and its in-memory secrets are gone.
++  await recovery.goto(base+'/recover');
++  await recovery.locator('#field-card').setInputFiles(cardFile);
++  await recovery.getByRole('button',{name:'Open securely',exact:true}).click();
++  await recovery.getByText('SYNTHETIC PRIVATE STATION',{exact:true}).waitFor();
++  await recovery.locator('audio').first().waitFor();
++  check(await recovery.getByRole('button',{name:'Check in now',exact:true}).count()===0,'recovery has no write controls');
++  check(await recoveryContext.cookies().then(c=>c.length===0),'recovery uses no original cookies');
++  const downloadEvent = recovery.waitForEvent('download');
++  await recovery.getByRole('button',{name:'Save recovered audio',exact:true}).first().click();
++  const restoredPath = path.join(evidence,'restored.wav'); await (await downloadEvent).saveAs(restoredPath);
++  check((await fs.readFile(restoredPath)).equals(wav),'recovered recording matches exact original bytes');
++  await recovery.screenshot({path:path.join(evidence,'recovery.png'),fullPage:true});
++  // A fresh Hindi session page checks resource rendering without carrying private data.
++  const hindi=await recoveryContext.newPage(); await hindi.goto(base+'/#hi');
++  await hindi.getByRole('button',{name:'थाने की मुलाकात शुरू करें',exact:true}).waitFor();
++  check(await hindi.locator('html').getAttribute('lang')==='hi','Hindi page language exposed');
++  await hindi.screenshot({path:path.join(evidence,'hindi.png'),fullPage:true});
++  check(pageErrors.length===0,'no unhandled page errors: '+pageErrors.join('; '));
++  await fs.writeFile(path.join(evidence,'result.json'),JSON.stringify({status:'PASS',checks,
++    original_browser_closed:true,recovery_exact_bytes:true,page_errors:pageErrors},null,2));
++  console.log(`PASS STATION_BROWSER_ASSERTIONS=${checks}; owner/supporter/recovery in independent browser contexts`);
++  console.log(`EVIDENCE=${evidence}`);
++} finally { await browser.close(); await service.close(); }
+diff --git a/tools/sandbox/verify-station-support-v1.mjs b/tools/sandbox/verify-station-support-v1.mjs
+new file mode 100644
+index 0000000..12615f0
+--- /dev/null
++++ b/tools/sandbox/verify-station-support-v1.mjs
+@@ -0,0 +1,120 @@
++import assert from 'node:assert/strict';
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { randomUUID } from 'node:crypto';
++import { startServer } from '../../sandbox/station-support/server.mjs';
++import { seal, open, secret, digest, base64 } from '../../sandbox/station-support/transport.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const directory = path.join(root, '.local', 'station-support-test-' + randomUUID());
++let checks = 0;
++const check = (value, label) => { assert.ok(value, label); checks++; };
++async function rejects(action, label) { await assert.rejects(action, label); checks++; }
++const password = secret();
++const value = { version: 1, session_id: randomUUID(), object_id: randomUUID(), kind: 'private',
++  station: 'SYNTHETIC PRIVATE STATION', note: 'काल्पनिक जानकारी ' + 'x'.repeat(130000) };
++const envelope = await seal(value, password);
++check((await open(envelope, password, value)).note === value.note, 'multi-record Hindi roundtrip');
++for (const offset of [0, 7, 8, 9, 10, 11, 12, 16, 31, 32, 35, 36, 37, 45, 49, envelope.length - 1]) {
++  const changed = envelope.slice(); changed[offset] ^= 1;
++  await rejects(() => open(changed, password, value), 'tampered envelope denied');
++}
++for (const length of [0, 35, 36, 48, 64, envelope.length - 29, envelope.length - 1])
++  await rejects(() => open(envelope.slice(0, length), password, value), 'truncation denied');
++await rejects(() => open(envelope, secret(), value), 'wrong secret denied');
++await rejects(() => open(envelope, password, {...value, session_id: randomUUID()}), 'wrong session denied');
++await rejects(() => open(envelope, password, {...value, object_id: randomUUID()}), 'wrong object denied');
++await rejects(() => open(envelope, password, {...value, kind: 'shared'}), 'wrong purpose denied');
++await rejects(() => open(new Uint8Array([...envelope, 0]), password, value), 'trailing data denied');
++
++let now = Date.now(), service = await startServer({ directory, port: 0, clock: () => now });
++let origin = `http://localhost:${service.port}`;
++async function request(route, { method = 'GET', token, data, status = 200, headers = {} } = {}) {
++  const response = await fetch(origin + route, { method, headers: {
++    ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(data ? {'Content-Type':'application/json'} : {}), ...headers }, body: data ? JSON.stringify(data) : undefined });
++  assert.equal(response.status, status, route + ' status'); checks++;
++  return response.json();
++}
++const post = (route, token, data, status = 200) => request(route, { method: 'POST', token, data, status });
++async function put(session, kind, content, itemPassword) {
++  const object = { version: 1, session_id: session.session_id, object_id: randomUUID(), kind, ...content };
++  const bytes = await seal(object, itemPassword);
++  const body = { object_id: object.object_id, kind, data: base64(bytes), sha256: await digest(bytes) };
++  const receipt = await post(`/api/sessions/${session.session_id}/objects`, session.owner_token, body);
++  check(receipt.bytes === bytes.length && receipt.sha256 === body.sha256, 'receipt binds exact persisted bytes');
++  return { object, body, receipt };
++}
++try {
++  await request('/health');
++  await request('/health', { headers: { Origin: 'https://untrusted.invalid' }, status: 403 });
++  const createBody = {synthetic_only:true, check_in_minutes:30, request_id:randomUUID()};
++  await post('/api/sessions', null, {...createBody, synthetic_only:false}, 400);
++  await post('/api/sessions', null, {...createBody, unexpected:'field'}, 400);
++  const session = await post('/api/sessions', null, createBody), url = `/api/sessions/${session.session_id}`;
++  await post('/api/sessions', null, createBody, 409);
++  const privateItem = await put(session, 'private', { station:value.station, note:'PRIVATE SYNTHETIC NOTE' }, password);
++  const sharedSecret = secret();
++  const sharedItem = await put(session, 'shared', { station:'', note:'SELECTED SYNTHETIC NOTE' }, sharedSecret);
++  await post(url + '/objects', session.owner_token, privateItem.body);
++  await post(url + '/objects', session.owner_token, {...privateItem.body, kind:'shared'}, 409);
++  await post(url + '/objects', session.owner_token, {...privateItem.body, sha256:'0'.repeat(64)}, 400);
++  const supporter = await request(url, { token:session.supporter_token });
++  check(supporter.supporter_status === 'pending', 'opening does not acknowledge');
++  check(supporter.objects.length === 1 && supporter.objects[0].object_id === sharedItem.object.object_id, 'supporter sees selected scope only');
++  await request(url + '/objects/' + privateItem.object.object_id, { token:session.supporter_token, status:404 });
++  await post(url + '/objects', session.supporter_token, privateItem.body, 403);
++  await post(url + '/command', session.recovery_token, {request_id:randomUUID(),action:'acknowledge'}, 403);
++  await request(url, { token:'x'.repeat(43), status:403 });
++  await request(url, { status:401 });
++  const ack = {request_id:randomUUID(),action:'acknowledge'};
++  const acknowledged = await post(url + '/command', session.supporter_token, ack);
++  check(acknowledged.supporter_status === 'acknowledged', 'explicit availability acknowledged');
++  now += 1000;
++  const retried = await post(url + '/command', session.supporter_token, ack);
++  check(retried.acknowledged_at === acknowledged.acknowledged_at, 'ack retry keeps original timestamp');
++  await post(url + '/command', session.supporter_token, {...ack, action:'decline'}, 409);
++  const contacted = await post(url + '/command', session.supporter_token, {request_id:randomUUID(),action:'request_contact'});
++  check(contacted.contact_requested_at === now, 'contact request persisted without delivery claim');
++  now += 31 * 60000;
++  const overdue = await request(url, {token:session.owner_token});
++  check(overdue.check_in_overdue && overdue.owner_status === 'open', 'overdue does not infer detention or harm');
++  const checkedIn = await post(url + '/command', session.owner_token, {request_id:randomUUID(),action:'check_in'});
++  check(checkedIn.check_in_due === now + 30 * 60000 && !checkedIn.check_in_overdue, 'check-in retains selected interval');
++  const other = await post('/api/sessions', null, {...createBody, request_id:randomUUID()});
++  await request(`/api/sessions/${other.session_id}`, {token:session.owner_token, status:403});
++  await post(url + '/command', session.owner_token, {request_id:randomUUID(),action:'revoke'});
++  await request(url, {token:session.supporter_token,status:403});
++  await request(url + '/objects/' + sharedItem.object.object_id, {token:session.supporter_token,status:403});
++  const files = await fs.readdir(directory);
++  for (const name of files) {
++    const bytes = await fs.readFile(path.join(directory, name));
++    check(!bytes.includes(Buffer.from(value.station)) && !bytes.includes(Buffer.from('PRIVATE SYNTHETIC NOTE')), 'disk has no plaintext note');
++    check(!bytes.includes(Buffer.from(session.owner_token)) && !bytes.includes(Buffer.from(password)), 'disk has no raw capability or key');
++  }
++  await service.close();
++  service = await startServer({directory,port:0,clock:()=>now}); origin = `http://localhost:${service.port}`;
++  const recovered = await request(url, {token:session.recovery_token});
++  check(recovered.objects.length === 2 && recovered.supporter_status === 'acknowledged', 'restart preserves encrypted records and responses');
++  const downloaded = await request(url + '/objects/' + privateItem.object.object_id, {token:session.recovery_token});
++  const restored = await open(Uint8Array.from(Buffer.from(downloaded.data,'base64')), password, privateItem.object);
++  check(restored.note === 'PRIVATE SYNTHETIC NOTE', 'independent read-only recovery decrypts original bytes');
++  const objectPath = path.join(directory, session.session_id + '-' + privateItem.object.object_id + '.enc');
++  const diskBytes = await fs.readFile(objectPath); diskBytes[diskBytes.length-1] ^= 1; await fs.writeFile(objectPath,diskBytes);
++  await request(url + '/objects/' + privateItem.object.object_id, {token:session.recovery_token,status:409});
++  // Restore only the synthetic fixture to continue the independent expiry case.
++  await fs.writeFile(objectPath, Buffer.from(privateItem.body.data,'base64'));
++  await post(url + '/command', session.owner_token, {request_id:randomUUID(),action:'safe'});
++  await post(url + '/objects', session.owner_token, {...sharedItem.body, object_id:randomUUID()},409);
++  now += 86400001;
++  await request(url, {token:session.recovery_token,status:404});
++  check((await fs.readdir(directory)).every(name=>!name.startsWith(session.session_id+'-')), 'expired synthetic ciphertext purged');
++  const manifest = await fs.readFile(path.join(root,'apps/android/src/main/AndroidManifest.xml'),'utf8');
++  const network = await fs.readFile(path.join(root,'apps/android/src/main/res/xml/station_demo_network.xml'),'utf8');
++  check(manifest.includes('android.permission.INTERNET') && network.includes('<base-config cleartextTrafficPermitted="false"'), 'network capability explicitly bounded');
++  check(network.includes('includeSubdomains="false">localhost</domain>'), 'cleartext exception localhost only');
++  const native = await fs.readFile(path.join(root,'apps/android/src/main/java/org/nyayasaathi/prototype/solod0/StationSupportDemoActivity.java'),'utf8');
++  check(!native.includes('EncryptedNotebookStore') && !native.includes('TrustedContactStore') && !native.includes('Log.'), 'native adapter does not access vault or log private data');
++  check(native.includes('FLAG_SECURE') && native.includes('setAllowFileAccess(false)') && native.includes('handler.cancel()'), 'native screen and WebView boundaries wired');
++  console.log(`PASS STATION_SUPPORT_ASSERTIONS=${checks}; platform crypto, roles, scope, persistence, retry, tamper, expiry`);
++} finally { await service.close(); }
+diff --git a/tools/sandbox/verify-station-transport-interop.mjs b/tools/sandbox/verify-station-transport-interop.mjs
+new file mode 100644
+index 0000000..f10f4fd
+--- /dev/null
++++ b/tools/sandbox/verify-station-transport-interop.mjs
+@@ -0,0 +1,16 @@
++import { promises as fs } from 'node:fs';
++import path from 'node:path';
++import assert from 'node:assert/strict';
++import { seal, open } from '../../sandbox/station-support/transport.mjs';
++const folder = process.argv[3];
++const password = 'SYNTHETIC-interoperability-only-2026';
++const expected = { version:1, session_id:'interop', object_id:'synthetic', kind:'private', note:'केवल काल्पनिक परीक्षण '.repeat(5000) };
++if (process.argv[2] === 'create') {
++  await fs.mkdir(folder, {recursive:true});
++  await fs.writeFile(path.join(folder,'plain.json'),JSON.stringify(expected));
++  await fs.writeFile(path.join(folder,'web.nsae'),await seal(expected,password));
++} else {
++  const result = await open(new Uint8Array(await fs.readFile(path.join(folder,'android.nsae'))), password, expected);
++  assert.deepEqual(result, expected);
++  console.log('PASS actual Android NSAE0001 -> WebCrypto, multi-record Hindi JSON');
++}
+diff --git a/tools/sandbox/verify-station-transport-interop.ps1 b/tools/sandbox/verify-station-transport-interop.ps1
+new file mode 100644
+index 0000000..2297453
+--- /dev/null
++++ b/tools/sandbox/verify-station-transport-interop.ps1
+@@ -0,0 +1,47 @@
++[CmdletBinding()]
++param([string]$Serial = 'emulator-5554')
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++if ($Serial -notmatch '^emulator-\d+$') { throw 'Synthetic interop harness is emulator-only.' }
++$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
++$toolRepo = (Resolve-Path (Join-Path $repo '../nyaya-saathi')).Path
++$sdk = Join-Path $toolRepo '.local/proto-act-001/android-sdk/windows-x64'
++$java = Join-Path $toolRepo '.tools/java/bin'
++$adbPath = Join-Path $sdk 'platform-tools/adb.exe'
++if ((& $adbPath -s $Serial shell am get-current-user).Trim() -ne '0') { throw 'Requires foreground emulator user 0.' }
++$build = Join-Path $repo ('.local/station-interop-' + [Guid]::NewGuid().ToString('N'))
++New-Item -ItemType Directory -Path $build, "$build/assets", "$build/generated", "$build/classes", "$build/dex" -Force | Out-Null
++function Checked([string]$Name, [scriptblock]$Run) { & $Run; if ($LASTEXITCODE -ne 0) { throw "$Name failed: $LASTEXITCODE" } }
++$previousJava = $env:JAVA_HOME
++try {
++    $env:JAVA_HOME = Split-Path $java -Parent
++    Checked 'WebCrypto fixture' { node "$PSScriptRoot/verify-station-transport-interop.mjs" create "$build/assets" }
++    Checked 'resources' { & "$sdk/build-tools/36.0.0/aapt2.exe" compile --dir "$repo/apps/android/src/main/res" -o "$build/resources.zip" }
++    Checked 'link' { & "$sdk/build-tools/36.0.0/aapt2.exe" link -o "$build/test.apk" -I "$sdk/platforms/android-36/android.jar" --manifest "$PSScriptRoot/StationTransportTestManifest.xml" --java "$build/generated" --custom-package org.nyayasaathi.prototype.solod0 --min-sdk-version 26 --target-sdk-version 36 -A "$build/assets" "$build/resources.zip" }
++    $files = @(Get-ChildItem "$repo/apps/android/src/main/java", "$build/generated" -Recurse -Filter '*.java' | ForEach-Object FullName)
++    $files += "$PSScriptRoot/StationTransportAndroidTest.java"
++    $arguments = @('--release', '8', '-encoding', 'UTF-8', '-classpath', ('"' + "$sdk/platforms/android-36/android.jar".Replace('\','/') + '"'), '-d', ('"' + "$build/classes".Replace('\','/') + '"'))
++    $arguments += @($files | ForEach-Object { '"' + $_.Replace('\','/') + '"' })
++    [IO.File]::WriteAllLines("$build/javac.args", $arguments, [Text.UTF8Encoding]::new($false))
++    Checked 'compile actual classes' { & "$java/javac.exe" "@$build/javac.args" }
++    Checked 'jar' { & "$java/jar.exe" --create --file "$build/classes.jar" -C "$build/classes" . }
++    Checked 'dex' { & "$sdk/build-tools/36.0.0/d8.bat" --min-api 26 --output "$build/dex" "$build/classes.jar" }
++    Checked 'package' { & "$java/jar.exe" --update --file "$build/test.apk" -C "$build/dex" classes.dex }
++    Checked 'align' { & "$sdk/build-tools/36.0.0/zipalign.exe" -f 4 "$build/test.apk" "$build/aligned.apk" }
++    Checked 'sign test identity' { & "$sdk/build-tools/36.0.0/apksigner.bat" sign --ks "$toolRepo/.local/proto-act-001/signing/ephemeral-debug.keystore" --ks-pass pass:android --out "$build/signed.apk" "$build/aligned.apk" }
++    Checked 'install separate test app' { & $adbPath -s $Serial install -r "$build/signed.apk" }
++    $remote = '/sdcard/Android/data/org.nyayasaathi.testing.stationtransport/files'
++    Checked 'clear isolated synthetic result marker' { & $adbPath -s $Serial shell rm -f "$remote/result.txt" }
++    Checked 'launch' { & $adbPath -s $Serial shell am start --user 0 -W -n org.nyayasaathi.testing.stationtransport/org.nyayasaathi.prototype.solod0.StationTransportAndroidTest }
++    $result = ''
++    for ($attempt = 0; $attempt -lt 40; $attempt++) {
++        $result = (& $adbPath -s $Serial shell cat "$remote/result.txt" 2>&1) -join "`n"
++        if ($result -match '^(PASS|FAIL) ') { break }
++        Start-Sleep -Milliseconds 500
++    }
++    if ($result -notmatch '^PASS ') { throw "Actual Android transport failed: $result" }
++    Write-Output $result
++    Checked 'get synthetic encrypted fixture' { & $adbPath -s $Serial pull "$remote/android.nsae" "$build/android.nsae" }
++    Checked 'Android to WebCrypto' { node "$PSScriptRoot/verify-station-transport-interop.mjs" check "$build" }
++    Write-Output "EVIDENCE=$build"
++} finally { $env:JAVA_HOME = $previousJava }
