@@ -1,139 +1,161 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, ImageOff, Sun, Moon } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { INVENTORY_DATA } from './inventoryData';
-import { ThemeContext } from './App';
+import { useContext, useMemo, useState } from "react";
+import { ArrowLeft, Moon, Search, Sun, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { INVENTORY_DATA } from "./inventoryData";
+import { ThemeContext } from "./App";
 
-const ThemeToggle = () => {
-  const { isDark, toggleTheme } = React.useContext(ThemeContext);
+const categories = [
+  "Legacy",
+  "Iconic",
+  "Modern Premium",
+  "Collector",
+  "Medals & Coins",
+];
 
-  return (
-    <button
-      onClick={toggleTheme}
-      className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700"
-      aria-label="Toggle theme"
-    >
-      {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-    </button>
-  );
-};
-
-const InventoryImage = ({ src, alt }: { src: string; alt: string }) => {
+function InventoryImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <div className="relative z-20 flex h-full w-full flex-col items-center justify-center rounded-lg border border-zinc-200 bg-white/70 p-5 text-center dark:border-zinc-800 dark:bg-zinc-950/60">
-        <ImageOff className="mb-3 h-6 w-6 text-zinc-400" />
-        <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{alt}</span>
-        <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-zinc-400">image unavailable</span>
-      </div>
-    );
-  }
-
   return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="w-full h-full object-contain filter drop-shadow-xl group-hover:scale-105 transition-transform duration-500 ease-out relative z-20"
-      loading="lazy"
-    />
-  );
-};
-
-const CollectionPage = () => {
-  // Group inventory by category
-  const groupedInventory = useMemo(() => {
-    const groups: Record<string, typeof INVENTORY_DATA> = {};
-    INVENTORY_DATA.forEach(item => {
-      if (!groups[item.category]) {
-        groups[item.category] = [];
-      }
-      groups[item.category].push(item);
-    });
-    return groups;
-  }, []);
-
-  // Define the order of categories to display
-  const categoryOrder = ['Legacy', 'Iconic', 'Modern Premium', 'Collector', 'Medals & Coins'];
-
-  return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors selection:bg-indigo-500/30 font-sans">
-      <div className="max-w-6xl mx-auto px-6 py-24">
-        <div className="mb-16">
-          <div className="flex justify-between items-center mb-8">
-            <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Back to Home
-            </Link>
-            <ThemeToggle />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-serif font-bold mb-6">Full CS2 Collection</h1>
-          <p className="text-zinc-600 dark:text-zinc-400 max-w-2xl text-lg leading-relaxed">
-            My history with Counter-Strike goes back to 1.6 and Condition Zero in 2005-08. Years later, my work at FanClash reintroduced me to CS:GO (now CS2). This is a complete archive of the skins and medals I've collected over the years. Some are investments, some are memories, and some just look incredibly good in-game.
-          </p>
-        </div>
-
-        <div className="space-y-24">
-          {categoryOrder.map(category => {
-            const items = groupedInventory[category];
-            if (!items || items.length === 0) return null;
-
-            return (
-              <section key={category}>
-                <div className="flex items-center gap-4 mb-8">
-                  <h2 className="text-2xl font-serif font-bold">{category}</h2>
-                  <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800"></div>
-                  <span className="text-sm font-mono text-zinc-400">{items.length} items</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {items.map((skin, index) => (
-                    <motion.div
-                      key={`${skin.name}-${index}`}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-50px" }}
-                      transition={{ delay: (index % 8) * 0.05 }}
-                      className="group relative flex flex-col bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/50 rounded-lg overflow-hidden hover:border-zinc-300 dark:hover:border-zinc-700/50 transition-colors duration-300"
-                    >
-                      <div className="aspect-[4/3] bg-zinc-100 dark:bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-200/50 dark:from-zinc-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
-                        <InventoryImage src={skin.imageUrl} alt={skin.name} />
-                      </div>
-                      
-                      <div className="p-5 flex flex-col flex-grow">
-                        <h3 className="font-bold text-zinc-900 dark:text-zinc-100 leading-tight mb-3">
-                          {skin.name}
-                        </h3>
-                        
-                        <div className="flex items-center gap-3 text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-auto">
-                          {skin.wear && (
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
-                              {skin.wear}
-                            </span>
-                          )}
-                          {skin.float && (
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700"></span>
-                              {skin.float}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </div>
+    <div className="inventory-image">
+      {failed ? (
+        <span>Image unavailable</span>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      )}
     </div>
   );
-};
+}
 
-export default CollectionPage;
+export default function CollectionPage() {
+  const { isDark, toggleTheme } = useContext(ThemeContext);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All items");
+  const filtered = useMemo(
+    () =>
+      INVENTORY_DATA.filter(
+        (item) =>
+          (category === "All items" || item.category === category) &&
+          `${item.name} ${item.wear}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+      ),
+    [query, category],
+  );
+
+  return (
+    <div className="collection-page page-width">
+      <div className="collection-page-nav">
+        <Link to="/#personal" className="quiet-link">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to home
+        </Link>
+        <button
+          type="button"
+          className="icon-button"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+        >
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+      </div>
+      <header className="collection-intro">
+        <p>Outside work / Counter-Strike</p>
+        <h1>
+          CS2 collection<span className="name-period">.</span>
+        </h1>
+        <p>
+          I've played since 1.6 and Condition Zero. FanClash brought me back to
+          CS:GO, and the collection grew from there.
+        </p>
+      </header>
+      <div className="collection-tools">
+        <div className="collection-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search collection"
+            placeholder="Search the collection"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
+        <select
+          aria-label="Filter collection by category"
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          <option>All items</option>
+          {categories.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </select>
+        <span className="inventory-count" role="status">
+          {filtered.length} {filtered.length === 1 ? "item" : "items"}
+        </span>
+      </div>
+      {filtered.length === 0 ? (
+        <div className="collection-empty">
+          <h2>No matching items.</h2>
+          <button
+            className="text-link"
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setCategory("All items");
+            }}
+          >
+            Clear filters
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        categories.map((group) => {
+          const items = filtered.filter((item) => item.category === group);
+          if (!items.length) return null;
+          return (
+            <section key={group} className="inventory-section">
+              <div className="inventory-heading">
+                <h2>{group}</h2>
+                <span>{items.length}</span>
+              </div>
+              <div className="inventory-grid">
+                {items.map((item) => (
+                  <article key={item.name} className="inventory-item">
+                    <InventoryImage src={item.imageUrl} alt={item.name} />
+                    <h3>{item.name}</h3>
+                    <div className="inventory-details">
+                      {item.wear && <span>{item.wear}</span>}
+                      {item.float && <span>{item.float}</span>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })
+      )}
+      <footer className="collection-footer">
+        <Link to="/#personal" className="quiet-link">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to Mohsin's site
+        </Link>
+        <span>Personal collection</span>
+      </footer>
+    </div>
+  );
+}

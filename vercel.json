@@ -1,8 +1,16 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/work/bankkaro",
+      "destination": "/work/bankkaro/index.html"
+    },
+    {
+      "source": "/work/fanclash",
+      "destination": "/work/fanclash/index.html"
+    },
+    {
+      "source": "/cs2-collection",
+      "destination": "/cs2-collection/index.html"
     }
   ]
 }

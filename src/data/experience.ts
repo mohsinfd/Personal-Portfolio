@@ -1,45 +1,22 @@
-import { Experience } from '../types';
-
-export const EXPERIENCE_DATA: Experience[] = [
+export const EARLIER_WORK = [
   {
-    company: "CashKaro / BankKaro",
-    role: "Associate Director of Product (Product Lead, BankKaro)",
-    period: "June 2024 - Present",
-    location: "Gurgaon",
-    isCurrent: true,
-    category: "Platform Leadership",
-    description: [
-      "Leading BankKaro and great.cards across recommendations, partner APIs, whitelabel launches, data QA, and new card and loan journeys."
-    ]
+    company: "Western Union",
+    work: "New-user conversion and KYC across 150+ countries.",
   },
   {
-    company: "FanClash",
-    role: "Head of Product",
-    period: "July 2022 - Aug 2023",
-    location: "Gurgaon",
-    category: "Platform Leadership",
-    description: [
-      "Led product and analytics while FanClash moved from static fantasy behaviour toward live eSports mechanics."
-    ]
+    company: "Bizongo / Artwork Flow",
+    work: "Enterprise SaaS, from MVP to 12+ enterprise clients.",
   },
   {
-    company: "Western Union, Bizongo / Artwork Flow, Zolo, Loylty Rewardz, Musafir",
-    role: "Senior Product Manager / Product Lead",
-    period: "2016 - 2022",
-    location: "",
-    category: "Systems & Scale",
-    description: [
-      "Built across money movement, enterprise SaaS, loyalty, booking, and internal tools, including KYC flows in 150+ countries and loyalty products at 700M-profile scale."
-    ]
+    company: "Zolo",
+    work: "Consumer products and internal operational tools.",
   },
   {
-    company: "HotelsAroundYou.com",
-    role: "Co-Founder & Chief Product Officer",
-    period: "Jan 2013 - May 2016",
-    location: "Mumbai",
-    category: "Founder / Builder",
-    description: [
-      "Co-founded a last-minute hotel platform and grew the supply side to 200+ hotels."
-    ]
-  }
+    company: "Loylty Rewardz",
+    work: "17 loyalty apps and redemption products at 700M+ profile scale.",
+  },
+  {
+    company: "Musafir",
+    work: "Booking products across flights, hotels, visas, and holidays.",
+  },
 ];

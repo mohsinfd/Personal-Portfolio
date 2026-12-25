@@ -1,41 +1,42 @@
 # Mohsin Dingankar Portfolio
 
-Personal portfolio for Mohsin Dingankar, a product leader working across consumer fintech, zero-to-one products, APIs, recommendations, and product operations.
-
-This repository is intended to be public-facing. It contains the source for the portfolio site, sanitized resume copy, and lightweight static assets. Raw prompt history, private notes, and unpublished working documents are intentionally excluded.
-
-## What It Shows
-
-- Selected work from BankKaro / great.cards and FanClash
-- Career history across fintech, gaming, SaaS, loyalty, and travel
-- Current public projects, including Tactica: Bellavista and A Union Before Midnight
-- A downloadable resume in PDF and plain text
+Personal site for Mohsin Dingankar. Selected product work at BankKaro / great.cards and FanClash, earlier experience, personal game projects, a CS2 collection, and a downloadable resume.
 
 ## Stack
 
-- React
-- TypeScript
-- Vite
-- Framer Motion
-- Lenis
-- Lucide React
-- Tailwind CSS
+React 19, TypeScript, Vite, React Router, Tailwind CSS, and Lucide icons. Inter and JetBrains Mono handle typography. Motion uses CSS and respects reduced-motion preferences; scrolling stays native.
 
-## Local Development
+## Development
+
+Requires Node.js 22 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Build
+## Verification
 
 ```bash
+npm run check
 npm run build
+npm test
+npm run preview
 ```
 
-## Public-Readiness Notes
+The build generates HTML for the homepage, both work pages, and the collection. It includes route-specific metadata, canonical URLs, and structured data. Tests check the generated content, internal links, local assets, sitemap, host rewrites, and social image.
 
-- Do not commit raw prompt exports, private drafts, or generated scratch files.
-- Keep credentials and service tokens out of the repo; use environment variables for any future dynamic integrations.
-- Review resume/contact content before publishing new PDFs.
+## Content
+
+- `src/data/work.ts`: work summaries, decisions, responsibilities, and outcomes.
+- `src/data/experience.ts`: earlier employers and scope.
+- `src/data/demos.ts`: personal projects. Private builds have no repository link.
+- `src/data/personal.ts` and `src/inventoryData.ts`: personal copy and collection.
+- `src/constants.ts`: plain-text resume. `npm run resume:pdf` regenerates the PDF.
+- `src/data/seo.ts`: page metadata and structured data.
+
+Career outcomes come from the existing resume. Do not add invented metrics, testimonials, or claims of sole attribution. Keep private documents, credentials, and family-project assets out of the public repository.
+
+## Hosting
+
+Vercel serves `dist`. Explicit rewrites serve the generated work and collection pages; an exported 404 handles unknown paths. Local preview uses the same page mapping. Production remains connected to `main`.
